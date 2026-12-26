@@ -4,9 +4,9 @@ import {
   BookOpen,
   Check,
   Download,
+  Languages,
   Loader2,
   Maximize2,
-  MessageCircle,
   NotebookPen,
   Plus,
   Search,
@@ -401,8 +401,8 @@ export function LearnPage() {
                 title="Open 'Don't know how to say it in Tamil? Try this' on the home page"
                 className="pt-display inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#ffd51f] px-4 text-xs font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#c9f227] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
               >
-                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>How to say it?</span>
+                <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Translate anything</span>
               </Link>
 
               <button
