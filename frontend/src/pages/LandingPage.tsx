@@ -12,6 +12,7 @@ import { AudioButton } from "../components/AudioButton";
 import { KolamAccent } from "../components/KolamAccent";
 import { TranslateCard } from "../components/LearnTools";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
+import { SiteFooter } from "../components/SiteFooter";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { useNotes } from "../hooks/useNotes";
 import { usePageMeta } from "../hooks/usePageMeta";
@@ -304,46 +305,7 @@ export function LandingPage() {
         />
       </section>
 
-      {/* Compact Playful Footer over the green hill */}
-      <footer className="pt-safe-bottom relative z-10 border-t-2 border-[#0d4f20]/25 bg-[#1f9e3c]/90 pt-3.5 text-[#fffaf0]">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-3.5 text-center sm:flex-row sm:px-8 sm:text-left">
-          <div className="flex items-center gap-2.5">
-            <KolamAccent variant="mark" className="h-4 w-4 shrink-0" />
-            <p className="text-xs font-semibold tracking-[0.02em] text-[#fffaf0]/95 sm:text-[13px]">
-              <span className="pt-display font-extrabold uppercase tracking-[0.06em] text-[#dcff5c]">
-                Everyday Tamil
-              </span>
-              <span className="mx-2 text-[#fffaf0]/50">·</span>
-              <span>Spoken Tamil for living in Tamil Nadu</span>
-              <span className="mx-2 text-[#fffaf0]/50">·</span>
-              <span>
-                Developer:{" "}
-                <a
-                  href="mailto:roysaunok@gmail.com"
-                  className="underline decoration-[#ffd51f] decoration-2 underline-offset-2 hover:text-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd51f]"
-                >
-                  roysaunok@gmail.com
-                </a>
-              </span>
-            </p>
-          </div>
-
-          <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-2">
-            <Link
-              to="/learn?tab=words"
-              className="pt-display rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-3 py-1 text-[11px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase shadow-[0_2px_0_#0d4f20] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd51f]"
-            >
-              50 Words
-            </Link>
-            <Link
-              to="/learn?tab=phrases"
-              className="pt-display rounded-full border-2 border-[#0d4f20] bg-[#ffd51f] px-3 py-1 text-[11px] font-extrabold tracking-[0.05em] text-[#3b1d0a] uppercase shadow-[0_2px_0_#0d4f20] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd51f]"
-            >
-              50 Phrases
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter variant="green" />
     </div>
   );
 }

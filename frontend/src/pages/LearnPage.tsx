@@ -31,6 +31,7 @@ import {
 } from "../components/LearnModals";
 import { NotesCard } from "../components/LearnTools";
 import { ScallopedBadge, StickerDaisy } from "../components/PlayfulAccents";
+import { SiteFooter } from "../components/SiteFooter";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { useNotes } from "../hooks/useNotes";
 import { useOfflineAudio } from "../hooks/useOfflineAudio";
@@ -637,23 +638,7 @@ export function LearnPage() {
         </section>
       </main>
 
-      <footer className="pt-safe-bottom border-t-2 border-[#0d4f20]/15 bg-[#fffdf4] pt-4 text-center text-xs font-semibold text-[#0d4f20]/80">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 sm:px-8">
-          <span className="pt-display font-extrabold uppercase tracking-[0.05em] text-[#0d4f20]">
-            Everyday Tamil
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            Developer:{" "}
-            <a
-              href="mailto:roysaunok@gmail.com"
-              className="font-bold text-[#0d4f20] underline decoration-[#ffd51f] decoration-2 underline-offset-2 hover:text-[#3b1d0a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
-            >
-              roysaunok@gmail.com
-            </a>
-          </span>
-        </div>
-      </footer>
+      <SiteFooter variant="paper" />
 
       <PronunciationGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
       <SuggestModal

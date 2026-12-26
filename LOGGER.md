@@ -163,3 +163,6 @@ Chronological summary of milestones and changes made throughout the project.
 - Removed `"kudai"` from the optional Tamil placeholder in `SuggestModal` (`LearnModals.tsx`), leaving `"e.g. chillarai vachukkonga"`.
 - Added a mobile-only `"Scroll down ↓"` badge on the corner of the `50 Words / 50 Phrases` tab pill (`LearnPage.tsx`) that smooth-scrolls to `#vocab-list`.
 - Replaced the mobile `"Scroll down ↓"` badge with an above-the-fold mobile header + single-row horizontal-swipe category chip strip (`.pt-scroll-row` in `index.css` + compact `< 640px` spacing in `LearnPage.tsx`) so Card #1 appears immediately on mobile without scrolling.
+
+## 2026-12-26 — Shared Footer Contact & LinkedIn Connect Link
+- Extracted `frontend/src/components/SiteFooter.tsx` shared by `LandingPage.tsx` and `LearnPage.tsx`, replacing `"Developer: roysaunok@gmail.com"` with `"For any issues, contact roysaunok@gmail.com"` and adding a **Connect** pill with an outlined LinkedIn logo linking to `https://www.linkedin.com/in/saunok-roy/`.
