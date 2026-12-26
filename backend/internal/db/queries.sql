@@ -108,3 +108,8 @@ ON CONFLICT (position) DO UPDATE SET
     audio_url = EXCLUDED.audio_url,
     verified = EXCLUDED.verified
 RETURNING id;
+
+-- name: CreateSuggestion :one
+INSERT INTO suggestions (kind, english, tamil, note)
+VALUES ($1, $2, $3, $4)
+RETURNING id, kind, english, tamil, note, created_at;

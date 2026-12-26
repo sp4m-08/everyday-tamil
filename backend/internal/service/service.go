@@ -6,6 +6,7 @@ import (
 	"errors"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/saunok/everyday-tamil/backend/internal/cache"
 	"github.com/saunok/everyday-tamil/backend/internal/db"
@@ -68,6 +69,32 @@ func (s *Service) ListPhrases(ctx context.Context, category, q string) ([]db.Lis
 	key := cache.ListKey("phrases", category, q)
 	return cachedList(ctx, s.cache, key, func(ctx context.Context) ([]db.ListPhrasesRow, error) {
 		return s.repo.ListPhrases(ctx, db.ListPhrasesParams{Category: category, Q: q})
+	})
+}
+
+// CreateSuggestion validates and saves a user-submitted word or phrase suggestion.
+func (s *Service) CreateSuggestion(ctx context.Context, kind, english, tamil, note string) (db.Suggestion, error) {
+	kind = strings.TrimSpace(strings.ToLower(kind))
+	if kind != "word" && kind != "phrase" {
+		return db.Suggestion{}, ErrInvalidInput
+	}
+	english = strings.TrimSpace(english)
+	if l := utf8.RuneCountInString(english); l < 2 || l > 120 {
+		return db.Suggestion{}, ErrInvalidInput
+	}
+	tamil = strings.TrimSpace(tamil)
+	if utf8.RuneCountInString(tamil) > 160 {
+		return db.Suggestion{}, ErrInvalidInput
+	}
+	note = strings.TrimSpace(note)
+	if utf8.RuneCountInString(note) > 280 {
+		return db.Suggestion{}, ErrInvalidInput
+	}
+	return s.repo.CreateSuggestion(ctx, db.CreateSuggestionParams{
+		Kind:    kind,
+		English: english,
+		Tamil:   tamil,
+		Note:    note,
 	})
 }
 

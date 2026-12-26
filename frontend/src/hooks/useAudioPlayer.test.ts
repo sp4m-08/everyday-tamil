@@ -197,3 +197,26 @@ describe("useOfflineAudio", () => {
     expect(put).toHaveBeenCalledTimes(2);
   });
 });
+
+import { submitSuggestion } from "../api/client";
+
+describe("submitSuggestion", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("posts a suggestion payload to /api/v1/suggestions", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ id: 1, kind: "word", english: "Umbrella", tamil: "", note: "" }),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    const res = await submitSuggestion({ kind: "word", english: "Umbrella" });
+    expect(res.id).toBe(1);
+    expect(mockFetch).toHaveBeenCalledWith(
+      "/api/v1/suggestions",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+});

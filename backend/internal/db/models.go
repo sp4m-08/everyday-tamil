@@ -4,6 +4,10 @@
 
 package db
 
+import (
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
 type Category struct {
 	ID   int64  `json:"id"`
 	Slug string `json:"slug"`
@@ -19,6 +23,15 @@ type Phrase struct {
 	Pronunciation string `json:"pronunciation"`
 	AudioUrl      string `json:"audio_url"`
 	Verified      bool   `json:"verified"`
+}
+
+type Suggestion struct {
+	ID        int64              `json:"id"`
+	Kind      string             `json:"kind"`
+	English   string             `json:"english"`
+	Tamil     string             `json:"tamil"`
+	Note      string             `json:"note"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
 type Word struct {

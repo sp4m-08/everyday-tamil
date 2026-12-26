@@ -9,6 +9,38 @@ import (
 	"context"
 )
 
+const createSuggestion = `-- name: CreateSuggestion :one
+INSERT INTO suggestions (kind, english, tamil, note)
+VALUES ($1, $2, $3, $4)
+RETURNING id, kind, english, tamil, note, created_at
+`
+
+type CreateSuggestionParams struct {
+	Kind    string `json:"kind"`
+	English string `json:"english"`
+	Tamil   string `json:"tamil"`
+	Note    string `json:"note"`
+}
+
+func (q *Queries) CreateSuggestion(ctx context.Context, arg CreateSuggestionParams) (Suggestion, error) {
+	row := q.db.QueryRow(ctx, createSuggestion,
+		arg.Kind,
+		arg.English,
+		arg.Tamil,
+		arg.Note,
+	)
+	var i Suggestion
+	err := row.Scan(
+		&i.ID,
+		&i.Kind,
+		&i.English,
+		&i.Tamil,
+		&i.Note,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const listCategories = `-- name: ListCategories :many
 SELECT id, slug, name
 FROM categories

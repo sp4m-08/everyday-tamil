@@ -149,3 +149,42 @@ export function fetchAllVocabulary(signal?: AbortSignal): Promise<VocabularySnap
   }
   return run;
 }
+
+export interface SuggestionInput {
+  kind: "word" | "phrase";
+  english: string;
+  tamil?: string;
+  note?: string;
+}
+
+export interface SuggestionResult {
+  id: number;
+  kind: "word" | "phrase";
+  english: string;
+  tamil: string;
+  note: string;
+}
+
+export async function submitSuggestion(input: SuggestionInput): Promise<SuggestionResult> {
+  const response = await fetch(resolveApiUrl("/api/v1/suggestions"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    try {
+      const data = (await response.json()) as { error?: string };
+      if (data?.error) message = data.error;
+    } catch {
+      // Ignore non-JSON error payloads.
+    }
+    throw new Error(message);
+  }
+
+  return (await response.json()) as SuggestionResult;
+}

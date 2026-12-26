@@ -6,6 +6,7 @@ import {
   Download,
   Loader2,
   Maximize2,
+  Plus,
   Search,
   Star,
   X,
@@ -23,6 +24,7 @@ import { KolamAccent } from "../components/KolamAccent";
 import {
   PronunciationGuideModal,
   ShowLocalModal,
+  SuggestModal,
   type ShowLocalItem,
 } from "../components/LearnModals";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
@@ -54,6 +56,7 @@ export function LearnPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const [guideOpen, setGuideOpen] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
   const [showLocalItem, setShowLocalItem] = useState<ShowLocalItem | null>(null);
 
   const { activeId, status, errorId, playbackRate, setPlaybackRate, togglePlay, stop } =
@@ -232,36 +235,48 @@ export function LearnPage() {
             </button>
           </nav>
 
-          {/* Yellow sticker speed toggle */}
-          <div
-            role="group"
-            aria-label="Playback speed"
-            className="inline-flex items-center rounded-full border-[2.5px] border-[#3b1d0a] bg-[#ffd51f] p-1 shadow-[0_4px_0_#3b1d0a]"
-          >
+          {/* Right side top controls: + Suggest & Speed toggle */}
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
-              onClick={() => setPlaybackRate(1)}
-              aria-pressed={playbackRate === 1}
-              className={`pt-display cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-3 sm:text-xs ${
-                playbackRate === 1
-                  ? "bg-[#3b1d0a] text-[#ffd51f]"
-                  : "text-[#3b1d0a] hover:bg-[#3b1d0a]/10"
-              }`}
+              onClick={() => setSuggestOpen(true)}
+              aria-label="Suggest a missing word or phrase"
+              className="pt-display inline-flex cursor-pointer items-center gap-1 rounded-full border-[2.5px] border-[#0d4f20] bg-[#ff6fb0] px-3 py-1.5 text-[11px] font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_4px_0_#0d4f20] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-3.5 sm:text-xs"
             >
-              Normal 1x
+              <Plus className="h-3.5 w-3.5 stroke-[2.75]" aria-hidden="true" />
+              <span>Suggest</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setPlaybackRate(0.75)}
-              aria-pressed={playbackRate === 0.75}
-              className={`pt-display cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-3 sm:text-xs ${
-                playbackRate === 0.75
-                  ? "bg-[#3b1d0a] text-[#ffd51f]"
-                  : "text-[#3b1d0a] hover:bg-[#3b1d0a]/10"
-              }`}
+
+            <div
+              role="group"
+              aria-label="Playback speed"
+              className="inline-flex items-center rounded-full border-[2.5px] border-[#3b1d0a] bg-[#ffd51f] p-1 shadow-[0_4px_0_#3b1d0a]"
             >
-              Slow 0.75x
-            </button>
+              <button
+                type="button"
+                onClick={() => setPlaybackRate(1)}
+                aria-pressed={playbackRate === 1}
+                className={`pt-display cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-3 sm:text-xs ${
+                  playbackRate === 1
+                    ? "bg-[#3b1d0a] text-[#ffd51f]"
+                    : "text-[#3b1d0a] hover:bg-[#3b1d0a]/10"
+                }`}
+              >
+                Normal 1x
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlaybackRate(0.75)}
+                aria-pressed={playbackRate === 0.75}
+                className={`pt-display cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-3 sm:text-xs ${
+                  playbackRate === 0.75
+                    ? "bg-[#3b1d0a] text-[#ffd51f]"
+                    : "text-[#3b1d0a] hover:bg-[#3b1d0a]/10"
+                }`}
+              >
+                Slow 0.75x
+              </button>
+            </div>
           </div>
         </div>
 
@@ -579,6 +594,11 @@ export function LearnPage() {
       </footer>
 
       <PronunciationGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <SuggestModal
+        open={suggestOpen}
+        defaultKind={activeTab === "phrases" ? "phrase" : "word"}
+        onClose={() => setSuggestOpen(false)}
+      />
       <ShowLocalModal
         item={showLocalItem}
         onClose={() => setShowLocalItem(null)}

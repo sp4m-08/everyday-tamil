@@ -85,3 +85,8 @@ Chronological summary of milestones and changes made throughout the project.
 - Added `"Show"` Tap-to-Enlarge full-screen card (`ShowLocalModal` in `LearnModals.tsx`) displaying large Tamil script for locals alongside English meaning, pronunciation, example sentence, and audio playback.
 - Added `localStorage`-persisted Pin/Favorite stars (`usePinnedItems.ts`) floating pinned items to the top and adding a `Pinned (N)` filter pill.
 - Added 1-tap `"How to read"` Pronunciation Guide modal (`PronunciationGuideModal` in `LearnModals.tsx`) documenting the spoken-Tamil romanization rules inside `/learn`.
+
+## 2026-12-26 — User Word/Phrase Suggestion Submission
+- Added migration `000002_create_suggestions` (`suggestions` table on Neon Postgres) and `CreateSuggestion` `sqlc` query.
+- Added `POST /api/v1/suggestions` across `repository`, `service` (input validation), `handler` (Redis IP rate limiting + 4 KB max body + CORS `POST`), and `TestCreateSuggestion`.
+- Added `+ Suggest` button in the top-right bar of `/learn` opening `SuggestModal` (`LearnModals.tsx`) with Word/Phrase toggle, validation, and confirmation state.

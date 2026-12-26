@@ -36,6 +36,7 @@ type spyRepo struct {
 	pingCalls       int
 	lastWordsParams db.ListWordsParams
 	lastPhraseParam db.ListPhrasesParams
+	createdSuggests []db.CreateSuggestionParams
 }
 
 func (s *spyRepo) ListCategories(context.Context) ([]db.Category, error) {
@@ -62,6 +63,17 @@ func (s *spyRepo) ListPhrases(_ context.Context, arg db.ListPhrasesParams) ([]db
 		return nil, s.listErr
 	}
 	return s.phrases, nil
+}
+
+func (s *spyRepo) CreateSuggestion(_ context.Context, arg db.CreateSuggestionParams) (db.Suggestion, error) {
+	s.createdSuggests = append(s.createdSuggests, arg)
+	return db.Suggestion{
+		ID:      int64(len(s.createdSuggests)),
+		Kind:    arg.Kind,
+		English: arg.English,
+		Tamil:   arg.Tamil,
+		Note:    arg.Note,
+	}, nil
 }
 
 func (s *spyRepo) Ping(context.Context) error {
@@ -368,5 +380,39 @@ func TestStaticAudioCacheHeaders(t *testing.T) {
 	wantCC := "public, max-age=31536000, immutable"
 	if got := rec.Header().Get("Cache-Control"); got != wantCC {
 		t.Fatalf("Cache-Control = %q, want %q", got, wantCC)
+	}
+}
+
+func TestCreateSuggestion(t *testing.T) {
+	repo := sampleRepo()
+	r, _ := newTestRouter(t, repo, true, config.Config{})
+
+	post := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/suggestions", strings.NewReader(body))
+		req.RemoteAddr = "203.0.113.10:12345"
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, req)
+		return rec
+	}
+
+	okRec := post(`{"kind":"phrase","english":" Where is the metro? ","tamil":"metro enga irukku?","note":"Useful near Central"}`)
+	if okRec.Code != http.StatusCreated {
+		t.Fatalf("POST /api/v1/suggestions status = %d, want 201; body=%s", okRec.Code, okRec.Body.String())
+	}
+	if len(repo.createdSuggests) != 1 || repo.createdSuggests[0].English != "Where is the metro?" {
+		t.Fatalf("unexpected saved suggestion: %+v", repo.createdSuggests)
+	}
+
+	for _, badBody := range []string{
+		`{"kind":"sentence","english":"Hello"}`,
+		`{"kind":"word","english":"a"}`,
+		`{"kind":"word","english":""}`,
+		`not-json`,
+	} {
+		badRec := post(badBody)
+		if badRec.Code != http.StatusBadRequest {
+			t.Fatalf("body %s -> status %d, want 400", badBody, badRec.Code)
+		}
 	}
 }

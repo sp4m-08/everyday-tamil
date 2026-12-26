@@ -33,7 +33,9 @@ func NewRouter(svc *service.Service, cacheStore *cache.Store, cfg config.Config,
 	api := r.Group("/api/v1")
 	api.Use(rateLimitMiddleware(cacheStore, cfg.RateLimitRPM))
 	api.Use(func(c *gin.Context) {
-		c.Header("Cache-Control", "public, max-age=300, stale-while-revalidate=600")
+		if c.Request.Method == http.MethodGet {
+			c.Header("Cache-Control", "public, max-age=300, stale-while-revalidate=600")
+		}
 		c.Next()
 	})
 	api.GET("/categories", func(c *gin.Context) {
@@ -59,6 +61,26 @@ func NewRouter(svc *service.Service, cacheStore *cache.Store, cfg config.Config,
 			return
 		}
 		c.JSON(http.StatusOK, items)
+	})
+	api.POST("/suggestions", func(c *gin.Context) {
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 4096)
+		var payload struct {
+			Kind    string `json:"kind"`
+			English string `json:"english"`
+			Tamil   string `json:"tamil"`
+			Note    string `json:"note"`
+		}
+		if err := c.ShouldBindJSON(&payload); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+			return
+		}
+		created, err := svc.CreateSuggestion(c.Request.Context(), payload.Kind, payload.English, payload.Tamil, payload.Note)
+		if err != nil {
+			writeError(c, log, err)
+			return
+		}
+		log.Info("suggestion submitted", "id", created.ID, "kind", created.Kind)
+		c.JSON(http.StatusCreated, created)
 	})
 
 	audioDir := cfg.AudioDir
@@ -119,7 +141,7 @@ func corsMiddleware(allowedOrigins []string) gin.HandlerFunc {
 					c.Header("Access-Control-Allow-Origin", origin)
 					c.Header("Vary", "Origin")
 				}
-				c.Header("Access-Control-Allow-Methods", "GET, OPTIONS")
+				c.Header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 				c.Header("Access-Control-Allow-Headers", "Content-Type, Authorization")
 			}
 		}

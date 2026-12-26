@@ -7,11 +7,12 @@ import (
 	"github.com/saunok/everyday-tamil/backend/internal/db"
 )
 
-// Repository defines read and health-check operations for Tamil vocabulary data.
+// Repository defines data access and health-check operations for Tamil vocabulary data.
 type Repository interface {
 	ListCategories(ctx context.Context) ([]db.Category, error)
 	ListWords(ctx context.Context, arg db.ListWordsParams) ([]db.ListWordsRow, error)
 	ListPhrases(ctx context.Context, arg db.ListPhrasesParams) ([]db.ListPhrasesRow, error)
+	CreateSuggestion(ctx context.Context, arg db.CreateSuggestionParams) (db.Suggestion, error)
 	Ping(ctx context.Context) error
 }
 
@@ -41,6 +42,10 @@ func (r *PostgresRepository) ListWords(ctx context.Context, arg db.ListWordsPara
 
 func (r *PostgresRepository) ListPhrases(ctx context.Context, arg db.ListPhrasesParams) ([]db.ListPhrasesRow, error) {
 	return r.queries.ListPhrases(ctx, arg)
+}
+
+func (r *PostgresRepository) CreateSuggestion(ctx context.Context, arg db.CreateSuggestionParams) (db.Suggestion, error) {
+	return r.queries.CreateSuggestion(ctx, arg)
 }
 
 func (r *PostgresRepository) Ping(ctx context.Context) error {
