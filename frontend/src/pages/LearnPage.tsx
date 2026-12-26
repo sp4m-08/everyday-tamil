@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, Search, X } from "lucide-react";
+import {
+  AlertCircle,
+  BookOpen,
+  Check,
+  Download,
+  Loader2,
+  Maximize2,
+  Search,
+  Star,
+  X,
+} from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   fetchAllVocabulary,
@@ -10,10 +20,18 @@ import {
 } from "../api/client";
 import { AudioButton } from "../components/AudioButton";
 import { KolamAccent } from "../components/KolamAccent";
+import {
+  PronunciationGuideModal,
+  ShowLocalModal,
+  type ShowLocalItem,
+} from "../components/LearnModals";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
+import { useOfflineAudio } from "../hooks/useOfflineAudio";
+import { usePinnedItems } from "../hooks/usePinnedItems";
 
 type TabType = "words" | "phrases";
+const PINNED_FILTER = "__pinned__";
 
 function parseTab(raw: string | null): TabType {
   return raw === "phrases" ? "phrases" : "words";
@@ -35,8 +53,12 @@ export function LearnPage() {
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [showLocalItem, setShowLocalItem] = useState<ShowLocalItem | null>(null);
+
   const { activeId, status, errorId, playbackRate, setPlaybackRate, togglePlay, stop } =
     useAudioPlayer();
+  const { isPinned, togglePin } = usePinnedItems();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -67,10 +89,27 @@ export function LearnPage() {
     return () => controller.abort();
   }, [reloadKey]);
 
+  const allAudioUrls = useMemo(() => {
+    const urls: string[] = [];
+    for (const w of allWords) {
+      if (w.word_audio_url) urls.push(w.word_audio_url);
+      if (w.example_audio_url) urls.push(w.example_audio_url);
+    }
+    for (const p of allPhrases) {
+      if (p.audio_url) urls.push(p.audio_url);
+    }
+    return urls;
+  }, [allWords, allPhrases]);
+
+  const { state: offlineState, progress: offlineProgress, downloadAll } = useOfflineAudio(allAudioUrls);
+
   const words = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return allWords.filter((w) => {
-      if (selectedCategory && w.category_slug !== selectedCategory) return false;
+    const filtered = allWords.filter((w) => {
+      if (selectedCategory === PINNED_FILTER && !isPinned(`word:${w.id}`)) return false;
+      if (selectedCategory && selectedCategory !== PINNED_FILTER && w.category_slug !== selectedCategory) {
+        return false;
+      }
       if (!needle) return true;
       return (
         w.english.toLowerCase().includes(needle) ||
@@ -79,12 +118,21 @@ export function LearnPage() {
         w.tamil.includes(needle)
       );
     });
-  }, [allWords, selectedCategory, query]);
+    return filtered.sort((a, b) => {
+      const pa = isPinned(`word:${a.id}`) ? 0 : 1;
+      const pb = isPinned(`word:${b.id}`) ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return a.position - b.position;
+    });
+  }, [allWords, selectedCategory, query, isPinned]);
 
   const phrases = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return allPhrases.filter((p) => {
-      if (selectedCategory && p.category_slug !== selectedCategory) return false;
+    const filtered = allPhrases.filter((p) => {
+      if (selectedCategory === PINNED_FILTER && !isPinned(`phrase:${p.id}`)) return false;
+      if (selectedCategory && selectedCategory !== PINNED_FILTER && p.category_slug !== selectedCategory) {
+        return false;
+      }
       if (!needle) return true;
       return (
         p.english.toLowerCase().includes(needle) ||
@@ -92,7 +140,20 @@ export function LearnPage() {
         p.tamil.includes(needle)
       );
     });
-  }, [allPhrases, selectedCategory, query]);
+    return filtered.sort((a, b) => {
+      const pa = isPinned(`phrase:${a.id}`) ? 0 : 1;
+      const pb = isPinned(`phrase:${b.id}`) ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return a.position - b.position;
+    });
+  }, [allPhrases, selectedCategory, query, isPinned]);
+
+  const tabPinnedCount = useMemo(() => {
+    if (activeTab === "words") {
+      return allWords.filter((w) => isPinned(`word:${w.id}`)).length;
+    }
+    return allPhrases.filter((p) => isPinned(`phrase:${p.id}`)).length;
+  }, [activeTab, allWords, allPhrases, isPinned]);
 
   const handleTabChange = useCallback(
     (nextTab: TabType) => {
@@ -269,34 +330,87 @@ export function LearnPage() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-4 sm:px-8">
-        {/* Search & Category Sticker Controls */}
+        {/* Search, Utility Pills & Category Filters */}
         <section aria-label="Search and filters" className="space-y-4">
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0d4f20]"
-              aria-hidden="true"
-            />
-            <input
-              id="tamil-search"
-              name="q"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search English or romanized Tamil (e.g. water, thanni)..."
-              aria-label="Search words or phrases"
-              maxLength={100}
-              className="h-12 w-full rounded-full border-[2.5px] border-[#0d4f20] bg-[#fffdf4] pl-11 pr-11 text-sm font-semibold text-[#0d4f20] shadow-[0_4px_0_#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/55 focus:bg-white focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f]"
-            />
-            {query && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0d4f20]"
+                aria-hidden="true"
+              />
+              <input
+                id="tamil-search"
+                name="q"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search English or romanized Tamil (e.g. water, thanni)..."
+                aria-label="Search words or phrases"
+                maxLength={100}
+                className="h-12 w-full rounded-full border-[2.5px] border-[#0d4f20] bg-[#fffdf4] pl-11 pr-11 text-sm font-semibold text-[#0d4f20] shadow-[0_4px_0_#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/55 focus:bg-white focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f]"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-[#0d4f20]/30 bg-[#ffd51f] p-1 text-[#0d4f20] hover:bg-[#ff6fb0] focus-visible:outline-2 focus-visible:outline-[#0d4f20]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setQuery("")}
-                aria-label="Clear search"
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-[#0d4f20]/30 bg-[#ffd51f] p-1 text-[#0d4f20] hover:bg-[#ff6fb0] focus-visible:outline-2 focus-visible:outline-[#0d4f20]"
+                onClick={() => setGuideOpen(true)}
+                className="pt-display inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-4 text-xs font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>How to read</span>
               </button>
-            )}
+
+              {offlineState !== "unsupported" && (
+                <button
+                  type="button"
+                  onClick={() => void downloadAll()}
+                  disabled={offlineState === "downloading" || allAudioUrls.length === 0}
+                  aria-live="polite"
+                  className={`pt-display inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-4 text-xs font-extrabold tracking-[0.04em] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 disabled:cursor-default disabled:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                    offlineState === "ready"
+                      ? "bg-[#1f9e3c] text-[#fffaf0]"
+                      : offlineState === "error"
+                        ? "bg-[#ff6fb0] text-[#0d4f20]"
+                        : "bg-[#56c6ff] text-[#0d4f20]"
+                  }`}
+                >
+                  {offlineState === "downloading" ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      <span>
+                        Saving {offlineProgress.done}/{offlineProgress.total}
+                      </span>
+                    </>
+                  ) : offlineState === "ready" ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Offline Ready</span>
+                    </>
+                  ) : offlineState === "error" ? (
+                    <>
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Retry Offline Audio</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Save Audio Offline (~2 MB)</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
@@ -312,6 +426,24 @@ export function LearnPage() {
             >
               All
             </button>
+
+            <button
+              type="button"
+              onClick={() => setSelectedCategory(PINNED_FILTER)}
+              aria-pressed={selectedCategory === PINNED_FILTER}
+              className={`pt-display inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-3.5 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                selectedCategory === PINNED_FILTER
+                  ? "bg-[#ffd51f] text-[#3b1d0a] shadow-[0_3px_0_#3b1d0a]"
+                  : "bg-[#fffdf4] text-[#0d4f20] shadow-[0_2px_0_#0d4f20] hover:-translate-y-0.5 hover:bg-[#ffd51f]/60"
+              }`}
+            >
+              <Star
+                className={`h-3 w-3 ${tabPinnedCount > 0 ? "fill-[#ff7a1a] text-[#3b1d0a]" : ""}`}
+                aria-hidden="true"
+              />
+              <span>Pinned ({tabPinnedCount})</span>
+            </button>
+
             {categories.map((cat) => {
               const active = selectedCategory === cat.slug;
               return (
@@ -358,10 +490,14 @@ export function LearnPage() {
           ) : !error && activeCount === 0 ? (
             <div className="pt-card rounded-2xl px-6 py-12 text-center">
               <p className="pt-display text-xl font-extrabold text-[#0d4f20] uppercase">
-                No matching {activeTab} found
+                {selectedCategory === PINNED_FILTER
+                  ? `No pinned ${activeTab} yet`
+                  : `No matching ${activeTab} found`}
               </p>
               <p className="mt-1.5 text-sm font-medium text-[#0d4f20]/80">
-                Try a different English word, romanization, or category.
+                {selectedCategory === PINNED_FILTER
+                  ? "Tap the star on any word or phrase you use often to keep it at the top."
+                  : "Try a different English word, romanization, or category."}
               </p>
               {hasActiveFilters && (
                 <button
@@ -380,6 +516,25 @@ export function LearnPage() {
               status={status}
               errorId={errorId}
               onToggle={togglePlay}
+              isPinned={(id) => isPinned(`word:${id}`)}
+              onTogglePin={(id) => togglePin(`word:${id}`)}
+              onShowLocal={(word) =>
+                setShowLocalItem({
+                  id: `word-${word.id}`,
+                  english: word.english,
+                  pronunciation: word.pronunciation,
+                  tamil: word.tamil,
+                  romanized: word.romanized,
+                  audioUrl: word.word_audio_url,
+                  categoryName: word.category_name,
+                  example: {
+                    english: word.example_english,
+                    romanized: word.example_romanized,
+                    tamil: word.example_tamil,
+                    audioUrl: word.example_audio_url,
+                  },
+                })
+              }
             />
           ) : (
             <PhrasesView
@@ -388,6 +543,18 @@ export function LearnPage() {
               status={status}
               errorId={errorId}
               onToggle={togglePlay}
+              isPinned={(id) => isPinned(`phrase:${id}`)}
+              onTogglePin={(id) => togglePin(`phrase:${id}`)}
+              onShowLocal={(phrase) =>
+                setShowLocalItem({
+                  id: `phrase-${phrase.id}`,
+                  english: phrase.english,
+                  pronunciation: phrase.pronunciation,
+                  tamil: phrase.tamil,
+                  audioUrl: phrase.audio_url,
+                  categoryName: phrase.category_name,
+                })
+              }
             />
           )}
         </section>
@@ -410,6 +577,16 @@ export function LearnPage() {
           </span>
         </div>
       </footer>
+
+      <PronunciationGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <ShowLocalModal
+        item={showLocalItem}
+        onClose={() => setShowLocalItem(null)}
+        activeId={activeId}
+        status={status}
+        errorId={errorId}
+        onToggle={togglePlay}
+      />
     </div>
   );
 }
@@ -419,6 +596,47 @@ interface SharedAudioProps {
   status: "idle" | "loading" | "playing" | "error";
   errorId: string | null;
   onToggle: (id: string, url: string) => void;
+  isPinned: (id: number) => boolean;
+  onTogglePin: (id: number) => void;
+}
+
+function ItemActions({
+  pinned,
+  label,
+  onTogglePin,
+  onShowLocal,
+}: {
+  pinned: boolean;
+  label: string;
+  onTogglePin: () => void;
+  onShowLocal: () => void;
+}) {
+  return (
+    <div className="inline-flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={onTogglePin}
+        aria-pressed={pinned}
+        aria-label={pinned ? `Unpin ${label}` : `Pin ${label}`}
+        title={pinned ? "Pinned to top" : "Pin to top"}
+        className={`cursor-pointer rounded-full border-2 border-[#0d4f20] p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+          pinned ? "bg-[#ffd51f] text-[#3b1d0a]" : "bg-[#fffdf4] text-[#0d4f20]/70 hover:bg-[#ffd51f]/50"
+        }`}
+      >
+        <Star className={`h-3.5 w-3.5 ${pinned ? "fill-[#ff7a1a]" : ""}`} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={onShowLocal}
+        aria-label={`Show ${label} full screen`}
+        title="Show large Tamil card to a local"
+        className="pt-display inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-2.5 py-1 text-[11px] font-extrabold text-[#0d4f20] uppercase transition-colors hover:bg-[#c9f227] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+      >
+        <Maximize2 className="h-3 w-3" aria-hidden="true" />
+        <span>Show</span>
+      </button>
+    </div>
+  );
 }
 
 function WordsView({
@@ -427,89 +645,106 @@ function WordsView({
   status,
   errorId,
   onToggle,
-}: SharedAudioProps & { words: Word[] }) {
+  isPinned,
+  onTogglePin,
+  onShowLocal,
+}: SharedAudioProps & {
+  words: Word[];
+  onShowLocal: (word: Word) => void;
+}) {
   return (
     <>
       {/* Mobile stacked paper cards with torn tape accent */}
       <ul className="space-y-4 md:hidden">
-        {words.map((word, idx) => (
-          <li
-            key={word.id}
-            className="pt-anim-item pt-card pt-grainy relative rounded-2xl p-4"
-          >
-            <TapeStrip
-              kind={idx % 2 === 0 ? "masking" : "washi"}
-              x="86%"
-              y="0%"
-              w="28%"
-              r={idx % 2 === 0 ? 10 : -8}
-            />
-            <div className="relative z-10 flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="pt-display text-xs font-extrabold text-[#0d4f20]/70">
-                    #{word.position}
-                  </span>
-                  <span className="rounded-full border border-[#0d4f20] bg-[#c9f227] px-2.5 py-0.5 text-[11px] font-bold text-[#0d4f20]">
-                    {word.category_name}
-                  </span>
-                </div>
-                <h2 className="mt-1.5 text-xl font-extrabold text-[#0d4f20] break-words">
-                  {word.english}
-                </h2>
-                <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-                  <span className="rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f] px-2.5 py-0.5 text-base font-extrabold text-[#3b1d0a] break-words">
-                    {word.pronunciation}
-                  </span>
-                  <span className="text-sm font-bold text-[#3b1d0a] break-words">
-                    {word.romanized}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs font-medium text-[#0d4f20]/70 break-words">
-                  {word.tamil}
-                </p>
-              </div>
-
-              <AudioButton
-                id={`word-${word.id}`}
-                url={word.word_audio_url}
-                label={`Play word ${word.english}`}
-                activeId={activeId}
-                status={status}
-                errorId={errorId}
-                onToggle={onToggle}
-                compact
+        {words.map((word, idx) => {
+          const pinned = isPinned(word.id);
+          return (
+            <li
+              key={word.id}
+              className="pt-anim-item pt-card pt-grainy relative rounded-2xl p-4"
+            >
+              <TapeStrip
+                kind={idx % 2 === 0 ? "masking" : "washi"}
+                x="86%"
+                y="0%"
+                w="28%"
+                r={idx % 2 === 0 ? 10 : -8}
               />
-            </div>
-
-            <div className="relative z-10 mt-3.5 border-t-2 border-dashed border-[#0d4f20]/20 pt-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 space-y-1">
-                  <p className="text-[15px] font-bold text-[#0d4f20] break-words">
-                    {word.example_english}
-                  </p>
-                  <p className="text-sm font-bold text-[#3b1d0a] break-words">
-                    {word.example_romanized}
-                  </p>
-                  <p className="text-xs font-normal text-[#0d4f20]/65 break-words">
-                    {word.example_tamil}
+              <div className="relative z-10 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="pt-display text-xs font-extrabold text-[#0d4f20]/70">
+                      #{word.position}
+                    </span>
+                    <span className="rounded-full border border-[#0d4f20] bg-[#c9f227] px-2.5 py-0.5 text-[11px] font-bold text-[#0d4f20]">
+                      {word.category_name}
+                    </span>
+                  </div>
+                  <h2 className="mt-1.5 text-xl font-extrabold text-[#0d4f20] break-words">
+                    {word.english}
+                  </h2>
+                  <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                    <span className="rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f] px-2.5 py-0.5 text-base font-extrabold text-[#3b1d0a] break-words">
+                      {word.pronunciation}
+                    </span>
+                    <span className="text-sm font-bold text-[#3b1d0a] break-words">
+                      {word.romanized}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs font-medium text-[#0d4f20]/70 break-words">
+                    {word.tamil}
                   </p>
                 </div>
-                <AudioButton
-                  id={`word-ex-${word.id}`}
-                  url={word.example_audio_url}
-                  label={`Play example sentence for ${word.english}`}
-                  activeId={activeId}
-                  status={status}
-                  errorId={errorId}
-                  onToggle={onToggle}
-                  idleText="Example"
-                  compact
-                />
+
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <AudioButton
+                    id={`word-${word.id}`}
+                    url={word.word_audio_url}
+                    label={`Play word ${word.english}`}
+                    activeId={activeId}
+                    status={status}
+                    errorId={errorId}
+                    onToggle={onToggle}
+                    compact
+                  />
+                  <ItemActions
+                    pinned={pinned}
+                    label={word.english}
+                    onTogglePin={() => onTogglePin(word.id)}
+                    onShowLocal={() => onShowLocal(word)}
+                  />
+                </div>
               </div>
-            </div>
-          </li>
-        ))}
+
+              <div className="relative z-10 mt-3.5 border-t-2 border-dashed border-[#0d4f20]/20 pt-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-[15px] font-bold text-[#0d4f20] break-words">
+                      {word.example_english}
+                    </p>
+                    <p className="text-sm font-bold text-[#3b1d0a] break-words">
+                      {word.example_romanized}
+                    </p>
+                    <p className="text-xs font-normal text-[#0d4f20]/65 break-words">
+                      {word.example_tamil}
+                    </p>
+                  </div>
+                  <AudioButton
+                    id={`word-ex-${word.id}`}
+                    url={word.example_audio_url}
+                    label={`Play example sentence for ${word.english}`}
+                    activeId={activeId}
+                    status={status}
+                    errorId={errorId}
+                    onToggle={onToggle}
+                    idleText="Example"
+                    compact
+                  />
+                </div>
+              </div>
+            </li>
+          );
+        })}
       </ul>
 
       {/* Desktop bordered paper table */}
@@ -517,13 +752,13 @@ function WordsView({
         <table className="w-full table-fixed border-collapse text-left">
           <thead>
             <tr className="pt-display border-b-[2.5px] border-[#0d4f20] bg-[#c9f227] text-xs font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
-              <th scope="col" className="w-[18%] px-4 py-3.5">
+              <th scope="col" className="w-[20%] px-4 py-3.5">
                 English
               </th>
-              <th scope="col" className="w-[22%] px-4 py-3.5">
+              <th scope="col" className="w-[19%] px-4 py-3.5">
                 Tamil Word
               </th>
-              <th scope="col" className="w-[24%] px-4 py-3.5">
+              <th scope="col" className="w-[25%] px-4 py-3.5">
                 Pronunciation
               </th>
               <th scope="col" className="w-[36%] px-4 py-3.5">
@@ -532,76 +767,87 @@ function WordsView({
             </tr>
           </thead>
           <tbody className="divide-y-2 divide-[#0d4f20]/15 bg-[#fffaf0]">
-            {words.map((word) => (
-              <tr
-                key={word.id}
-                className="pt-anim-item align-top transition-colors hover:bg-[#fffdf4]"
-              >
-                <td className="px-4 py-4">
-                  <div className="text-base font-extrabold text-[#0d4f20] break-words">
-                    {word.english}
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-bold text-[#0d4f20]/65">
-                      #{word.position}
-                    </span>
-                    <span className="rounded-full border border-[#0d4f20]/40 bg-[#c9f227]/60 px-2 py-0.5 text-[11px] font-bold text-[#0d4f20]">
-                      {word.category_name}
-                    </span>
-                  </div>
-                </td>
-                <td className="px-4 py-4">
-                  <div className="text-base font-extrabold text-[#0d4f20] break-words">
-                    {word.romanized}
-                  </div>
-                  <div className="mt-0.5 text-xs font-medium text-[#0d4f20]/70 break-words">
-                    {word.tamil}
-                  </div>
-                </td>
-                <td className="px-4 py-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f]/80 px-2.5 py-0.5 text-sm font-extrabold text-[#3b1d0a] break-words">
-                      {word.pronunciation}
-                    </span>
-                    <AudioButton
-                      id={`word-${word.id}`}
-                      url={word.word_audio_url}
-                      label={`Play word ${word.english}`}
-                      activeId={activeId}
-                      status={status}
-                      errorId={errorId}
-                      onToggle={onToggle}
-                      compact
-                    />
-                  </div>
-                </td>
-                <td className="px-4 py-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="text-sm font-bold text-[#0d4f20] break-words">
-                        {word.example_english}
-                      </p>
-                      <p className="text-[13px] font-semibold text-[#3b1d0a] break-words">
-                        {word.example_romanized}
-                      </p>
-                      <p className="text-xs font-normal text-[#0d4f20]/65 break-words">
-                        {word.example_tamil}
-                      </p>
+            {words.map((word) => {
+              const pinned = isPinned(word.id);
+              return (
+                <tr
+                  key={word.id}
+                  className="pt-anim-item align-top transition-colors hover:bg-[#fffdf4]"
+                >
+                  <td className="px-4 py-4">
+                    <div className="text-base font-extrabold text-[#0d4f20] break-words">
+                      {word.english}
                     </div>
-                    <AudioButton
-                      id={`word-ex-${word.id}`}
-                      url={word.example_audio_url}
-                      label={`Play example sentence for ${word.english}`}
-                      activeId={activeId}
-                      status={status}
-                      errorId={errorId}
-                      onToggle={onToggle}
-                      compact
-                    />
-                  </div>
-                </td>
-              </tr>
-            ))}
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-bold text-[#0d4f20]/65">
+                        #{word.position}
+                      </span>
+                      <span className="rounded-full border border-[#0d4f20]/40 bg-[#c9f227]/60 px-2 py-0.5 text-[11px] font-bold text-[#0d4f20]">
+                        {word.category_name}
+                      </span>
+                    </div>
+                    <div className="mt-2.5">
+                      <ItemActions
+                        pinned={pinned}
+                        label={word.english}
+                        onTogglePin={() => onTogglePin(word.id)}
+                        onShowLocal={() => onShowLocal(word)}
+                      />
+                    </div>
+                  </td>
+                  <td className="px-4 py-4">
+                    <div className="text-base font-extrabold text-[#0d4f20] break-words">
+                      {word.romanized}
+                    </div>
+                    <div className="mt-0.5 text-xs font-medium text-[#0d4f20]/70 break-words">
+                      {word.tamil}
+                    </div>
+                  </td>
+                  <td className="px-4 py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f]/80 px-2.5 py-0.5 text-sm font-extrabold text-[#3b1d0a] break-words">
+                        {word.pronunciation}
+                      </span>
+                      <AudioButton
+                        id={`word-${word.id}`}
+                        url={word.word_audio_url}
+                        label={`Play word ${word.english}`}
+                        activeId={activeId}
+                        status={status}
+                        errorId={errorId}
+                        onToggle={onToggle}
+                        compact
+                      />
+                    </div>
+                  </td>
+                  <td className="px-4 py-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="text-sm font-bold text-[#0d4f20] break-words">
+                          {word.example_english}
+                        </p>
+                        <p className="text-[13px] font-semibold text-[#3b1d0a] break-words">
+                          {word.example_romanized}
+                        </p>
+                        <p className="text-xs font-normal text-[#0d4f20]/65 break-words">
+                          {word.example_tamil}
+                        </p>
+                      </div>
+                      <AudioButton
+                        id={`word-ex-${word.id}`}
+                        url={word.example_audio_url}
+                        label={`Play example sentence for ${word.english}`}
+                        activeId={activeId}
+                        status={status}
+                        errorId={errorId}
+                        onToggle={onToggle}
+                        compact
+                      />
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -615,103 +861,53 @@ function PhrasesView({
   status,
   errorId,
   onToggle,
-}: SharedAudioProps & { phrases: Phrase[] }) {
+  isPinned,
+  onTogglePin,
+  onShowLocal,
+}: SharedAudioProps & {
+  phrases: Phrase[];
+  onShowLocal: (phrase: Phrase) => void;
+}) {
   return (
     <>
       {/* Mobile stacked paper cards with torn tape accent */}
       <ul className="space-y-4 md:hidden">
-        {phrases.map((phrase, idx) => (
-          <li
-            key={phrase.id}
-            className="pt-anim-item pt-card pt-grainy relative rounded-2xl p-4"
-          >
-            <TapeStrip
-              kind={idx % 2 === 0 ? "print" : "masking"}
-              x="86%"
-              y="0%"
-              w="28%"
-              r={idx % 2 === 0 ? -9 : 11}
-            />
-            <div className="relative z-10 flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="pt-display text-xs font-extrabold text-[#0d4f20]/70">
-                    #{phrase.position}
-                  </span>
-                  <span className="rounded-full border border-[#0d4f20] bg-[#ff6fb0]/65 px-2.5 py-0.5 text-[11px] font-bold text-[#0d4f20]">
-                    {phrase.category_name}
-                  </span>
-                </div>
-                <h2 className="mt-1.5 text-xl font-extrabold text-[#0d4f20] break-words">
-                  {phrase.english}
-                </h2>
-                <p className="mt-1.5 inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f]/80 px-2.5 py-0.5 text-[15px] font-extrabold text-[#3b1d0a] break-words">
-                  {phrase.pronunciation}
-                </p>
-                <p className="mt-1 text-xs font-medium text-[#0d4f20]/70 break-words">
-                  {phrase.tamil}
-                </p>
-              </div>
-
-              <AudioButton
-                id={`phrase-${phrase.id}`}
-                url={phrase.audio_url}
-                label={`Play phrase ${phrase.english}`}
-                activeId={activeId}
-                status={status}
-                errorId={errorId}
-                onToggle={onToggle}
-                compact
+        {phrases.map((phrase, idx) => {
+          const pinned = isPinned(phrase.id);
+          return (
+            <li
+              key={phrase.id}
+              className="pt-anim-item pt-card pt-grainy relative rounded-2xl p-4"
+            >
+              <TapeStrip
+                kind={idx % 2 === 0 ? "print" : "masking"}
+                x="86%"
+                y="0%"
+                w="28%"
+                r={idx % 2 === 0 ? -9 : 11}
               />
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {/* Desktop bordered paper table */}
-      <div className="pt-card hidden overflow-hidden rounded-2xl md:block">
-        <table className="w-full table-fixed border-collapse text-left">
-          <thead>
-            <tr className="pt-display border-b-[2.5px] border-[#0d4f20] bg-[#ff6fb0]/85 text-xs font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
-              <th scope="col" className="w-[34%] px-4 py-3.5">
-                English Phrase
-              </th>
-              <th scope="col" className="w-[50%] px-4 py-3.5">
-                Pronunciation &amp; Tamil
-              </th>
-              <th scope="col" className="w-[16%] px-4 py-3.5 text-right">
-                Audio
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y-2 divide-[#0d4f20]/15 bg-[#fffaf0]">
-            {phrases.map((phrase) => (
-              <tr
-                key={phrase.id}
-                className="pt-anim-item align-top transition-colors hover:bg-[#fffdf4]"
-              >
-                <td className="px-4 py-4">
-                  <div className="text-base font-extrabold text-[#0d4f20] break-words">
-                    {phrase.english}
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-bold text-[#0d4f20]/65">
+              <div className="relative z-10 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="pt-display text-xs font-extrabold text-[#0d4f20]/70">
                       #{phrase.position}
                     </span>
-                    <span className="rounded-full border border-[#0d4f20]/40 bg-[#ff6fb0]/45 px-2 py-0.5 text-[11px] font-bold text-[#0d4f20]">
+                    <span className="rounded-full border border-[#0d4f20] bg-[#ff6fb0]/65 px-2.5 py-0.5 text-[11px] font-bold text-[#0d4f20]">
                       {phrase.category_name}
                     </span>
                   </div>
-                </td>
-                <td className="px-4 py-4">
-                  <div className="inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f]/80 px-2.5 py-0.5 text-sm font-extrabold text-[#3b1d0a] break-words">
+                  <h2 className="mt-1.5 text-xl font-extrabold text-[#0d4f20] break-words">
+                    {phrase.english}
+                  </h2>
+                  <p className="mt-1.5 inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f]/80 px-2.5 py-0.5 text-[15px] font-extrabold text-[#3b1d0a] break-words">
                     {phrase.pronunciation}
-                  </div>
-                  <div className="mt-1 text-xs font-medium text-[#0d4f20]/70 break-words">
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-[#0d4f20]/70 break-words">
                     {phrase.tamil}
-                  </div>
-                </td>
-                <td className="px-4 py-4 text-right">
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 flex-col items-end gap-2">
                   <AudioButton
                     id={`phrase-${phrase.id}`}
                     url={phrase.audio_url}
@@ -722,9 +918,87 @@ function PhrasesView({
                     onToggle={onToggle}
                     compact
                   />
-                </td>
-              </tr>
-            ))}
+                  <ItemActions
+                    pinned={pinned}
+                    label={phrase.english}
+                    onTogglePin={() => onTogglePin(phrase.id)}
+                    onShowLocal={() => onShowLocal(phrase)}
+                  />
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Desktop bordered paper table */}
+      <div className="pt-card hidden overflow-hidden rounded-2xl md:block">
+        <table className="w-full table-fixed border-collapse text-left">
+          <thead>
+            <tr className="pt-display border-b-[2.5px] border-[#0d4f20] bg-[#ff6fb0]/85 text-xs font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
+              <th scope="col" className="w-[34%] px-4 py-3.5">
+                English Phrase
+              </th>
+              <th scope="col" className="w-[46%] px-4 py-3.5">
+                Pronunciation &amp; Tamil
+              </th>
+              <th scope="col" className="w-[20%] px-4 py-3.5 text-right">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y-2 divide-[#0d4f20]/15 bg-[#fffaf0]">
+            {phrases.map((phrase) => {
+              const pinned = isPinned(phrase.id);
+              return (
+                <tr
+                  key={phrase.id}
+                  className="pt-anim-item align-top transition-colors hover:bg-[#fffdf4]"
+                >
+                  <td className="px-4 py-4">
+                    <div className="text-base font-extrabold text-[#0d4f20] break-words">
+                      {phrase.english}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-bold text-[#0d4f20]/65">
+                        #{phrase.position}
+                      </span>
+                      <span className="rounded-full border border-[#0d4f20]/40 bg-[#ff6fb0]/45 px-2 py-0.5 text-[11px] font-bold text-[#0d4f20]">
+                        {phrase.category_name}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-4">
+                    <div className="inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f]/80 px-2.5 py-0.5 text-sm font-extrabold text-[#3b1d0a] break-words">
+                      {phrase.pronunciation}
+                    </div>
+                    <div className="mt-1 text-xs font-medium text-[#0d4f20]/70 break-words">
+                      {phrase.tamil}
+                    </div>
+                  </td>
+                  <td className="px-4 py-4 text-right">
+                    <div className="inline-flex flex-col items-end gap-2">
+                      <AudioButton
+                        id={`phrase-${phrase.id}`}
+                        url={phrase.audio_url}
+                        label={`Play phrase ${phrase.english}`}
+                        activeId={activeId}
+                        status={status}
+                        errorId={errorId}
+                        onToggle={onToggle}
+                        compact
+                      />
+                      <ItemActions
+                        pinned={pinned}
+                        label={phrase.english}
+                        onTogglePin={() => onTogglePin(phrase.id)}
+                        onShowLocal={() => onShowLocal(phrase)}
+                      />
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

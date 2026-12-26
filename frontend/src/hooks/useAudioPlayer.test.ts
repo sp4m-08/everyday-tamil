@@ -112,3 +112,88 @@ describe("LandingPage", () => {
     expect(screen.getByRole("link", { name: /50 most important/i }).getAttribute("href")).toBe("/learn");
   });
 });
+
+import { usePinnedItems } from "./usePinnedItems";
+import { useOfflineAudio } from "./useOfflineAudio";
+
+function stubMemoryStorage() {
+  const store = new Map<string, string>();
+  const mockStorage: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear: () => store.clear(),
+    getItem: (k: string) => store.get(k) ?? null,
+    key: (i: number) => Array.from(store.keys())[i] ?? null,
+    removeItem: (k: string) => {
+      store.delete(k);
+    },
+    setItem: (k: string, v: string) => {
+      store.set(k, String(v));
+    },
+  };
+  Object.defineProperty(window, "localStorage", {
+    value: mockStorage,
+    configurable: true,
+    writable: true,
+  });
+  return mockStorage;
+}
+
+describe("usePinnedItems", () => {
+  beforeEach(() => {
+    stubMemoryStorage();
+  });
+
+  it("toggles pins and persists them to localStorage", () => {
+    const { result } = renderHook(() => usePinnedItems());
+    expect(result.current.isPinned("word:1")).toBe(false);
+
+    act(() => {
+      result.current.togglePin("word:1");
+    });
+    expect(result.current.isPinned("word:1")).toBe(true);
+    expect(JSON.parse(window.localStorage.getItem("everyday-tamil:pins:v1") || "[]")).toEqual([
+      "word:1",
+    ]);
+
+    act(() => {
+      result.current.togglePin("word:1");
+    });
+    expect(result.current.isPinned("word:1")).toBe(false);
+  });
+});
+
+describe("useOfflineAudio", () => {
+  beforeEach(() => {
+    stubMemoryStorage();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("downloads unique uncached audio URLs into Cache Storage", async () => {
+    const put = vi.fn().mockResolvedValue(undefined);
+    const match = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("caches", {
+      open: vi.fn().mockResolvedValue({ match, put }),
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, status: 200 }),
+    );
+
+    const { result } = renderHook(() =>
+      useOfflineAudio(["/audio/word-1.mp3", "/audio/word-1.mp3", "/audio/phrase-1.mp3"]),
+    );
+
+    await act(async () => {
+      await result.current.downloadAll();
+    });
+
+    expect(result.current.state).toBe("ready");
+    expect(result.current.progress).toEqual({ done: 2, total: 2 });
+    expect(put).toHaveBeenCalledTimes(2);
+  });
+});

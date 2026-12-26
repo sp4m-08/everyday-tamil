@@ -79,3 +79,9 @@ Chronological summary of milestones and changes made throughout the project.
 - Added production offline-first Service Worker (`frontend/public/sw.js` registered in `main.tsx`) caching `/assets/*` and `/audio/*.mp3` cache-first and `/api/v1/*` + navigation routes stale-while-revalidate.
 - Added `gzip -9` build-time pre-compression in `frontend/Dockerfile` with `gzip_static on` and HTML `Cache-Control` in `frontend/nginx.conf`.
 - Added `Service.WarmCache` on backend startup (`backend/cmd/api/main.go`) so Redis serves the very first request with zero Neon cold-query latency.
+
+## 2026-12-26 — Street-Utility Features on /learn
+- Added `"Save Audio Offline (~2 MB)"` (`useOfflineAudio.ts`) pre-caching all 150 MP3s into Cache Storage (`everyday-tamil-v1`, shared with `public/sw.js`) with live progress and `Offline Ready` state.
+- Added `"Show"` Tap-to-Enlarge full-screen card (`ShowLocalModal` in `LearnModals.tsx`) displaying large Tamil script for locals alongside English meaning, pronunciation, example sentence, and audio playback.
+- Added `localStorage`-persisted Pin/Favorite stars (`usePinnedItems.ts`) floating pinned items to the top and adding a `Pinned (N)` filter pill.
+- Added 1-tap `"How to read"` Pronunciation Guide modal (`PronunciationGuideModal` in `LearnModals.tsx`) documenting the spoken-Tamil romanization rules inside `/learn`.
