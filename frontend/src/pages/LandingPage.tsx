@@ -240,16 +240,26 @@ export function LandingPage() {
               </Link>
             </div>
 
-            <div
-              aria-hidden="true"
-              className="grid h-[64px] w-[64px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[68px] sm:w-[68px]"
-            >
-              <span className="pt-display text-[9px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
-                <b className="block text-xs text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
-                  SPOKEN
-                </b>
-                TAMIL
-              </span>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/learn?focus=shopkeeper"
+                className="pt-btn whitespace-nowrap !bg-[#ff6fb0] !text-[#0d4f20] px-5 py-2.5 text-xs sm:text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a]"
+              >
+                <span>Say This to the Shopkeeper</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+
+              <div
+                aria-hidden="true"
+                className="grid h-[64px] w-[64px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[68px] sm:w-[68px]"
+              >
+                <span className="pt-display text-[9px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
+                  <b className="block text-xs text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
+                    SPOKEN
+                  </b>
+                  TAMIL
+                </span>
+              </div>
             </div>
           </div>
         </div>

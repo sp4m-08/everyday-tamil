@@ -4,7 +4,6 @@ import {
   BookOpen,
   Check,
   Download,
-  Languages,
   Loader2,
   Maximize2,
   NotebookPen,
@@ -47,6 +46,7 @@ function parseTab(raw: string | null): TabType {
 export function LearnPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = parseTab(searchParams.get("tab"));
+  const focusShopkeeper = searchParams.get("focus") === "shopkeeper";
 
   const initialCache = useMemo(() => getCachedVocabulary(), []);
 
@@ -62,7 +62,6 @@ export function LearnPage() {
 
   const [guideOpen, setGuideOpen] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
-  const [translateOpen, setTranslateOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [showLocalItem, setShowLocalItem] = useState<ShowLocalItem | null>(null);
 
@@ -364,7 +363,18 @@ export function LearnPage() {
         </svg>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-4 sm:px-8">
+      <main className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-16 pt-4 sm:px-8">
+        {/* Main feature: Say this to the shopkeeper (always visible) */}
+        <TranslateCard
+          words={allWords}
+          phrases={allPhrases}
+          autoFocus={focusShopkeeper}
+          onSaveToNotes={(line) => {
+            appendNote(line);
+            setNotesOpen(true);
+          }}
+        />
+
         {/* Search, Utility Pills & Category Filters */}
         <section aria-label="Search and filters" className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -397,6 +407,24 @@ export function LearnPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setNotesOpen((v) => !v)}
+                aria-expanded={notesOpen}
+                className={`pt-display inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-4 text-xs font-extrabold tracking-[0.04em] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                  notesOpen ? "bg-[#c9f227] text-[#0d4f20]" : "bg-[#fffdf4] text-[#0d4f20] hover:bg-[#c9f227]/60"
+                }`}
+              >
+                <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>My Notes</span>
+                {notes.trim().length > 0 && (
+                  <span
+                    aria-label="has saved notes"
+                    className="h-2 w-2 rounded-full bg-[#ff7a1a] ring-1 ring-[#0d4f20]"
+                  />
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={() => setGuideOpen(true)}
@@ -499,69 +527,13 @@ export function LearnPage() {
             })}
           </div>
 
-          {/* Quick tools: Bilingual translator + personal notes */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => setTranslateOpen((v) => !v)}
-              aria-expanded={translateOpen}
-              className={`pt-display inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-4 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
-                translateOpen
-                  ? "bg-[#ffd51f] text-[#3b1d0a] shadow-[0_3px_0_#3b1d0a]"
-                  : "bg-[#fffdf4] text-[#0d4f20] shadow-[0_2px_0_#0d4f20] hover:-translate-y-0.5 hover:bg-[#ffd51f]/60"
-              }`}
-            >
-              <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Translate (EN ↔ TA)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setNotesOpen((v) => !v)}
-              aria-expanded={notesOpen}
-              className={`pt-display inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-4 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
-                notesOpen
-                  ? "bg-[#c9f227] text-[#0d4f20] shadow-[0_3px_0_#08391a]"
-                  : "bg-[#fffdf4] text-[#0d4f20] shadow-[0_2px_0_#0d4f20] hover:-translate-y-0.5 hover:bg-[#c9f227]/60"
-              }`}
-            >
-              <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>My Notes</span>
-              {notes.trim().length > 0 && (
-                <span
-                  aria-label="has saved notes"
-                  className="h-2 w-2 rounded-full bg-[#ff7a1a] ring-1 ring-[#0d4f20]"
-                />
-              )}
-            </button>
-          </div>
-
-          {(translateOpen || notesOpen) && (
-            <div
-              className={`grid gap-4 pt-1 ${
-                translateOpen && notesOpen ? "md:grid-cols-2" : "grid-cols-1"
-              }`}
-            >
-              {translateOpen && (
-                <TranslateCard
-                  words={allWords}
-                  phrases={allPhrases}
-                  onSaveToNotes={(line) => {
-                    appendNote(line);
-                    setNotesOpen(true);
-                  }}
-                  onClose={() => setTranslateOpen(false)}
-                />
-              )}
-              {notesOpen && (
-                <NotesCard
-                  notes={notes}
-                  onChange={setNotes}
-                  onClear={clearNotes}
-                  onClose={() => setNotesOpen(false)}
-                />
-              )}
-            </div>
+          {notesOpen && (
+            <NotesCard
+              notes={notes}
+              onChange={setNotes}
+              onClear={clearNotes}
+              onClose={() => setNotesOpen(false)}
+            />
           )}
         </section>
 

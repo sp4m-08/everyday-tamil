@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeftRight, BookmarkPlus, Check, Copy, Loader2, Trash2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ArrowLeftRight, BookmarkPlus, Check, Copy, Loader2, MessageCircle, Trash2, X } from "lucide-react";
 import {
   translateText,
   type Phrase,
@@ -11,11 +11,11 @@ import {
 interface TranslateCardProps {
   words: Word[];
   phrases: Phrase[];
+  autoFocus?: boolean;
   onSaveToNotes: (line: string) => void;
-  onClose: () => void;
 }
 
-export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: TranslateCardProps) {
+export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes }: TranslateCardProps) {
   const [direction, setDirection] = useState<TranslateDirection>("en-to-ta");
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -24,6 +24,13 @@ export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: Transl
   const [copied, setCopied] = useState(false);
   const [savedNote, setSavedNote] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    if (autoFocus) {
+      textareaRef.current?.focus();
+    }
+  }, [autoFocus]);
 
   const localMatches = useMemo(() => {
     const q = input.trim().toLowerCase();
@@ -129,15 +136,30 @@ export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: Transl
 
   return (
     <section
-      aria-label="Tamil and English translator"
-      className="pt-card rounded-2xl bg-[#fffaf0] p-4 sm:p-5"
+      id="shopkeeper"
+      aria-labelledby="shopkeeper-heading"
+      className="pt-card pt-grainy relative rounded-2xl bg-[#fffdf4] p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0d4f20] bg-[#ffd51f]">
+              <MessageCircle className="h-3.5 w-3.5 text-[#3b1d0a]" aria-hidden="true" />
+            </span>
+            <h2
+              id="shopkeeper-heading"
+              className="pt-display text-base font-extrabold tracking-[0.03em] text-[#0d4f20] uppercase sm:text-lg"
+            >
+              Say this to the shopkeeper
+            </h2>
+          </div>
+          <p className="mt-1 text-xs font-medium text-[#0d4f20]/75 sm:text-sm">
+            Not sure what to say? Type what you need in English to get natural spoken Tamil.
+          </p>
+        </div>
+
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="pt-display text-sm font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase">
-            Quick Translate
-          </h2>
-          <div className="inline-flex items-center rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] p-0.5">
+          <div className="inline-flex items-center rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] p-0.5">
             <button
               type="button"
               onClick={() => {
@@ -169,25 +191,17 @@ export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: Transl
             type="button"
             onClick={handleSwap}
             aria-label="Swap translation direction"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-2.5 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#c9f227]/60 focus-visible:outline-2 focus-visible:outline-[#3b1d0a]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-2.5 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#c9f227]/60 focus-visible:outline-2 focus-visible:outline-[#3b1d0a]"
           >
             <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
             <span>Swap</span>
           </button>
         </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close translator"
-          className="cursor-pointer rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] p-1 text-[#0d4f20] hover:bg-[#ffd51f]"
-        >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
         <textarea
+          ref={textareaRef}
           rows={2}
           maxLength={300}
           value={input}
@@ -200,16 +214,16 @@ export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: Transl
           }}
           placeholder={
             direction === "en-to-ta"
-              ? "Type any English phrase (e.g. Stop near the next metro gate)..."
+              ? "e.g. Can I get brinjal, potato, onions and a small discount?"
               : "Paste Tamil script or Tanglish (e.g. வணக்கம் or saapteengala)..."
           }
-          aria-label="Text to translate"
+          aria-label="What do you want to say"
           className="w-full rounded-xl border-2 border-[#0d4f20] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/50 focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f]"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] font-semibold text-[#0d4f20]/65">
-            {input.length}/300 · Spoken Tamil mode (cached)
+            {input.length}/300 · Spoken Chennai Tamil
           </span>
           <div className="flex items-center gap-2">
             {input && (
@@ -220,7 +234,7 @@ export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: Transl
                   setResult(null);
                   setError(null);
                 }}
-                className="cursor-pointer rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]/50"
+                className="cursor-pointer rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-3 py-1 text-xs font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]/50"
               >
                 Clear
               </button>
@@ -231,7 +245,13 @@ export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: Transl
               className="pt-btn inline-flex items-center gap-1.5 px-4 py-1.5 text-xs disabled:opacity-60"
             >
               {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-              <span>{loading ? "Translating..." : "Translate"}</span>
+              <span>
+                {loading
+                  ? "Translating..."
+                  : direction === "en-to-ta"
+                    ? "Say in Tamil"
+                    : "Translate"}
+              </span>
             </button>
           </div>
         </div>
@@ -251,17 +271,17 @@ export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: Transl
           {direction === "en-to-ta" ? (
             <div className="space-y-1.5">
               {result.romanized && (
-                <div className="inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f] px-2.5 py-0.5 text-base font-extrabold text-[#3b1d0a] break-words">
+                <div className="inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f] px-3 py-1 text-base font-extrabold text-[#3b1d0a] break-words sm:text-lg">
                   {result.romanized}
                 </div>
               )}
-              <p className="text-sm font-semibold text-[#0d4f20]/85 break-words">
+              <p className="text-sm font-semibold text-[#0d4f20]/85 break-words sm:text-base">
                 {result.translated_text}
               </p>
             </div>
           ) : (
             <div className="space-y-1">
-              <p className="text-base font-extrabold text-[#0d4f20] break-words">
+              <p className="text-base font-extrabold text-[#0d4f20] break-words sm:text-lg">
                 {result.translated_text}
               </p>
               {result.romanized && (
@@ -276,7 +296,7 @@ export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: Transl
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-3 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#c9f227]/60"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-3 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#c9f227]/60"
             >
               {copied ? <Check className="h-3 w-3" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
               <span>{copied ? "Copied" : "Copy"}</span>
@@ -305,7 +325,7 @@ export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: Transl
           {localMatches.map((m) => (
             <div
               key={m.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0d4f20]/30 bg-[#fffdf4] px-3 py-1.5 text-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0d4f20]/30 bg-[#fffaf0] px-3 py-1.5 text-xs"
             >
               <div>
                 <span className="font-extrabold text-[#0d4f20]">{m.primary}</span>{" "}

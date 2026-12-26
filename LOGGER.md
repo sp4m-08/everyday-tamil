@@ -146,3 +146,7 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-26 — Accurate Spoken Tamil Translation via Sarvam 105B
 - Switched `backend/internal/translate/sarvam.go` from `mayura:v1` `/translate` (which flipped polarity on phrases like `"please stop over here"`) to `sarvam-105b` `/v1/chat/completions` (`reasoning_effort: "low"`, `temperature: 0`, strict JSON) returning accurate spoken Tamil + romanization in a single call.
 - Bumped translation Redis cache prefix to `tr:v2:` in `backend/internal/service/service.go` to invalidate earlier inaccurate results.
+
+## 2026-12-26 — Promote "Say this to the shopkeeper" as Flagship Feature
+- Renamed and promoted `TranslateCard` (`LearnTools.tsx`) to **"Say this to the shopkeeper"** and rendered it always-visible at the top of `/learn` (`LearnPage.tsx`) rather than hidden behind a toggle.
+- Added **"Say This to the Shopkeeper"** CTA on `LandingPage.tsx` linking to `/learn?focus=shopkeeper` with autofocus on the English prompt input.
