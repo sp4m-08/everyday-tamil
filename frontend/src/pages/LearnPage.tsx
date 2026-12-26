@@ -201,7 +201,7 @@ export function LearnPage() {
   return (
     <div className="min-h-[100svh] overflow-x-hidden bg-[#fffaf0] text-[#0d4f20]">
       {/* Lime-to-paper curved header banner */}
-      <header className="pt-hero-canvas pt-grainy relative overflow-hidden pb-12 sm:pb-16">
+      <header className="pt-hero-canvas pt-grainy relative overflow-hidden pb-9 sm:pb-16">
         <StickerDaisy
           petals={8}
           color="#ffd51f"
@@ -209,7 +209,7 @@ export function LearnPage() {
           className="pointer-events-none absolute -right-4 top-16 z-1 hidden h-16 w-16 opacity-90 sm:block md:right-8"
         />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8 sm:py-4">
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-8 sm:py-4">
           <Link
             to="/"
             aria-label="Everyday Tamil home"
@@ -217,7 +217,7 @@ export function LearnPage() {
           >
             <ScallopedBadge
               size={50}
-              className="h-11 w-11 drop-shadow-[0_4px_0_rgba(13,79,32,0.3)] transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-105 sm:h-12 sm:w-12"
+              className="h-9 w-9 drop-shadow-[0_4px_0_rgba(13,79,32,0.3)] transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-105 sm:h-12 sm:w-12"
             />
             <span className="pt-display hidden text-sm font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase sm:inline">
               Everyday Tamil
@@ -299,84 +299,71 @@ export function LearnPage() {
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto mt-2 flex w-full max-w-6xl flex-col gap-4 px-4 sm:mt-4 sm:flex-row sm:items-end sm:justify-between sm:px-8">
+        <div className="relative z-10 mx-auto mt-1 flex w-full max-w-6xl flex-col gap-2.5 px-4 sm:mt-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:px-8">
           <div>
             <div className="flex items-center gap-2">
-              <KolamAccent variant="mark" className="h-5 w-5" />
-              <span className="pt-display text-xs font-extrabold tracking-[0.14em] text-[#0d4f20] uppercase">
+              <KolamAccent variant="mark" className="h-4 w-4 sm:h-5 sm:w-5" />
+              <span className="pt-display text-[11px] font-extrabold tracking-[0.14em] text-[#0d4f20] uppercase sm:text-xs">
                 Spoken Tamil
               </span>
             </div>
-            <h1 className="pt-display pt-display-shadow mt-1 text-4xl font-extrabold leading-[0.88] tracking-[-0.02em] text-[#0d4f20] uppercase sm:text-6xl">
+            <h1 className="pt-display pt-display-shadow mt-0.5 text-3xl font-extrabold leading-[0.9] tracking-[-0.02em] text-[#0d4f20] uppercase sm:mt-1 sm:text-6xl sm:leading-[0.88]">
               50 Most Important
             </h1>
-            <p className="mt-2 max-w-md text-sm font-semibold text-[#0d4f20]/90 sm:text-base">
+            <p className="mt-1 max-w-md text-xs font-semibold text-[#0d4f20]/90 sm:mt-2 sm:text-base">
               Tap any word or phrase to hear natural Tamil Nadu pronunciation.
             </p>
           </div>
 
           {/* Chunky bordered pill tabs + Translate redirect */}
-          <div className="flex flex-col items-stretch gap-2.5 sm:items-end">
+          <div className="flex flex-col items-stretch gap-2 sm:items-end sm:gap-2.5">
             <Link
               to="/#try-this"
               title="Open 'Don't know how to say it in Tamil? Try this' on the home page"
-              className="pt-display inline-flex items-center justify-center gap-1.5 self-start rounded-full border-2 border-[#0d4f20] bg-[#56c6ff] px-4 py-1.5 text-xs font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:self-end"
+              className="pt-display inline-flex items-center justify-center gap-1.5 self-start rounded-full border-2 border-[#0d4f20] bg-[#56c6ff] px-3.5 py-1 text-[11px] font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:self-end sm:px-4 sm:py-1.5 sm:text-xs"
             >
               <Languages className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Say Anything in Tamil</span>
             </Link>
 
-            <div className="relative">
-              <a
-                href="#vocab-list"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById("vocab-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className="pt-display absolute -bottom-2.5 right-3 z-10 inline-flex items-center gap-0.5 rounded-full border-2 border-[#0d4f20] bg-[#c9f227] px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_2px_0_#0d4f20] md:hidden"
+            <div
+              role="tablist"
+              aria-label="Vocabulary sections"
+              className="pt-pill inline-flex w-full rounded-full bg-[#fffaf0] p-1 sm:w-auto sm:p-1.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "words"}
+                onClick={() => handleTabChange("words")}
+                className={`pt-display flex-1 cursor-pointer rounded-full px-4 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none sm:px-5 sm:py-2 sm:text-sm ${
+                  activeTab === "words"
+                    ? "border-2 border-[#0d4f20] bg-[#ffd51f] text-[#0d4f20]"
+                    : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
+                }`}
               >
-                <span>Scroll down ↓</span>
-              </a>
-
-              <div
-                role="tablist"
-                aria-label="Vocabulary sections"
-                className="pt-pill inline-flex w-full rounded-full bg-[#fffaf0] p-1.5 sm:w-auto"
+                50 Words
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "phrases"}
+                onClick={() => handleTabChange("phrases")}
+                className={`pt-display flex-1 cursor-pointer rounded-full px-4 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none sm:px-5 sm:py-2 sm:text-sm ${
+                  activeTab === "phrases"
+                    ? "border-2 border-[#0d4f20] bg-[#ff6fb0] text-[#0d4f20]"
+                    : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
+                }`}
               >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "words"}
-                  onClick={() => handleTabChange("words")}
-                  className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
-                    activeTab === "words"
-                      ? "border-2 border-[#0d4f20] bg-[#ffd51f] text-[#0d4f20]"
-                      : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
-                  }`}
-                >
-                  50 Words
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "phrases"}
-                  onClick={() => handleTabChange("phrases")}
-                  className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
-                    activeTab === "phrases"
-                      ? "border-2 border-[#0d4f20] bg-[#ff6fb0] text-[#0d4f20]"
-                      : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
-                  }`}
-                >
-                  50 Phrases
-                </button>
-              </div>
+                50 Phrases
+              </button>
             </div>
           </div>
         </div>
 
         {/* Curved green hill wave into warm paper */}
         <svg
-          className="pointer-events-none absolute -bottom-px left-0 h-8 w-full sm:h-12"
+          className="pointer-events-none absolute -bottom-px left-0 h-6 w-full sm:h-12"
           viewBox="0 0 1600 120"
           preserveAspectRatio="none"
           aria-hidden="true"
@@ -387,10 +374,10 @@ export function LearnPage() {
         </svg>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-16 pt-4 sm:px-8">
+      <main className="mx-auto w-full max-w-6xl space-y-3 px-4 pb-16 pt-2 sm:space-y-5 sm:px-8 sm:pt-4">
         {/* Search, Utility Pills & Category Filters */}
-        <section aria-label="Search and filters" className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <section aria-label="Search and filters" className="space-y-2.5 sm:space-y-4">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
             <div className="relative flex-1">
               <Search
                 className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0d4f20]"
@@ -406,7 +393,7 @@ export function LearnPage() {
                 placeholder="Search English or romanized Tamil (e.g. water, thanni)..."
                 aria-label="Search words or phrases"
                 maxLength={100}
-                className="h-12 w-full rounded-full border-[2.5px] border-[#0d4f20] bg-[#fffdf4] pl-11 pr-11 text-sm font-semibold text-[#0d4f20] shadow-[0_4px_0_#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/55 focus:bg-white focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f]"
+                className="h-11 w-full rounded-full border-[2.5px] border-[#0d4f20] bg-[#fffdf4] pl-11 pr-11 text-sm font-semibold text-[#0d4f20] shadow-[0_4px_0_#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/55 focus:bg-white focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f] sm:h-12"
               />
               {query && (
                 <button
@@ -425,7 +412,7 @@ export function LearnPage() {
                 type="button"
                 onClick={() => setNotesOpen((v) => !v)}
                 aria-expanded={notesOpen}
-                className={`pt-display inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-4 text-xs font-extrabold tracking-[0.04em] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                className={`pt-display inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-3 text-[11px] font-extrabold tracking-[0.04em] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:h-11 sm:px-4 sm:text-xs ${
                   notesOpen ? "bg-[#c9f227] text-[#0d4f20]" : "bg-[#fffdf4] text-[#0d4f20] hover:bg-[#c9f227]/60"
                 }`}
               >
@@ -442,7 +429,7 @@ export function LearnPage() {
               <button
                 type="button"
                 onClick={() => setGuideOpen(true)}
-                className="pt-display inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-4 text-xs font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+                className="pt-display inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-3 text-[11px] font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:h-11 sm:px-4 sm:text-xs"
               >
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>How to read</span>
@@ -454,7 +441,7 @@ export function LearnPage() {
                   onClick={() => void downloadAll()}
                   disabled={offlineState === "downloading" || allAudioUrls.length === 0}
                   aria-live="polite"
-                  className={`pt-display inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-4 text-xs font-extrabold tracking-[0.04em] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 disabled:cursor-default disabled:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                  className={`pt-display inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-3 text-[11px] font-extrabold tracking-[0.04em] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 disabled:cursor-default disabled:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:h-11 sm:px-4 sm:text-xs ${
                     offlineState === "ready"
                       ? "bg-[#1f9e3c] text-[#fffaf0]"
                       : offlineState === "error"
@@ -490,12 +477,16 @@ export function LearnPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
+          <div
+            className="pt-scroll-row -mx-4 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+            role="group"
+            aria-label="Filter by category"
+          >
             <button
               type="button"
               onClick={() => setSelectedCategory("")}
               aria-pressed={selectedCategory === ""}
-              className={`pt-display cursor-pointer rounded-full border-2 border-[#0d4f20] px-3.5 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+              className={`pt-display shrink-0 cursor-pointer rounded-full border-2 border-[#0d4f20] px-3.5 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
                 selectedCategory === ""
                   ? "bg-[#0d4f20] text-[#c9f227] shadow-[0_3px_0_#08391a]"
                   : "bg-[#fffdf4] text-[#0d4f20] shadow-[0_2px_0_#0d4f20] hover:-translate-y-0.5 hover:bg-[#c9f227]/60"
@@ -508,7 +499,7 @@ export function LearnPage() {
               type="button"
               onClick={() => setSelectedCategory(PINNED_FILTER)}
               aria-pressed={selectedCategory === PINNED_FILTER}
-              className={`pt-display inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-3.5 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+              className={`pt-display inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-3.5 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
                 selectedCategory === PINNED_FILTER
                   ? "bg-[#ffd51f] text-[#3b1d0a] shadow-[0_3px_0_#3b1d0a]"
                   : "bg-[#fffdf4] text-[#0d4f20] shadow-[0_2px_0_#0d4f20] hover:-translate-y-0.5 hover:bg-[#ffd51f]/60"
@@ -529,7 +520,7 @@ export function LearnPage() {
                   type="button"
                   onClick={() => setSelectedCategory(cat.slug)}
                   aria-pressed={active}
-                  className={`pt-display cursor-pointer rounded-full border-2 border-[#0d4f20] px-3.5 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                  className={`pt-display shrink-0 cursor-pointer rounded-full border-2 border-[#0d4f20] px-3.5 py-1.5 text-xs font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
                     active
                       ? "bg-[#0d4f20] text-[#c9f227] shadow-[0_3px_0_#08391a]"
                       : "bg-[#fffdf4] text-[#0d4f20] shadow-[0_2px_0_#0d4f20] hover:-translate-y-0.5 hover:bg-[#c9f227]/60"
