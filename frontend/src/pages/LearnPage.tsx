@@ -326,37 +326,50 @@ export function LearnPage() {
               <span>Say Anything in Tamil</span>
             </Link>
 
-            <div
-              role="tablist"
-              aria-label="Vocabulary sections"
-              className="pt-pill inline-flex w-full rounded-full bg-[#fffaf0] p-1.5 sm:w-auto"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "words"}
-                onClick={() => handleTabChange("words")}
-                className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
-                  activeTab === "words"
-                    ? "border-2 border-[#0d4f20] bg-[#ffd51f] text-[#0d4f20]"
-                    : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
-                }`}
+            <div className="relative">
+              <a
+                href="#vocab-list"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById("vocab-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="pt-display absolute -bottom-2.5 right-3 z-10 inline-flex items-center gap-0.5 rounded-full border-2 border-[#0d4f20] bg-[#c9f227] px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_2px_0_#0d4f20] md:hidden"
               >
-                50 Words
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "phrases"}
-                onClick={() => handleTabChange("phrases")}
-                className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
-                  activeTab === "phrases"
-                    ? "border-2 border-[#0d4f20] bg-[#ff6fb0] text-[#0d4f20]"
-                    : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
-                }`}
+                <span>Scroll down ↓</span>
+              </a>
+
+              <div
+                role="tablist"
+                aria-label="Vocabulary sections"
+                className="pt-pill inline-flex w-full rounded-full bg-[#fffaf0] p-1.5 sm:w-auto"
               >
-                50 Phrases
-              </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "words"}
+                  onClick={() => handleTabChange("words")}
+                  className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
+                    activeTab === "words"
+                      ? "border-2 border-[#0d4f20] bg-[#ffd51f] text-[#0d4f20]"
+                      : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
+                  }`}
+                >
+                  50 Words
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "phrases"}
+                  onClick={() => handleTabChange("phrases")}
+                  className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
+                    activeTab === "phrases"
+                      ? "border-2 border-[#0d4f20] bg-[#ff6fb0] text-[#0d4f20]"
+                      : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
+                  }`}
+                >
+                  50 Phrases
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -557,7 +570,7 @@ export function LearnPage() {
           </div>
         )}
 
-        <section className="mt-6" aria-live="polite">
+        <section id="vocab-list" className="mt-6 scroll-mt-4" aria-live="polite">
           {loading ? (
             <LoadingSkeleton />
           ) : !error && activeCount === 0 ? (
