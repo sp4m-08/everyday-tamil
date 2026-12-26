@@ -51,6 +51,13 @@ func main() {
 	repo := repository.NewPostgres(pool)
 	svc := service.New(repo, cacheStore)
 
+	go func() {
+		warmCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		svc.WarmCache(warmCtx)
+		log.Info("cache warmed")
+	}()
+
 	gin.SetMode(gin.ReleaseMode)
 	router := handler.NewRouter(svc, cacheStore, cfg, log)
 

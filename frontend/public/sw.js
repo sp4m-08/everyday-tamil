@@ -1,0 +1,59 @@
+const CACHE_NAME = "everyday-tamil-v1";
+const APP_SHELL = ["/", "/learn", "/favicon.svg"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {}),
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Immutable hashed assets & audio MP3s: cache-first forever.
+  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/audio/") || url.pathname === "/favicon.svg") {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const fresh = await fetch(request);
+        if (fresh.ok && fresh.status === 200) {
+          cache.put(request, fresh.clone());
+        }
+        return fresh;
+      }),
+    );
+    return;
+  }
+
+  // API JSON & app routes: stale-while-revalidate for instant low-latency loads.
+  if (url.pathname.startsWith("/api/v1/") || request.mode === "navigate") {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(request);
+        const network = fetch(request)
+          .then((res) => {
+            if (res.ok && res.status === 200) {
+              cache.put(request, res.clone());
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || network;
+      }),
+    );
+  }
+});

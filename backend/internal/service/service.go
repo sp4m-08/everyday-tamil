@@ -34,6 +34,13 @@ func (s *Service) Ping(ctx context.Context) error {
 	return s.repo.Ping(ctx)
 }
 
+// WarmCache pre-populates Redis with full list endpoints so cold visits avoid Neon latency.
+func (s *Service) WarmCache(ctx context.Context) {
+	_, _ = s.ListCategories(ctx)
+	_, _ = s.ListWords(ctx, "", "")
+	_, _ = s.ListPhrases(ctx, "", "")
+}
+
 // ListCategories returns all vocabulary categories, using cache-aside when available.
 func (s *Service) ListCategories(ctx context.Context) ([]db.Category, error) {
 	key := cache.ListKey("categories", "", "")

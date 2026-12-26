@@ -16,6 +16,7 @@ export function LandingPage() {
     const warm = () => {
       void import("./LearnPage");
       void fetchAllVocabulary().catch(() => {});
+      void fetch("/audio/word-1.mp3").catch(() => {});
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;

@@ -72,3 +72,10 @@ Chronological summary of milestones and changes made throughout the project.
 - Trimmed Google Fonts to required weights (`Bricolage Grotesque`, `Caveat`, `Inter`, `Noto Sans Tamil`) and loaded them non-blocking (`media="print" onload`).
 - Added in-memory + `localStorage` stale-while-revalidate caching (`fetchAllVocabulary` / `getCachedVocabulary`) in `src/api/client.ts` and instant client-side filtering in `LearnPage.tsx` (eliminating per-keystroke/per-category/per-tab loading delays).
 - Enabled `gzip` compression in `frontend/nginx.conf` and added `Cache-Control: public, max-age=300, stale-while-revalidate=600` to `/api/v1/*` responses in `backend/internal/handler/handler.go`.
+
+## 2026-12-26 — Full-Stack Caching, Pre-Compression & Offline Service Worker
+- Uninstalled unused `gsap` and `@gsap/react` from `frontend/package.json`.
+- Split `react-vendor` into an immutable manual chunk (`es2022` build target) in `frontend/vite.config.ts`.
+- Added production offline-first Service Worker (`frontend/public/sw.js` registered in `main.tsx`) caching `/assets/*` and `/audio/*.mp3` cache-first and `/api/v1/*` + navigation routes stale-while-revalidate.
+- Added `gzip -9` build-time pre-compression in `frontend/Dockerfile` with `gzip_static on` and HTML `Cache-Control` in `frontend/nginx.conf`.
+- Added `Service.WarmCache` on backend startup (`backend/cmd/api/main.go`) so Redis serves the very first request with zero Neon cold-query latency.
