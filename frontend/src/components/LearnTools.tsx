@@ -289,58 +289,58 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
       </div>
 
       <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
-        <textarea
-          ref={textareaRef}
-          rows={2}
-          maxLength={300}
-          enterKeyHint="send"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              void runTranslate();
+        <div className="relative">
+          <textarea
+            ref={textareaRef}
+            rows={2}
+            maxLength={300}
+            enterKeyHint="send"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void runTranslate();
+              }
+            }}
+            placeholder={
+              direction === "en-to-ta"
+                ? "e.g. Can I get brinjal, potato, onions and a small discount?"
+                : "Paste Tamil script or Tanglish (e.g. வணக்கம் or saapteengala)..."
             }
-          }}
-          placeholder={
-            direction === "en-to-ta"
-              ? "e.g. Can I get brinjal, potato, onions and a small discount?"
-              : "Paste Tamil script or Tanglish (e.g. வணக்கம் or saapteengala)..."
-          }
-          aria-label="What do you want to say"
-          className="w-full rounded-xl border-2 border-[#0d4f20] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/50 focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f]"
-        />
+            aria-label="What do you want to say"
+            className={`w-full rounded-xl border-2 border-[#0d4f20] bg-white py-2.5 pl-3.5 text-sm font-semibold text-[#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/50 focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f] ${
+              speechSupported ? "pr-14" : "pr-3.5"
+            }`}
+          />
+
+          {speechSupported && (
+            <button
+              type="button"
+              onClick={toggleSpeech}
+              aria-pressed={listening}
+              aria-label={listening ? "Stop voice input" : `Speak ${direction === "en-to-ta" ? "English" : "Tamil"}`}
+              title={listening ? "Stop listening" : `Speak ${direction === "en-to-ta" ? "English" : "Tamil"}`}
+              className={`absolute bottom-2.5 right-2.5 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0d4f20] shadow-[0_2px_0_#0d4f20] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                listening
+                  ? "animate-pulse bg-[#ff6fb0] text-[#0d4f20]"
+                  : "bg-[#c9f227] text-[#0d4f20] hover:-translate-y-0.5 hover:bg-[#ffd51f]"
+              }`}
+            >
+              {listening ? (
+                <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+              ) : (
+                <Mic className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] font-semibold text-[#0d4f20]/65">
-            {input.length}/300 · Spoken Chennai Tamil
+            {input.length}/300 · {listening ? "Listening..." : "Spoken Chennai Tamil"}
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            {speechSupported && (
-              <button
-                type="button"
-                onClick={toggleSpeech}
-                aria-pressed={listening}
-                aria-label={listening ? "Stop voice input" : `Speak ${direction === "en-to-ta" ? "English" : "Tamil"}`}
-                className={`pt-display inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-3 py-1 text-xs font-extrabold uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
-                  listening
-                    ? "animate-pulse bg-[#ff6fb0] text-[#0d4f20]"
-                    : "bg-[#fffaf0] text-[#0d4f20] hover:bg-[#c9f227]/70"
-                }`}
-              >
-                {listening ? (
-                  <>
-                    <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-                    <span>Listening...</span>
-                  </>
-                ) : (
-                  <>
-                    <Mic className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Speak</span>
-                  </>
-                )}
-              </button>
-            )}
             {input && (
               <button
                 type="button"
