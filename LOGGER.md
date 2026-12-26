@@ -60,3 +60,6 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Landing Page Footer
 - Added a compact, high-contrast playful `<footer>` landmark to `frontend/src/pages/LandingPage.tsx` sitting cleanly over the green hill with `50 Words` and `50 Phrases` quick-link pill buttons while keeping the landing page 1-viewport friendly.
+
+## 2026-12-26 — Typography Hierarchy Reversal (English/Pronunciation Primary)
+- Reversed text emphasis across `LandingPage.tsx` and `LearnPage.tsx` (desktop tables and mobile cards) so English meanings, romanization, and English-letter syllable pronunciation are bolded and highlighted in high-contrast pills, while Tamil script sits below as smaller, lighter supporting text for non-Tamil speakers.

@@ -198,19 +198,17 @@ export function LandingPage() {
                     </span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-                    <span className="text-2xl font-bold tracking-[-0.02em] text-[#3b1d0a] sm:text-[28px]">
-                      வணக்கம்
-                    </span>
-                    <span className="pt-hand text-xl font-bold text-[#7c3510]">
-                      vanakkam
-                    </span>
-                  </div>
-                  <p className="mt-1 text-sm font-semibold text-[#3b1d0a]">
-                    <span className="rounded-md bg-[#fffaf0]/80 px-1.5 py-0.5 font-mono text-xs font-bold text-[#0d4f20]">
+                    <span className="rounded-lg border-2 border-[#3b1d0a] bg-[#ffd51f] px-2.5 py-0.5 text-xl font-extrabold tracking-[-0.01em] text-[#3b1d0a] sm:text-2xl">
                       va-NAK-kam
                     </span>
-                    <span className="mx-1.5 text-[#7c3510]">·</span>
-                    <span>Hello / Greetings</span>
+                    <span className="text-base font-extrabold text-[#3b1d0a] sm:text-lg">
+                      Hello / Greetings
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs font-medium text-[#7c3510]/85 sm:text-sm">
+                    <span>வணக்கம்</span>
+                    <span className="mx-1.5">·</span>
+                    <span className="pt-hand text-base font-semibold">vanakkam</span>
                   </p>
                 </div>
 

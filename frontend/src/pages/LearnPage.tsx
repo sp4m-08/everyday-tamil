@@ -455,17 +455,19 @@ function WordsView({
                     {word.category_name}
                   </span>
                 </div>
-                <h2 className="mt-1.5 text-lg font-bold text-[#0d4f20] break-words">
+                <h2 className="mt-1.5 text-xl font-extrabold text-[#0d4f20] break-words">
                   {word.english}
                 </h2>
-                <p className="mt-1 text-xl font-bold text-[#3b1d0a] break-words">
-                  {word.tamil}{" "}
-                  <span className="pt-hand text-xl font-bold text-[#7c3510]">
-                    / {word.romanized}
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                  <span className="rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f] px-2.5 py-0.5 text-base font-extrabold text-[#3b1d0a] break-words">
+                    {word.pronunciation}
                   </span>
-                </p>
-                <p className="mt-1.5 inline-block rounded-md border border-[#0d4f20]/20 bg-[#fffdf4] px-2 py-0.5 font-mono text-xs font-bold text-[#0d4f20]">
-                  {word.pronunciation}
+                  <span className="text-sm font-bold text-[#3b1d0a] break-words">
+                    {word.romanized}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs font-medium text-[#0d4f20]/70 break-words">
+                  {word.tamil}
                 </p>
               </div>
 
@@ -483,15 +485,15 @@ function WordsView({
 
             <div className="relative z-10 mt-3.5 border-t-2 border-dashed border-[#0d4f20]/20 pt-3">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 space-y-0.5">
-                  <p className="text-sm font-bold text-[#0d4f20] break-words">
-                    {word.example_tamil}
+                <div className="min-w-0 space-y-1">
+                  <p className="text-[15px] font-bold text-[#0d4f20] break-words">
+                    {word.example_english}
                   </p>
-                  <p className="text-[13px] font-medium text-[#7c3510] break-words">
+                  <p className="text-sm font-bold text-[#3b1d0a] break-words">
                     {word.example_romanized}
                   </p>
-                  <p className="text-[13px] text-[#0d4f20]/80 break-words">
-                    {word.example_english}
+                  <p className="text-xs font-normal text-[#0d4f20]/65 break-words">
+                    {word.example_tamil}
                   </p>
                 </div>
                 <AudioButton
@@ -537,7 +539,7 @@ function WordsView({
                 className="pt-anim-item align-top transition-colors hover:bg-[#fffdf4]"
               >
                 <td className="px-4 py-4">
-                  <div className="text-sm font-bold text-[#0d4f20] break-words">
+                  <div className="text-base font-extrabold text-[#0d4f20] break-words">
                     {word.english}
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -550,16 +552,16 @@ function WordsView({
                   </div>
                 </td>
                 <td className="px-4 py-4">
-                  <div className="text-lg font-bold text-[#3b1d0a] break-words">
-                    {word.tamil}
-                  </div>
-                  <div className="pt-hand mt-0.5 text-lg font-bold text-[#7c3510] break-words">
+                  <div className="text-base font-extrabold text-[#0d4f20] break-words">
                     {word.romanized}
+                  </div>
+                  <div className="mt-0.5 text-xs font-medium text-[#0d4f20]/70 break-words">
+                    {word.tamil}
                   </div>
                 </td>
                 <td className="px-4 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-md border border-[#0d4f20]/20 bg-white px-2 py-0.5 font-mono text-[13px] font-bold text-[#0d4f20] break-words">
+                    <span className="rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f]/80 px-2.5 py-0.5 text-sm font-extrabold text-[#3b1d0a] break-words">
                       {word.pronunciation}
                     </span>
                     <AudioButton
@@ -578,13 +580,13 @@ function WordsView({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-0.5">
                       <p className="text-sm font-bold text-[#0d4f20] break-words">
-                        {word.example_tamil}
+                        {word.example_english}
                       </p>
-                      <p className="text-[13px] font-medium text-[#7c3510] break-words">
+                      <p className="text-[13px] font-semibold text-[#3b1d0a] break-words">
                         {word.example_romanized}
                       </p>
-                      <p className="text-[13px] text-[#0d4f20]/80 break-words">
-                        {word.example_english}
+                      <p className="text-xs font-normal text-[#0d4f20]/65 break-words">
+                        {word.example_tamil}
                       </p>
                     </div>
                     <AudioButton
@@ -641,14 +643,14 @@ function PhrasesView({
                     {phrase.category_name}
                   </span>
                 </div>
-                <h2 className="mt-1.5 text-lg font-bold text-[#0d4f20] break-words">
+                <h2 className="mt-1.5 text-xl font-extrabold text-[#0d4f20] break-words">
                   {phrase.english}
                 </h2>
-                <p className="mt-1.5 text-lg font-bold text-[#3b1d0a] break-words">
-                  {phrase.tamil}
-                </p>
-                <p className="mt-1 inline-block rounded-md border border-[#0d4f20]/20 bg-[#fffdf4] px-2 py-0.5 font-mono text-xs font-bold text-[#0d4f20] break-words">
+                <p className="mt-1.5 inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f]/80 px-2.5 py-0.5 text-[15px] font-extrabold text-[#3b1d0a] break-words">
                   {phrase.pronunciation}
+                </p>
+                <p className="mt-1 text-xs font-medium text-[#0d4f20]/70 break-words">
+                  {phrase.tamil}
                 </p>
               </div>
 
@@ -676,7 +678,7 @@ function PhrasesView({
                 English Phrase
               </th>
               <th scope="col" className="w-[50%] px-4 py-3.5">
-                Tamil &amp; Pronunciation
+                Pronunciation &amp; Tamil
               </th>
               <th scope="col" className="w-[16%] px-4 py-3.5 text-right">
                 Audio
@@ -690,7 +692,7 @@ function PhrasesView({
                 className="pt-anim-item align-top transition-colors hover:bg-[#fffdf4]"
               >
                 <td className="px-4 py-4">
-                  <div className="text-sm font-bold text-[#0d4f20] break-words">
+                  <div className="text-base font-extrabold text-[#0d4f20] break-words">
                     {phrase.english}
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -703,11 +705,11 @@ function PhrasesView({
                   </div>
                 </td>
                 <td className="px-4 py-4">
-                  <div className="text-base font-bold text-[#3b1d0a] break-words">
-                    {phrase.tamil}
-                  </div>
-                  <div className="mt-1 inline-block rounded-md border border-[#0d4f20]/20 bg-white px-2 py-0.5 font-mono text-[13px] font-bold text-[#0d4f20] break-words">
+                  <div className="inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f]/80 px-2.5 py-0.5 text-sm font-extrabold text-[#3b1d0a] break-words">
                     {phrase.pronunciation}
+                  </div>
+                  <div className="mt-1 text-xs font-medium text-[#0d4f20]/70 break-words">
+                    {phrase.tamil}
                   </div>
                 </td>
                 <td className="px-4 py-4 text-right">
