@@ -156,3 +156,7 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Keep /learn Focused with Redirect to Home Translator
 - Replaced the inline translator card on `/learn` (`LearnPage.tsx`) with a **"Translate anything"** (`Languages` icon) redirect pill placed in the green header (`LearnPage.tsx`) linking back to `/#try-this`.
+
+## 2026-12-26 — Multi-Device Polish & Translator Discoverability
+- Added **"Or type what you want to say ↓"** anchor pill and tightened hero height (`82svh`/`88svh`) in `LandingPage.tsx` so mobile/laptop visitors immediately spot the translator section below the hero.
+- Applied mobile/tablet/cross-device refinements across `index.html`, `index.css`, `LearnModals.tsx`, `LearnTools.tsx`, and `LearnPage.tsx`: `viewport-fit=cover`, safe-area footer bottom padding (`env(safe-area-inset-bottom)`), 16px coarse-pointer inputs (preventing iOS Safari auto-zoom), `touch-action: manipulation`, button `user-select: none`, keyboard `enterKeyHint`, `max-h-[90dvh] overflow-y-auto` scrollable modals, and 36px+ mobile touch targets on card action buttons.

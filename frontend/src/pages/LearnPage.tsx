@@ -315,49 +315,38 @@ export function LearnPage() {
             </p>
           </div>
 
-          {/* Chunky bordered pill tabs + Translate redirect */}
-          <div className="flex flex-col items-stretch gap-2.5 sm:items-end">
-            <Link
-              to="/#try-this"
-              title="Open 'Don't know how to say it in Tamil? Try this' on the home page"
-              className="pt-display inline-flex items-center justify-center gap-1.5 self-start rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-4 py-1.5 text-xs font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:self-end"
+          {/* Chunky bordered pill tabs */}
+          <div
+            role="tablist"
+            aria-label="Vocabulary sections"
+            className="pt-pill inline-flex w-full rounded-full bg-[#fffaf0] p-1.5 sm:w-auto"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "words"}
+              onClick={() => handleTabChange("words")}
+              className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
+                activeTab === "words"
+                  ? "border-2 border-[#0d4f20] bg-[#ffd51f] text-[#0d4f20]"
+                  : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
+              }`}
             >
-              <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Translate anything</span>
-            </Link>
-
-            <div
-              role="tablist"
-              aria-label="Vocabulary sections"
-              className="pt-pill inline-flex w-full rounded-full bg-[#fffaf0] p-1.5 sm:w-auto"
+              50 Words
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "phrases"}
+              onClick={() => handleTabChange("phrases")}
+              className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
+                activeTab === "phrases"
+                  ? "border-2 border-[#0d4f20] bg-[#ff6fb0] text-[#0d4f20]"
+                  : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
+              }`}
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "words"}
-                onClick={() => handleTabChange("words")}
-                className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
-                  activeTab === "words"
-                    ? "border-2 border-[#0d4f20] bg-[#ffd51f] text-[#0d4f20]"
-                    : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
-                }`}
-              >
-                50 Words
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "phrases"}
-                onClick={() => handleTabChange("phrases")}
-                className={`pt-display flex-1 cursor-pointer rounded-full px-5 py-2 text-sm font-extrabold tracking-[0.04em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:flex-none ${
-                  activeTab === "phrases"
-                    ? "border-2 border-[#0d4f20] bg-[#ff6fb0] text-[#0d4f20]"
-                    : "text-[#0d4f20]/75 hover:bg-[#c9f227]/40 hover:text-[#0d4f20]"
-                }`}
-              >
-                50 Phrases
-              </button>
-            </div>
+              50 Phrases
+            </button>
           </div>
         </div>
 
@@ -387,6 +376,7 @@ export function LearnPage() {
                 id="tamil-search"
                 name="q"
                 type="search"
+                enterKeyHint="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search English or romanized Tamil (e.g. water, thanni)..."
@@ -407,6 +397,15 @@ export function LearnPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to="/#try-this"
+                title="Open 'Don't know how to say it in Tamil? Try this' on the home page"
+                className="pt-display inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#ffd51f] px-4 text-xs font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#c9f227] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+              >
+                <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Translate anything</span>
+              </Link>
+
               <button
                 type="button"
                 onClick={() => setNotesOpen((v) => !v)}
@@ -632,7 +631,7 @@ export function LearnPage() {
         </section>
       </main>
 
-      <footer className="border-t-2 border-[#0d4f20]/15 bg-[#fffdf4] py-4 text-center text-xs font-semibold text-[#0d4f20]/80">
+      <footer className="pt-safe-bottom border-t-2 border-[#0d4f20]/15 bg-[#fffdf4] pt-4 text-center text-xs font-semibold text-[#0d4f20]/80">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 sm:px-8">
           <span className="pt-display font-extrabold uppercase tracking-[0.05em] text-[#0d4f20]">
             Everyday Tamil
@@ -696,7 +695,7 @@ function ItemActions({
         aria-pressed={pinned}
         aria-label={pinned ? `Unpin ${label}` : `Pin ${label}`}
         title={pinned ? "Pinned to top" : "Pin to top"}
-        className={`cursor-pointer rounded-full border-2 border-[#0d4f20] p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+        className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0d4f20] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:h-8 sm:w-8 ${
           pinned ? "bg-[#ffd51f] text-[#3b1d0a]" : "bg-[#fffdf4] text-[#0d4f20]/70 hover:bg-[#ffd51f]/50"
         }`}
       >
@@ -707,7 +706,7 @@ function ItemActions({
         onClick={onShowLocal}
         aria-label={`Show ${label} full screen`}
         title="Show large Tamil card to a local"
-        className="pt-display inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-2.5 py-1 text-[11px] font-extrabold text-[#0d4f20] uppercase transition-colors hover:bg-[#c9f227] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+        className="pt-display inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-3 text-[11px] font-extrabold text-[#0d4f20] uppercase transition-colors hover:bg-[#c9f227] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:h-8 sm:px-2.5"
       >
         <Maximize2 className="h-3 w-3" aria-hidden="true" />
         <span>Show</span>

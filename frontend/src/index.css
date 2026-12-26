@@ -27,12 +27,34 @@
   html,
   body {
     overflow-x: hidden;
+    overscroll-behavior-x: none;
     background-color: var(--pt-paper);
     color: var(--pt-ink);
     font-family: var(--pt-sans);
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
   }
+
+  button,
+  a,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+}
+
+.pt-safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 .pt-display {

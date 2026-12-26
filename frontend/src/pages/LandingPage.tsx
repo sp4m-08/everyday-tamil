@@ -65,7 +65,7 @@ export function LandingPage() {
   return (
     <div className="min-h-[100svh] overflow-x-hidden bg-[#fffaf0] text-[#0d4f20]">
       {/* Main 1-screen lime hero section */}
-      <div className="pt-hero-canvas pt-grainy relative flex min-h-[92svh] flex-col overflow-hidden pb-12 sm:pb-16">
+      <div className="pt-hero-canvas pt-grainy relative flex min-h-[82svh] flex-col overflow-hidden pb-12 sm:min-h-[88svh] sm:pb-16">
         {/* Floating background kolam & sticker daisies */}
         <div
           className="pointer-events-none absolute left-1/2 top-[44%] z-0 -translate-x-1/2 -translate-y-1/2 opacity-80"
@@ -265,16 +265,29 @@ export function LandingPage() {
               </Link>
             </div>
 
-            <div
-              aria-hidden="true"
-              className="grid h-[64px] w-[64px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[68px] sm:w-[68px]"
-            >
-              <span className="pt-display text-[9px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
-                <b className="block text-xs text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
-                  SPOKEN
-                </b>
-                TAMIL
-              </span>
+            <div className="flex items-center gap-3">
+              <a
+                href="#try-this"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById("try-this")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                }}
+                className="pt-display inline-flex items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0]/90 px-3.5 py-1.5 text-xs font-extrabold tracking-[0.03em] text-[#0d4f20] shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+              >
+                <span>Or type what you want to say ↓</span>
+              </a>
+
+              <div
+                aria-hidden="true"
+                className="grid h-[58px] w-[58px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[66px] sm:w-[66px]"
+              >
+                <span className="pt-display text-[9px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
+                  <b className="block text-xs text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
+                    SPOKEN
+                  </b>
+                  TAMIL
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -292,7 +305,7 @@ export function LandingPage() {
       </section>
 
       {/* Compact Playful Footer over the green hill */}
-      <footer className="relative z-10 border-t-2 border-[#0d4f20]/25 bg-[#1f9e3c]/90 text-[#fffaf0]">
+      <footer className="pt-safe-bottom relative z-10 border-t-2 border-[#0d4f20]/25 bg-[#1f9e3c]/90 pt-3.5 text-[#fffaf0]">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-3.5 text-center sm:flex-row sm:px-8 sm:text-left">
           <div className="flex items-center gap-2.5">
             <KolamAccent variant="mark" className="h-4 w-4 shrink-0" />

@@ -204,6 +204,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
           ref={textareaRef}
           rows={2}
           maxLength={300}
+          enterKeyHint="send"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
