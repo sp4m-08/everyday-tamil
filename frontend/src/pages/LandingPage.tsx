@@ -241,7 +241,7 @@ export function LandingPage() {
                 <b className="block text-xs text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
                   SPOKEN
                 </b>
-                TA-IN
+                TAMIL
               </span>
             </div>
           </div>

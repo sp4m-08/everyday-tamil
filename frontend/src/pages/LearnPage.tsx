@@ -285,7 +285,7 @@ export function LearnPage() {
             <div className="flex items-center gap-2">
               <KolamAccent variant="mark" className="h-5 w-5" />
               <span className="pt-display text-xs font-extrabold tracking-[0.14em] text-[#0d4f20] uppercase">
-                Spoken Tamil · TA-IN
+                Spoken Tamil
               </span>
             </div>
             <h1 className="pt-display pt-display-shadow mt-1 text-4xl font-extrabold leading-[0.88] tracking-[-0.02em] text-[#0d4f20] uppercase sm:text-6xl">

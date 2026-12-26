@@ -103,3 +103,6 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Landing Headline Statement Copy
 - Updated `LandingPage.tsx` display headline from a question to the two-line statement `"KNOW ENOUGH / TAMIL TO GET BY"`.
+
+## 2026-12-26 — Remove TA-IN Jargon
+- Replaced `TA-IN` with `TAMIL` (`SPOKEN TAMIL`) in `LandingPage.tsx` and removed `· TA-IN` from `LearnPage.tsx`.
