@@ -1,17 +1,30 @@
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import { fetchAllVocabulary, resolveApiUrl } from "../api/client";
+import {
+  fetchAllVocabulary,
+  getCachedVocabulary,
+  resolveApiUrl,
+  type Phrase,
+  type Word,
+} from "../api/client";
 import { AudioButton } from "../components/AudioButton";
 import { KolamAccent } from "../components/KolamAccent";
+import { TranslateCard } from "../components/LearnTools";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
+import { useNotes } from "../hooks/useNotes";
 import { usePageMeta } from "../hooks/usePageMeta";
 
 const HEADLINE_LINES = ["KNOW ENOUGH", "TAMIL TO GET BY"];
 
 export function LandingPage() {
   const { activeId, status, errorId, togglePlay } = useAudioPlayer();
+  const { appendNote } = useNotes();
+  const [vocab, setVocab] = useState<{ words: Word[]; phrases: Phrase[] }>(() => {
+    const cached = getCachedVocabulary();
+    return { words: cached?.words ?? [], phrases: cached?.phrases ?? [] };
+  });
 
   usePageMeta({
     title: "Everyday Tamil — Spoken Tamil Words & Phrases with Audio",
@@ -23,7 +36,9 @@ export function LandingPage() {
   useEffect(() => {
     const warm = () => {
       void import("./LearnPage");
-      void fetchAllVocabulary().catch(() => {});
+      void fetchAllVocabulary()
+        .then((snap) => setVocab({ words: snap.words, phrases: snap.phrases }))
+        .catch(() => {});
       void fetch(resolveApiUrl("/audio/word-1.mp3")).catch(() => {});
     };
     const w = window as Window & {
@@ -41,50 +56,53 @@ export function LandingPage() {
   let letterIndex = 0;
 
   return (
-    <div className="pt-hero-canvas pt-grainy relative flex min-h-[100svh] flex-col overflow-x-hidden text-[#0d4f20]">
-      {/* Floating background kolam & sticker daisies */}
-      <div
-        className="pointer-events-none absolute left-1/2 top-[44%] z-0 -translate-x-1/2 -translate-y-1/2 opacity-80"
-        aria-hidden="true"
-      >
-        <KolamAccent variant="frame" className="h-[340px] w-[340px] sm:h-[460px] sm:w-[460px]" />
-      </div>
+    <div className="min-h-[100svh] overflow-x-hidden bg-[#fffaf0] text-[#0d4f20]">
+      {/* Main 1-screen lime hero section */}
+      <div className="pt-hero-canvas pt-grainy relative flex min-h-[92svh] flex-col overflow-hidden pb-12 sm:pb-16">
+        {/* Floating background kolam & sticker daisies */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-[44%] z-0 -translate-x-1/2 -translate-y-1/2 opacity-80"
+          aria-hidden="true"
+        >
+          <KolamAccent variant="frame" className="h-[340px] w-[340px] sm:h-[460px] sm:w-[460px]" />
+        </div>
 
-      <StickerDaisy
-        petals={8}
-        color="#ffd51f"
-        center="#ff7a1a"
-        className="pointer-events-none absolute left-3 top-24 z-1 hidden h-16 w-16 drop-shadow-[0_6px_4px_rgba(13,79,32,0.22)] sm:block md:left-10 md:top-28 md:h-20 md:w-20"
-      />
-      <StickerDaisy
-        petals={10}
-        color="#ff6fb0"
-        center="#fffdf4"
-        className="pointer-events-none absolute right-3 top-24 z-1 hidden h-16 w-16 drop-shadow-[0_6px_4px_rgba(13,79,32,0.22)] sm:block md:right-12 md:top-28 md:h-22 md:w-22"
-      />
-      <StickerDaisy
-        petals={6}
-        color="#56c6ff"
-        center="#ffd51f"
-        className="pointer-events-none absolute bottom-20 left-6 z-1 hidden h-14 w-14 drop-shadow-[0_6px_4px_rgba(13,79,32,0.28)] lg:block"
-      />
-      <StickerDaisy
-        petals={6}
-        color="#c9f227"
-        center="#ff6fb0"
-        className="pointer-events-none absolute bottom-24 right-8 z-1 hidden h-14 w-14 drop-shadow-[0_6px_4px_rgba(13,79,32,0.28)] lg:block"
-      />
+        <StickerDaisy
+          petals={8}
+          color="#ffd51f"
+          center="#ff7a1a"
+          className="pointer-events-none absolute left-3 top-24 z-1 hidden h-16 w-16 drop-shadow-[0_6px_4px_rgba(13,79,32,0.22)] sm:block md:left-10 md:top-28 md:h-20 md:w-20"
+        />
+        <StickerDaisy
+          petals={10}
+          color="#ff6fb0"
+          center="#fffdf4"
+          className="pointer-events-none absolute right-3 top-24 z-1 hidden h-16 w-16 drop-shadow-[0_6px_4px_rgba(13,79,32,0.22)] sm:block md:right-12 md:top-28 md:h-22 md:w-22"
+        />
+        <StickerDaisy
+          petals={6}
+          color="#56c6ff"
+          center="#ffd51f"
+          className="pointer-events-none absolute bottom-20 left-6 z-1 hidden h-14 w-14 drop-shadow-[0_6px_4px_rgba(13,79,32,0.28)] lg:block"
+        />
+        <StickerDaisy
+          petals={6}
+          color="#c9f227"
+          center="#ff6fb0"
+          className="pointer-events-none absolute bottom-24 right-8 z-1 hidden h-14 w-14 drop-shadow-[0_6px_4px_rgba(13,79,32,0.28)] lg:block"
+        />
 
-      {/* Curved two-layer green hill at bottom */}
-      <svg
-        className="pointer-events-none absolute bottom-0 left-0 z-0 h-[23%] min-h-[120px] w-full"
-        viewBox="0 0 1600 300"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M0 150 Q800 -10 1600 150 L1600 300 L0 300Z" fill="#26ad46" />
-        <path d="M0 176 Q800 16 1600 176 L1600 300 L0 300Z" fill="#1f9e3c" />
-      </svg>
+        {/* Curved green hill transitioning into warm paper */}
+        <svg
+          className="pointer-events-none absolute -bottom-px left-0 z-0 h-12 w-full sm:h-20"
+          viewBox="0 0 1600 120"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0 70 Q800 -20 1600 70 L1600 120 L0 120Z" fill="#26ad46" />
+          <path d="M0 84 Q800 0 1600 84 L1600 120 L0 120Z" fill="#1f9e3c" />
+          <path d="M0 98 Q800 22 1600 98 L1600 120 L0 120Z" fill="#fffaf0" />
+        </svg>
 
       {/* Top Navigation */}
       <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8 sm:py-4">
@@ -240,30 +258,30 @@ export function LandingPage() {
               </Link>
             </div>
 
-            <div className="flex items-center gap-3">
-              <Link
-                to="/learn?focus=shopkeeper"
-                className="pt-btn whitespace-nowrap !bg-[#ff6fb0] !text-[#0d4f20] px-5 py-2.5 text-xs sm:text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a]"
-              >
-                <span>Say This to the Shopkeeper</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
-
-              <div
-                aria-hidden="true"
-                className="grid h-[64px] w-[64px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[68px] sm:w-[68px]"
-              >
-                <span className="pt-display text-[9px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
-                  <b className="block text-xs text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
-                    SPOKEN
-                  </b>
-                  TAMIL
-                </span>
-              </div>
+            <div
+              aria-hidden="true"
+              className="grid h-[64px] w-[64px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[68px] sm:w-[68px]"
+            >
+              <span className="pt-display text-[9px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
+                <b className="block text-xs text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
+                  SPOKEN
+                </b>
+                TAMIL
+              </span>
             </div>
           </div>
         </div>
       </main>
+      </div>
+
+      {/* Interactive feature directly below the main hero */}
+      <section aria-label="Spoken Tamil translator" className="mx-auto w-full max-w-4xl px-4 pb-12 pt-4 sm:px-8 sm:pb-14 sm:pt-6">
+        <TranslateCard
+          words={vocab.words}
+          phrases={vocab.phrases}
+          onSaveToNotes={appendNote}
+        />
+      </section>
 
       {/* Compact Playful Footer over the green hill */}
       <footer className="relative z-10 border-t-2 border-[#0d4f20]/25 bg-[#1f9e3c]/90 text-[#fffaf0]">

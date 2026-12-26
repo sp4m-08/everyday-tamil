@@ -46,7 +46,7 @@ function parseTab(raw: string | null): TabType {
 export function LearnPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = parseTab(searchParams.get("tab"));
-  const focusShopkeeper = searchParams.get("focus") === "shopkeeper";
+  const focusTryThis = searchParams.get("focus") === "try-this";
 
   const initialCache = useMemo(() => getCachedVocabulary(), []);
 
@@ -364,11 +364,11 @@ export function LearnPage() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-16 pt-4 sm:px-8">
-        {/* Main feature: Say this to the shopkeeper (always visible) */}
+        {/* Main feature: Don't know how to say it in Tamil? Try this */}
         <TranslateCard
           words={allWords}
           phrases={allPhrases}
-          autoFocus={focusShopkeeper}
+          autoFocus={focusTryThis}
           onSaveToNotes={(line) => {
             appendNote(line);
             setNotesOpen(true);

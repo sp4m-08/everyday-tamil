@@ -150,3 +150,6 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-26 — Promote "Say this to the shopkeeper" as Flagship Feature
 - Renamed and promoted `TranslateCard` (`LearnTools.tsx`) to **"Say this to the shopkeeper"** and rendered it always-visible at the top of `/learn` (`LearnPage.tsx`) rather than hidden behind a toggle.
 - Added **"Say This to the Shopkeeper"** CTA on `LandingPage.tsx` linking to `/learn?focus=shopkeeper` with autofocus on the English prompt input.
+
+## 2026-12-26 — Title "Don't know how to say it in Tamil? Try this" & Landing Section
+- Retitled `TranslateCard` (`LearnTools.tsx`) to **"Don't know how to say it in Tamil? Try this"** and added it directly below the 1-screen lime hero section on `LandingPage.tsx` so visitors can use it straight on `/`.

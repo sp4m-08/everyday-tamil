@@ -136,25 +136,25 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
 
   return (
     <section
-      id="shopkeeper"
-      aria-labelledby="shopkeeper-heading"
+      id="try-this"
+      aria-labelledby="try-this-heading"
       className="pt-card pt-grainy relative rounded-2xl bg-[#fffdf4] p-4 sm:p-5"
     >
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0d4f20] bg-[#ffd51f]">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#0d4f20] bg-[#ffd51f]">
               <MessageCircle className="h-3.5 w-3.5 text-[#3b1d0a]" aria-hidden="true" />
             </span>
             <h2
-              id="shopkeeper-heading"
-              className="pt-display text-base font-extrabold tracking-[0.03em] text-[#0d4f20] uppercase sm:text-lg"
+              id="try-this-heading"
+              className="pt-display text-base font-extrabold tracking-[0.02em] text-[#0d4f20] uppercase sm:text-lg"
             >
-              Say this to the shopkeeper
+              Don&apos;t know how to say it in Tamil? Try this
             </h2>
           </div>
           <p className="mt-1 text-xs font-medium text-[#0d4f20]/75 sm:text-sm">
-            Not sure what to say? Type what you need in English to get natural spoken Tamil.
+            Type what you need to say in English — get natural spoken Tamil you can read or show.
           </p>
         </div>
 
