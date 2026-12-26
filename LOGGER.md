@@ -100,3 +100,6 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-26 — Landing CTA Layout & SW Navigation Polish
 - Widened the landing CTA row (`max-w-4xl`) and prevented wrapping on `va-NAK-kam` and both CTA buttons (`Important Words` / `Important Phrases`) so the desktop landing page fits cleanly inside one viewport.
 - Switched Service Worker (`public/sw.js` `everyday-tamil-v2`) navigation requests to network-first with offline cache fallback so fresh deployments render immediately without a hard reload.
+
+## 2026-12-26 — Landing Headline Statement Copy
+- Updated `LandingPage.tsx` display headline from a question to the two-line statement `"KNOW ENOUGH / TAMIL TO GET BY"`.

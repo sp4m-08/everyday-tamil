@@ -7,7 +7,7 @@ import { KolamAccent } from "../components/KolamAccent";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 
-const HEADLINE_LINES = ["NEED TO KNOW", "ENOUGH TAMIL", "TO GET BY?"];
+const HEADLINE_LINES = ["KNOW ENOUGH", "TAMIL TO GET BY"];
 
 export function LandingPage() {
   const { activeId, status, errorId, togglePlay } = useAudioPlayer();
@@ -142,7 +142,7 @@ export function LandingPage() {
 
         <h1
           aria-label={HEADLINE_LINES.join(" ")}
-          className="pt-display pt-display-shadow flex flex-col items-center text-[clamp(34px,9.2vw,88px)] font-extrabold leading-[0.86] tracking-[-0.02em] text-[#0d4f20] uppercase"
+          className="pt-display pt-display-shadow flex flex-col items-center text-[clamp(34px,9.4vw,96px)] font-extrabold leading-[0.86] tracking-[-0.02em] text-[#0d4f20] uppercase"
         >
           {HEADLINE_LINES.map((line, li) => (
             <span key={li} className="flex whitespace-nowrap" aria-hidden="true">
