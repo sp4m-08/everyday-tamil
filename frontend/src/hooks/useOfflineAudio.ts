@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { resolveApiUrl } from "../api/client";
 
 export type OfflineState = "idle" | "downloading" | "ready" | "error" | "unsupported";
 
@@ -25,7 +26,7 @@ export function useOfflineAudio(urls: string[]) {
       setState("unsupported");
       return;
     }
-    const uniqueUrls = Array.from(new Set(urls.filter(Boolean)));
+    const uniqueUrls = Array.from(new Set(urls.map((u) => resolveApiUrl(u)).filter(Boolean)));
     if (uniqueUrls.length === 0) return;
 
     setState("downloading");

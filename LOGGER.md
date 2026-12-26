@@ -116,3 +116,6 @@ Chronological summary of milestones and changes made throughout the project.
 - Updated `frontend/index.html` with canonical link, keywords, Open Graph & Twitter Card tags, and JSON-LD structured data (`WebSite`, `LearningResource`, `FAQPage`).
 - Added `usePageMeta.ts` for dynamic route/tab `<title>`, meta description, and canonical updates on `/` and `/learn`.
 - Added build-time `frontend/scripts/prerender-seo.mjs` generating route-specific `/learn/index.html` and crawlable `<noscript>` content; updated `frontend/nginx.conf` to serve `/robots.txt`, `/sitemap.xml`, `/og-image.jpg`, and `/learn/index.html`.
+
+## 2026-12-26 — Split-Origin Production Deployment Readiness
+- Updated `LandingPage.tsx` and `useOfflineAudio.ts` to route `/audio/*.mp3` through `resolveApiUrl` (respecting `VITE_API_BASE_URL`), and updated `public/sw.js` to also cache `api.<host>` audio/API requests for split Cloudflare Pages + backend subdomain deploys.

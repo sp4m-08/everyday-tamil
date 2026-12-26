@@ -21,10 +21,12 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const isSameOrigin = url.origin === self.location.origin;
+  const isApiSubdomain = url.hostname === `api.${self.location.hostname}`;
+  if (!isSameOrigin && !isApiSubdomain) return;
 
   // Immutable hashed assets & audio MP3s: cache-first forever.
-  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/audio/") || url.pathname === "/favicon.svg") {
+  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/audio/") || (isSameOrigin && url.pathname === "/favicon.svg")) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(request);

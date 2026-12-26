@@ -1,7 +1,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import { fetchAllVocabulary } from "../api/client";
+import { fetchAllVocabulary, resolveApiUrl } from "../api/client";
 import { AudioButton } from "../components/AudioButton";
 import { KolamAccent } from "../components/KolamAccent";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
@@ -24,7 +24,7 @@ export function LandingPage() {
     const warm = () => {
       void import("./LearnPage");
       void fetchAllVocabulary().catch(() => {});
-      void fetch("/audio/word-1.mp3").catch(() => {});
+      void fetch(resolveApiUrl("/audio/word-1.mp3")).catch(() => {});
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
