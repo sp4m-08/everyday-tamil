@@ -155,7 +155,7 @@ Chronological summary of milestones and changes made throughout the project.
 - Retitled `TranslateCard` (`LearnTools.tsx`) to **"Don't know how to say it in Tamil? Try this"** and added it directly below the 1-screen lime hero section on `LandingPage.tsx` so visitors can use it straight on `/`.
 
 ## 2026-12-26 — Keep /learn Focused with Redirect to Home Translator
-- Replaced the inline translator card on `/learn` (`LearnPage.tsx`) with a **"Translate anything"** (`Languages` icon) redirect pill placed in the green header (`LearnPage.tsx`) linking back to `/#try-this`.
+- Replaced the inline translator card on `/learn` (`LearnPage.tsx`) with a sky-blue (`#56c6ff`) **"Say Anything in Tamil"** (`Languages` icon) redirect pill placed in the green header linking back to `/#try-this`.
 
 ## 2026-12-26 — Multi-Device Polish & Translator Discoverability
 - Added **"Or type what you want to say ↓"** anchor pill and tightened hero height (`82svh`/`88svh`) in `LandingPage.tsx` so mobile/laptop visitors immediately spot the translator section below the hero.

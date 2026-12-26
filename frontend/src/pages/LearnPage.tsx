@@ -320,10 +320,10 @@ export function LearnPage() {
             <Link
               to="/#try-this"
               title="Open 'Don't know how to say it in Tamil? Try this' on the home page"
-              className="pt-display inline-flex items-center justify-center gap-1.5 self-start rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-4 py-1.5 text-xs font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:self-end"
+              className="pt-display inline-flex items-center justify-center gap-1.5 self-start rounded-full border-2 border-[#0d4f20] bg-[#56c6ff] px-4 py-1.5 text-xs font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:self-end"
             >
               <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Translate anything</span>
+              <span>Say Anything in Tamil</span>
             </Link>
 
             <div
