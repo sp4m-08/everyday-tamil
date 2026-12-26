@@ -110,3 +110,9 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-26 — Polished README with Tech Stack Badges & Screenshots
 - Captured current desktop and mobile (`375x812`) screenshots into `docs/screenshots/` (`landing-desktop.png`, `learn-words-desktop.png`, `learn-phrases-desktop.png`, `learn-mobile.png`).
 - Rewrote `README.md` with Shields.io tech stack badges, embedded screenshot gallery, architecture table, API endpoints, romanization guide, and setup/test commands.
+
+## 2026-12-26 — Full Technical SEO Setup
+- Added `frontend/public/robots.txt`, `frontend/public/sitemap.xml`, and compressed `frontend/public/og-image.jpg` (1200x630).
+- Updated `frontend/index.html` with canonical link, keywords, Open Graph & Twitter Card tags, and JSON-LD structured data (`WebSite`, `LearningResource`, `FAQPage`).
+- Added `usePageMeta.ts` for dynamic route/tab `<title>`, meta description, and canonical updates on `/` and `/learn`.
+- Added build-time `frontend/scripts/prerender-seo.mjs` generating route-specific `/learn/index.html` and crawlable `<noscript>` content; updated `frontend/nginx.conf` to serve `/robots.txt`, `/sitemap.xml`, `/og-image.jpg`, and `/learn/index.html`.

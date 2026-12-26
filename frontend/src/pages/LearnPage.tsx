@@ -30,6 +30,7 @@ import {
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { useOfflineAudio } from "../hooks/useOfflineAudio";
+import { usePageMeta } from "../hooks/usePageMeta";
 import { usePinnedItems } from "../hooks/usePinnedItems";
 
 type TabType = "words" | "phrases";
@@ -62,6 +63,18 @@ export function LearnPage() {
   const { activeId, status, errorId, playbackRate, setPlaybackRate, togglePlay, stop } =
     useAudioPlayer();
   const { isPinned, togglePin } = usePinnedItems();
+
+  usePageMeta({
+    title:
+      activeTab === "phrases"
+        ? "50 Most Important Spoken Tamil Phrases with Audio | Everyday Tamil"
+        : "50 Most Important Spoken Tamil Words with Audio | Everyday Tamil",
+    description:
+      activeTab === "phrases"
+        ? "Browse 50 everyday spoken Tamil phrases for autos, food, shopping, and daily life in Tamil Nadu—with English pronunciation and audio."
+        : "Browse 50 essential spoken Tamil words with English pronunciation, example sentences, and normal/slow voice audio.",
+    canonicalPath: "/learn",
+  });
 
   useEffect(() => {
     const controller = new AbortController();

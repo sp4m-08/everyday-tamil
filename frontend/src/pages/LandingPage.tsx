@@ -6,11 +6,19 @@ import { AudioButton } from "../components/AudioButton";
 import { KolamAccent } from "../components/KolamAccent";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 const HEADLINE_LINES = ["KNOW ENOUGH", "TAMIL TO GET BY"];
 
 export function LandingPage() {
   const { activeId, status, errorId, togglePlay } = useAudioPlayer();
+
+  usePageMeta({
+    title: "Everyday Tamil — Spoken Tamil Words & Phrases with Audio",
+    description:
+      "New to Tamil Nadu? Learn the 50 most important spoken Tamil words and 50 everyday phrases with English pronunciation, example sentences, and native audio—free, offline-ready, no login.",
+    canonicalPath: "/",
+  });
 
   useEffect(() => {
     const warm = () => {
