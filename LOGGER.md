@@ -66,3 +66,9 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Developer Contact Footer
 - Added developer credit (`mailto:roysaunok@gmail.com`) in the footer of both `LandingPage.tsx` and `LearnPage.tsx`.
+
+## 2026-12-26 — Low-Latency Performance Optimization
+- Lazy-loaded `/learn` route via `React.lazy` + `Suspense`, replaced runtime GSAP animations with zero-JS CSS keyframes (`pt-letter-in`, `pt-pop-in`), and prefetched `/learn` + vocabulary JSON on idle from `/`.
+- Trimmed Google Fonts to required weights (`Bricolage Grotesque`, `Caveat`, `Inter`, `Noto Sans Tamil`) and loaded them non-blocking (`media="print" onload`).
+- Added in-memory + `localStorage` stale-while-revalidate caching (`fetchAllVocabulary` / `getCachedVocabulary`) in `src/api/client.ts` and instant client-side filtering in `LearnPage.tsx` (eliminating per-keystroke/per-category/per-tab loading delays).
+- Enabled `gzip` compression in `frontend/nginx.conf` and added `Cache-Control: public, max-age=300, stale-while-revalidate=600` to `/api/v1/*` responses in `backend/internal/handler/handler.go`.

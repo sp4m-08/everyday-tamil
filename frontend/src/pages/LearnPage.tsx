@@ -1,12 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Search, X } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  fetchCategories,
-  fetchPhrases,
-  fetchWords,
+  fetchAllVocabulary,
+  getCachedVocabulary,
   type Category,
   type Phrase,
   type Word,
@@ -15,8 +12,6 @@ import { AudioButton } from "../components/AudioButton";
 import { KolamAccent } from "../components/KolamAccent";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
-
-gsap.registerPlugin(useGSAP);
 
 type TabType = "words" | "phrases";
 
@@ -28,57 +23,40 @@ export function LearnPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = parseTab(searchParams.get("tab"));
 
-  const [categories, setCategories] = useState<Category[]>([]);
+  const initialCache = useMemo(() => getCachedVocabulary(), []);
+
+  const [categories, setCategories] = useState<Category[]>(() => initialCache?.categories ?? []);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
 
-  const [words, setWords] = useState<Word[]>([]);
-  const [phrases, setPhrases] = useState<Phrase[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [allWords, setAllWords] = useState<Word[]>(() => initialCache?.words ?? []);
+  const [allPhrases, setAllPhrases] = useState<Phrase[]>(() => initialCache?.phrases ?? []);
+  const [loading, setLoading] = useState(() => initialCache === null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-
-  const listRef = useRef<HTMLElement | null>(null);
 
   const { activeId, status, errorId, playbackRate, setPlaybackRate, togglePlay, stop } =
     useAudioPlayer();
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedQuery(query.trim());
-    }, 200);
-    return () => window.clearTimeout(timer);
-  }, [query]);
-
-  useEffect(() => {
     const controller = new AbortController();
-    fetchCategories(controller.signal)
-      .then((items) => setCategories(items))
-      .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-      });
-    return () => controller.abort();
-  }, [reloadKey]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
+    const cached = getCachedVocabulary();
+    if (!cached) {
+      setLoading(true);
+    }
     setError(null);
 
-    const request =
-      activeTab === "words"
-        ? fetchWords(selectedCategory, debouncedQuery, controller.signal).then((data) => {
-            setWords(data);
-          })
-        : fetchPhrases(selectedCategory, debouncedQuery, controller.signal).then((data) => {
-            setPhrases(data);
-          });
-
-    request
+    fetchAllVocabulary(controller.signal)
+      .then((snapshot) => {
+        setCategories(snapshot.categories);
+        setAllWords(snapshot.words);
+        setAllPhrases(snapshot.phrases);
+      })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setError(err instanceof Error ? err.message : "Could not load vocabulary.");
+        if (!cached) {
+          setError(err instanceof Error ? err.message : "Could not load vocabulary.");
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -87,30 +65,34 @@ export function LearnPage() {
       });
 
     return () => controller.abort();
-  }, [activeTab, selectedCategory, debouncedQuery, reloadKey]);
+  }, [reloadKey]);
 
-  useGSAP(
-    () => {
-      if (loading || error) return;
-      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-      const targets = listRef.current?.querySelectorAll(".pt-anim-item");
-      if (!targets?.length) return;
+  const words = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return allWords.filter((w) => {
+      if (selectedCategory && w.category_slug !== selectedCategory) return false;
+      if (!needle) return true;
+      return (
+        w.english.toLowerCase().includes(needle) ||
+        w.romanized.toLowerCase().includes(needle) ||
+        w.pronunciation.toLowerCase().includes(needle) ||
+        w.tamil.includes(needle)
+      );
+    });
+  }, [allWords, selectedCategory, query]);
 
-      gsap.from(targets, {
-        y: 16,
-        opacity: 0,
-        duration: 0.35,
-        ease: "back.out(1.4)",
-        stagger: 0.025,
-        clearProps: "all",
-      });
-    },
-    {
-      scope: listRef,
-      dependencies: [activeTab, loading, error, selectedCategory, debouncedQuery, words.length, phrases.length],
-      revertOnUpdate: true,
-    },
-  );
+  const phrases = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return allPhrases.filter((p) => {
+      if (selectedCategory && p.category_slug !== selectedCategory) return false;
+      if (!needle) return true;
+      return (
+        p.english.toLowerCase().includes(needle) ||
+        p.pronunciation.toLowerCase().includes(needle) ||
+        p.tamil.includes(needle)
+      );
+    });
+  }, [allPhrases, selectedCategory, query]);
 
   const handleTabChange = useCallback(
     (nextTab: TabType) => {
@@ -128,10 +110,9 @@ export function LearnPage() {
   const clearFilters = () => {
     setSelectedCategory("");
     setQuery("");
-    setDebouncedQuery("");
   };
 
-  const hasActiveFilters = selectedCategory !== "" || debouncedQuery !== "";
+  const hasActiveFilters = selectedCategory !== "" || query.trim() !== "";
   const activeCount = activeTab === "words" ? words.length : phrases.length;
 
   return (
@@ -371,7 +352,7 @@ export function LearnPage() {
           </div>
         )}
 
-        <section ref={listRef} className="mt-6" aria-live="polite">
+        <section className="mt-6" aria-live="polite">
           {loading ? (
             <LoadingSkeleton />
           ) : !error && activeCount === 0 ? (

@@ -35,7 +35,17 @@ export interface Phrase {
   verified: boolean;
 }
 
+export interface VocabularySnapshot {
+  categories: Category[];
+  words: Word[];
+  phrases: Phrase[];
+}
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/+$/, "");
+const CACHE_STORAGE_KEY = "everyday-tamil:vocab:v1";
+
+let memorySnapshot: VocabularySnapshot | null = null;
+let inflightSnapshot: Promise<VocabularySnapshot> | null = null;
 
 export function resolveApiUrl(path: string): string {
   if (!path) return "";
@@ -93,4 +103,49 @@ export function fetchPhrases(
   signal?: AbortSignal,
 ): Promise<Phrase[]> {
   return fetchJson<Phrase[]>(`/api/v1/phrases${buildQuery(category, q)}`, signal);
+}
+
+export function getCachedVocabulary(): VocabularySnapshot | null {
+  if (memorySnapshot) return memorySnapshot;
+  try {
+    const raw = window.localStorage.getItem(CACHE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as VocabularySnapshot;
+    if (Array.isArray(parsed?.words) && Array.isArray(parsed?.phrases) && Array.isArray(parsed?.categories)) {
+      memorySnapshot = parsed;
+      return parsed;
+    }
+  } catch {
+    // Ignore storage access or malformed cache errors.
+  }
+  return null;
+}
+
+export function fetchAllVocabulary(signal?: AbortSignal): Promise<VocabularySnapshot> {
+  if (!signal && inflightSnapshot) {
+    return inflightSnapshot;
+  }
+
+  const run = Promise.all([
+    fetchCategories(signal),
+    fetchWords("", "", signal),
+    fetchPhrases("", "", signal),
+  ]).then(([categories, words, phrases]) => {
+    const snapshot = { categories, words, phrases };
+    memorySnapshot = snapshot;
+    try {
+      window.localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(snapshot));
+    } catch {
+      // Ignore storage quota errors.
+    }
+    return snapshot;
+  });
+
+  if (!signal) {
+    inflightSnapshot = run.finally(() => {
+      inflightSnapshot = null;
+    });
+    return inflightSnapshot;
+  }
+  return run;
 }

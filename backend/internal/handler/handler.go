@@ -32,6 +32,10 @@ func NewRouter(svc *service.Service, cacheStore *cache.Store, cfg config.Config,
 
 	api := r.Group("/api/v1")
 	api.Use(rateLimitMiddleware(cacheStore, cfg.RateLimitRPM))
+	api.Use(func(c *gin.Context) {
+		c.Header("Cache-Control", "public, max-age=300, stale-while-revalidate=600")
+		c.Next()
+	})
 	api.GET("/categories", func(c *gin.Context) {
 		items, err := svc.ListCategories(c.Request.Context())
 		if err != nil {

@@ -1,54 +1,38 @@
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
+import { useEffect, type CSSProperties } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
+import { fetchAllVocabulary } from "../api/client";
 import { AudioButton } from "../components/AudioButton";
 import { KolamAccent } from "../components/KolamAccent";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 
-gsap.registerPlugin(useGSAP);
-
 const HEADLINE_LINES = ["SPEAK TAMIL", "EVERY DAY"];
 
 export function LandingPage() {
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const { activeId, status, errorId, togglePlay } = useAudioPlayer();
 
-  useGSAP(
-    () => {
-      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  useEffect(() => {
+    const warm = () => {
+      void import("./LearnPage");
+      void fetchAllVocabulary().catch(() => {});
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(warm, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warm, 500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
-      gsap.from(".pt-letter", {
-        yPercent: 80,
-        scaleY: 0.35,
-        opacity: 0,
-        duration: 0.75,
-        ease: "back.out(2)",
-        stagger: 0.03,
-        clearProps: "transform,opacity",
-      });
-
-      gsap.from(".pt-hero-sticker", {
-        y: 26,
-        scale: 0.92,
-        opacity: 0,
-        duration: 0.6,
-        delay: 0.25,
-        ease: "back.out(1.6)",
-        stagger: 0.08,
-        clearProps: "transform,opacity",
-      });
-    },
-    { scope: rootRef },
-  );
+  let letterIndex = 0;
 
   return (
-    <div
-      ref={rootRef}
-      className="pt-hero-canvas pt-grainy relative flex min-h-[100svh] flex-col overflow-x-hidden text-[#0d4f20]"
-    >
+    <div className="pt-hero-canvas pt-grainy relative flex min-h-[100svh] flex-col overflow-x-hidden text-[#0d4f20]">
       {/* Floating background kolam & sticker daisies */}
       <div
         className="pointer-events-none absolute left-1/2 top-[44%] z-0 -translate-x-1/2 -translate-y-1/2 opacity-80"
@@ -165,7 +149,11 @@ export function LandingPage() {
                 ch === " " ? (
                   <span key={ci} className="inline-block w-[0.2em]" />
                 ) : (
-                  <span key={ci} className="pt-letter">
+                  <span
+                    key={ci}
+                    className="pt-letter"
+                    style={{ "--i": letterIndex++ } as CSSProperties}
+                  >
                     {ch}
                   </span>
                 ),
