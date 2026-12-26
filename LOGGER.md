@@ -57,3 +57,6 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-26 — Chrome Browser Verification & Polish
 - Verified `/` and `/learn` live in Google Chrome (desktop & `375x812` mobile): confirmed Playful Brand Scroll layout, GSAP entrance, `"Vanakkam"` and word/phrase audio playback (`206`), `?tab=phrases` URL sync, search & category filters, `Slow 0.75x` toggle, and zero horizontal scrolling on mobile.
 - Added `frontend/public/favicon.svg` + icon link in `frontend/index.html` (eliminating `/favicon.ico` 404) and `id="tamil-search" name="q"` on the search input in `LearnPage.tsx`.
+
+## 2026-12-26 — Landing Page Footer
+- Added a compact, high-contrast playful `<footer>` landmark to `frontend/src/pages/LandingPage.tsx` sitting cleanly over the green hill with `50 Words` and `50 Phrases` quick-link pill buttons while keeping the landing page 1-viewport friendly.
