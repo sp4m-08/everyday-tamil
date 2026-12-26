@@ -132,3 +132,6 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Backend Keep-Warm GitHub Action
 - Added `.github/workflows/keep-warm.yml` running every 10 minutes (plus manual `workflow_dispatch`) to ping `https://everyday-tamil.onrender.com/healthz` and keep the Render Free instance warm.
+
+## 2026-12-26 — Service Worker Network-Error Response Fix
+- Fixed `frontend/public/sw.js` (`everyday-tamil-v3`, synced with `useOfflineAudio.ts`) to return `Response.error()` instead of `undefined` when uncached API or navigation fetches fail offline/DNS-error.

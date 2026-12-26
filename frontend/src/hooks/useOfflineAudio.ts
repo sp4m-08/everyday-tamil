@@ -3,7 +3,7 @@ import { resolveApiUrl } from "../api/client";
 
 export type OfflineState = "idle" | "downloading" | "ready" | "error" | "unsupported";
 
-const CACHE_NAME = "everyday-tamil-v2";
+const CACHE_NAME = "everyday-tamil-v3";
 const READY_STORAGE_KEY = "everyday-tamil:offline-audio:v1";
 
 export function useOfflineAudio(urls: string[]) {

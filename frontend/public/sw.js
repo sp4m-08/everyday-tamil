@@ -1,4 +1,4 @@
-const CACHE_NAME = "everyday-tamil-v2";
+const CACHE_NAME = "everyday-tamil-v3";
 const APP_SHELL = ["/", "/learn", "/favicon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -52,7 +52,7 @@ self.addEventListener("fetch", (event) => {
           }
           return fresh;
         } catch {
-          return (await cache.match(request)) || (await cache.match("/"));
+          return (await cache.match(request)) || (await cache.match("/")) || Response.error();
         }
       }),
     );
@@ -71,7 +71,7 @@ self.addEventListener("fetch", (event) => {
             }
             return res;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
         return cached || network;
       }),
     );
