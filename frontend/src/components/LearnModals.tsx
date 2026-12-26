@@ -391,7 +391,7 @@ export function SuggestModal({ open, defaultKind, onClose }: SuggestModalProps) 
                 maxLength={160}
                 value={tamil}
                 onChange={(e) => setTamil(e.target.value)}
-                placeholder="e.g. kudai / chillarai vachukkonga"
+                placeholder="e.g. chillarai vachukkonga"
                 className="mt-1 h-10 w-full rounded-xl border-2 border-[#0d4f20] bg-white px-3 text-sm font-semibold text-[#0d4f20] focus:outline-2 focus:outline-offset-2 focus:outline-[#ffd51f]"
               />
             </div>
