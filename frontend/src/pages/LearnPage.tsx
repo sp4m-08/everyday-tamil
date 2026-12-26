@@ -30,7 +30,7 @@ import {
   type ShowLocalItem,
 } from "../components/LearnModals";
 import { NotesCard, TranslateCard } from "../components/LearnTools";
-import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
+import { ScallopedBadge, StickerDaisy } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { useNotes } from "../hooks/useNotes";
 import { useOfflineAudio } from "../hooks/useOfflineAudio";
@@ -759,22 +759,15 @@ function WordsView({
 }) {
   return (
     <>
-      {/* Mobile stacked paper cards with torn tape accent */}
+      {/* Mobile stacked paper cards */}
       <ul className="space-y-4 md:hidden">
-        {words.map((word, idx) => {
+        {words.map((word) => {
           const pinned = isPinned(word.id);
           return (
             <li
               key={word.id}
               className="pt-anim-item pt-card pt-grainy relative rounded-2xl p-4"
             >
-              <TapeStrip
-                kind={idx % 2 === 0 ? "masking" : "washi"}
-                x="86%"
-                y="0%"
-                w="28%"
-                r={idx % 2 === 0 ? 10 : -8}
-              />
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -975,22 +968,15 @@ function PhrasesView({
 }) {
   return (
     <>
-      {/* Mobile stacked paper cards with torn tape accent */}
+      {/* Mobile stacked paper cards */}
       <ul className="space-y-4 md:hidden">
-        {phrases.map((phrase, idx) => {
+        {phrases.map((phrase) => {
           const pinned = isPinned(phrase.id);
           return (
             <li
               key={phrase.id}
               className="pt-anim-item pt-card pt-grainy relative rounded-2xl p-4"
             >
-              <TapeStrip
-                kind={idx % 2 === 0 ? "print" : "masking"}
-                x="86%"
-                y="0%"
-                w="28%"
-                r={idx % 2 === 0 ? -9 : 11}
-              />
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

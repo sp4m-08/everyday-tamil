@@ -177,9 +177,8 @@ export function LandingPage() {
 
         {/* Sample Vanakkam Sticker Card + CTA + Pink Seal */}
         <div className="mt-5 flex w-full max-w-4xl flex-col items-center justify-center gap-5 sm:mt-6 sm:flex-row sm:items-center sm:gap-7">
-          {/* Tilted Paper/Peach Card held down with TapeStrips */}
+          {/* Tilted Paper/Peach Card */}
           <div className="pt-hero-sticker relative w-full max-w-sm shrink-0 -rotate-2 sm:w-[340px]">
-            <TapeStrip kind="masking" x="18%" y="2%" w="28%" r={-14} />
             <TapeStrip kind="clear" x="84%" y="98%" w="26%" r={-18} />
 
             <section
