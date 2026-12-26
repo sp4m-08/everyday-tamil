@@ -280,10 +280,10 @@ export function LandingPage() {
 
               <div
                 aria-hidden="true"
-                className="grid h-[58px] w-[58px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[66px] sm:w-[66px]"
+                className="grid h-[60px] w-[60px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-1.5 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[66px] sm:w-[66px]"
               >
-                <span className="pt-display text-[9px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
-                  <b className="block text-xs text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
+                <span className="pt-display text-[8px] leading-tight font-extrabold tracking-[0.03em] text-[#0d4f20] uppercase sm:text-[9px]">
+                  <b className="block text-[10px] text-[#fffaf0] drop-shadow-[0_1.5px_0_#0d4f20] sm:text-[11px]">
                     SPOKEN
                   </b>
                   TAMIL

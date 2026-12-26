@@ -169,3 +169,4 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Native Browser Speech-to-Text in Translate Box
 - Added browser-native Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`) vertically centered circular mic icon button inside `TranslateCard`'s input box (`LearnTools.tsx`), automatically choosing `en-IN` or `ta-IN` based on translation direction and showing only when supported by the browser.
+- Scaled down the `"SPOKEN TAMIL"` circular seal typography in `LandingPage.tsx` (`8px`/`10px` on mobile, `9px`/`11px` on `sm+`) so it sits cleanly inside the pink badge.
