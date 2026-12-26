@@ -74,29 +74,25 @@ export function ShowLocalModal({
           </button>
         </div>
 
-        {/* Giant Tamil script for auto driver / shopkeeper to read immediately */}
+        {/* Highlighted English pronunciation + meaning first */}
         <div className="mt-6 rounded-2xl border-[2.5px] border-[#0d4f20] bg-white px-4 py-6 sm:px-6 sm:py-8">
-          <p className="text-[clamp(28px,7vw,48px)] font-bold leading-snug text-[#0d4f20] break-words">
-            {item.tamil}
-          </p>
-        </div>
-
-        {/* Clear English + highlighted pronunciation for the user */}
-        <div className="mt-5 space-y-2">
-          <h2 id="show-local-title" className="text-xl font-extrabold text-[#0d4f20] sm:text-2xl">
+          <div className="inline-block rounded-xl border-2 border-[#0d4f20] bg-[#ffd51f] px-4 py-1.5 text-[clamp(22px,5.8vw,38px)] font-extrabold leading-tight text-[#3b1d0a] break-words">
+            {item.pronunciation}
+          </div>
+          <h2 id="show-local-title" className="mt-3 text-xl font-extrabold text-[#0d4f20] sm:text-2xl">
             {item.english}
           </h2>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f] px-3 py-1 text-base font-extrabold text-[#3b1d0a]">
-              {item.pronunciation}
-            </span>
-            {item.romanized && (
-              <span className="text-sm font-bold text-[#7c3510]">
-                ({item.romanized})
-              </span>
-            )}
-          </div>
+          {item.romanized && (
+            <p className="mt-1 text-sm font-bold text-[#7c3510]">
+              ({item.romanized})
+            </p>
+          )}
         </div>
+
+        {/* Supporting Tamil script underneath */}
+        <p className="mt-4 text-base font-medium text-[#0d4f20]/70 break-words sm:text-lg">
+          {item.tamil}
+        </p>
 
         <div className="mt-5 flex justify-center">
           <AudioButton
