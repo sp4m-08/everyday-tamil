@@ -45,3 +45,6 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-26 — Step 7: Docker Compose, Documentation & End-to-End Verification
 - Added multi-stage `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `.dockerignore` files, `docker-compose.yml` (`redis`, `backend`, `frontend`), and comprehensive `README.md` (including the spoken-Tamil romanization scheme).
 - Verified `docker compose up --build -d` starts all 3 containers cleanly and passes live checks on `/healthz`, `/api/v1/categories` (8), `/api/v1/words` (50), `/api/v1/phrases` (50), filtered queries, `/audio/word-1.mp3` (`Cache-Control: public, max-age=31536000, immutable`), `/learn` SPA routing, and Redis cache key population (`et:*`).
+
+## 2026-12-26 — GitHub Remote Connected
+- Added `origin` remote `https://github.com/sp4m-08/everyday-tamil.git` and pushed branch `main`.
