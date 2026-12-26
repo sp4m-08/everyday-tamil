@@ -309,7 +309,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
                 : "Paste Tamil script or Tanglish (e.g. வணக்கம் or saapteengala)..."
             }
             aria-label="What do you want to say"
-            className={`w-full rounded-xl border-2 border-[#0d4f20] bg-white py-2.5 pl-3.5 text-sm font-semibold text-[#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/50 focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f] ${
+            className={`w-full resize-none rounded-xl border-2 border-[#0d4f20] bg-white py-3 pl-3.5 text-sm font-semibold text-[#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/50 focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f] ${
               speechSupported ? "pr-14" : "pr-3.5"
             }`}
           />
@@ -321,10 +321,10 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
               aria-pressed={listening}
               aria-label={listening ? "Stop voice input" : `Speak ${direction === "en-to-ta" ? "English" : "Tamil"}`}
               title={listening ? "Stop listening" : `Speak ${direction === "en-to-ta" ? "English" : "Tamil"}`}
-              className={`absolute bottom-2.5 right-2.5 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0d4f20] shadow-[0_2px_0_#0d4f20] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+              className={`absolute right-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0d4f20] shadow-[0_2px_0_#0d4f20] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
                 listening
                   ? "animate-pulse bg-[#ff6fb0] text-[#0d4f20]"
-                  : "bg-[#c9f227] text-[#0d4f20] hover:-translate-y-0.5 hover:bg-[#ffd51f]"
+                  : "bg-[#c9f227] text-[#0d4f20] hover:bg-[#ffd51f]"
               }`}
             >
               {listening ? (
