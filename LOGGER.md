@@ -126,3 +126,6 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Replace Mango Example with Fruit (pazham)
 - Updated word #4 (`How much`) in `seed/words.json` from `மாம்பழம்` / *mango* to `பழம்` / `pazham (palam)` / *fruit*, regenerated `example-4.mp3` via Sarvam TTS (`audio_generated: 1, audio_skipped: 149`), flushed Redis, and rebuilt Docker backend.
+
+## 2026-12-26 — Cloudflare Workers Static Assets Config
+- Added root `wrangler.jsonc` pointing `assets.directory` to `./frontend/dist` with `single-page-application` fallback so Cloudflare Workers Builds deploys directly from the repo root.
