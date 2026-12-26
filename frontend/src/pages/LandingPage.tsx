@@ -214,19 +214,28 @@ export function LandingPage() {
             </section>
           </div>
 
-          {/* Primary CTA & Circular Sticker Seal */}
-          <div className="pt-hero-sticker flex flex-row items-center gap-4 sm:flex-col">
-            <Link
-              to="/learn"
-              className="pt-btn px-6 py-3.5 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-7 sm:py-4 sm:text-base"
-            >
-              <span>50 Most Important</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+          {/* Primary CTAs & Circular Sticker Seal */}
+          <div className="pt-hero-sticker flex flex-col items-center gap-3.5">
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+              <Link
+                to="/learn?tab=words"
+                className="pt-btn px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-6 sm:py-3.5 sm:text-base"
+              >
+                <span>Important Words</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/learn?tab=phrases"
+                className="pt-btn !bg-[#fffaf0] !text-[#0d4f20] px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-6 sm:py-3.5 sm:text-base"
+              >
+                <span>Important Phrases</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
 
             <div
               aria-hidden="true"
-              className="grid h-[76px] w-[76px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[84px] sm:w-[84px]"
+              className="grid h-[70px] w-[70px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[76px] sm:w-[76px]"
             >
               <span className="pt-display text-[10px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
                 <b className="block text-sm text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">

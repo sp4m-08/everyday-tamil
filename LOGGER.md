@@ -93,3 +93,6 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Landing Hero Copy Update
 - Updated `LandingPage.tsx` kicker to `"New to Tamil Nadu? [badge] Don't sweat it."` and main display headline to `"NEED TO KNOW / ENOUGH TAMIL / TO GET BY?"`, tuned to fit cleanly in one viewport.
+
+## 2026-12-26 — Split Landing CTA into Important Words & Important Phrases
+- Replaced the single `"50 Most Important"` button on `LandingPage.tsx` with two direct CTA buttons: `"Important Words"` (`/learn?tab=words`) and `"Important Phrases"` (`/learn?tab=phrases`).
