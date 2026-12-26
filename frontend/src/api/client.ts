@@ -165,14 +165,24 @@ export interface SuggestionResult {
   note: string;
 }
 
-export async function submitSuggestion(input: SuggestionInput): Promise<SuggestionResult> {
-  const response = await fetch(resolveApiUrl("/api/v1/suggestions"), {
+export interface TranslateResponse {
+  translated_text: string;
+  romanized?: string;
+  direction: TranslateDirection;
+  cached: boolean;
+}
+
+export type TranslateDirection = "en-to-ta" | "ta-to-en";
+
+async function postJson<TRes>(path: string, body: unknown, signal?: AbortSignal): Promise<TRes> {
+  const response = await fetch(resolveApiUrl(path), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify(input),
+    body: JSON.stringify(body),
+    signal,
   });
 
   if (!response.ok) {
@@ -186,5 +196,17 @@ export async function submitSuggestion(input: SuggestionInput): Promise<Suggesti
     throw new Error(message);
   }
 
-  return (await response.json()) as SuggestionResult;
+  return (await response.json()) as TRes;
+}
+
+export function submitSuggestion(input: SuggestionInput): Promise<SuggestionResult> {
+  return postJson<SuggestionResult>("/api/v1/suggestions", input);
+}
+
+export function translateText(
+  text: string,
+  direction: TranslateDirection,
+  signal?: AbortSignal,
+): Promise<TranslateResponse> {
+  return postJson<TranslateResponse>("/api/v1/translate", { text, direction }, signal);
 }

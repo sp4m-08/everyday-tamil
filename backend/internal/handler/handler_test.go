@@ -21,6 +21,7 @@ import (
 	"github.com/saunok/everyday-tamil/backend/internal/config"
 	"github.com/saunok/everyday-tamil/backend/internal/db"
 	"github.com/saunok/everyday-tamil/backend/internal/service"
+	"github.com/saunok/everyday-tamil/backend/internal/translate"
 )
 
 type spyRepo struct {
@@ -414,5 +415,59 @@ func TestCreateSuggestion(t *testing.T) {
 		if badRec.Code != http.StatusBadRequest {
 			t.Fatalf("body %s -> status %d, want 400", badBody, badRec.Code)
 		}
+	}
+}
+
+type spyTranslator struct {
+	calls int
+}
+
+func (s *spyTranslator) Translate(_ context.Context, text, direction string) (translate.Result, error) {
+	s.calls++
+	return translate.Result{
+		TranslatedText: "தண்ணி குடுங்க",
+		Romanized:      "thanni kudunga",
+		Direction:      direction,
+	}, nil
+}
+
+func TestTranslateEndpoint(t *testing.T) {
+	repo := sampleRepo()
+	mr := miniredis.RunT(t)
+	store := cache.NewFromClient(redis.NewClient(&redis.Options{Addr: mr.Addr()}), time.Minute, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	defer store.Close()
+
+	// Unconfigured translator -> 503
+	unconfiguredRouter := NewRouter(service.New(repo, store), store, config.Config{RateLimitRPM: 120}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	req503 := httptest.NewRequest(http.MethodPost, "/api/v1/translate", strings.NewReader(`{"text":"Give me water","direction":"en-to-ta"}`))
+	req503.RemoteAddr = "203.0.113.10:12345"
+	rec503 := httptest.NewRecorder()
+	unconfiguredRouter.ServeHTTP(rec503, req503)
+	if rec503.Code != http.StatusServiceUnavailable {
+		t.Fatalf("unconfigured translate status = %d, want 503", rec503.Code)
+	}
+
+	// Configured translator caches identical calls in Redis
+	tr := &spyTranslator{}
+	r := NewRouter(service.New(repo, store).WithTranslator(tr), store, config.Config{RateLimitRPM: 120}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	post := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/translate", strings.NewReader(body))
+		req.RemoteAddr = "203.0.113.10:12345"
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, req)
+		return rec
+	}
+
+	if rec := post(`{"text":"Give me water","direction":"invalid"}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("invalid direction status = %d, want 400", rec.Code)
+	}
+	first := post(`{"text":"Give me water","direction":"en-to-ta"}`)
+	if first.Code != http.StatusOK || tr.calls != 1 {
+		t.Fatalf("first translate status=%d calls=%d body=%s", first.Code, tr.calls, first.Body.String())
+	}
+	second := post(`{"text":"  give me water  ","direction":"en-to-ta"}`)
+	if second.Code != http.StatusOK || tr.calls != 1 {
+		t.Fatalf("expected cached hit without extra translator call; status=%d calls=%d", second.Code, tr.calls)
 	}
 }

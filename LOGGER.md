@@ -135,3 +135,7 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Service Worker Network-Error Response Fix
 - Fixed `frontend/public/sw.js` (`everyday-tamil-v3`, synced with `useOfflineAudio.ts`) to return `Response.error()` instead of `undefined` when uncached API or navigation fetches fail offline/DNS-error.
+
+## 2026-12-26 — Tamil ↔ English Translate Box & Personal Notes
+- Added `POST /api/v1/translate` (`backend/internal/translate/sarvam.go`, `Service.Translate` with 24h Redis cache, handler + mocked unit tests) supporting bidirectional `en-to-ta` (Sarvam `mayura:v1` `modern-colloquial` + romanized transliteration) and `ta-to-en` (Tamil script and Tanglish).
+- Added `Translate (EN ↔ TA)` and `My Notes` (`localStorage`-persisted, 1-click `+ Save to Notes` from translation output, instant local vocabulary matching) on `/learn` (`LearnTools.tsx`, `useNotes.ts`, `LearnPage.tsx`).

@@ -82,6 +82,23 @@ func NewRouter(svc *service.Service, cacheStore *cache.Store, cfg config.Config,
 		log.Info("suggestion submitted", "id", created.ID, "kind", created.Kind)
 		c.JSON(http.StatusCreated, created)
 	})
+	api.POST("/translate", func(c *gin.Context) {
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 4096)
+		var payload struct {
+			Text      string `json:"text"`
+			Direction string `json:"direction"`
+		}
+		if err := c.ShouldBindJSON(&payload); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+			return
+		}
+		res, err := svc.Translate(c.Request.Context(), payload.Text, payload.Direction)
+		if err != nil {
+			writeError(c, log, err)
+			return
+		}
+		c.JSON(http.StatusOK, res)
+	})
 
 	audioDir := cfg.AudioDir
 	if audioDir == "" {
@@ -210,6 +227,10 @@ func healthzHandler(svc *service.Service, store *cache.Store) gin.HandlerFunc {
 func writeError(c *gin.Context, log *slog.Logger, err error) {
 	if errors.Is(err, service.ErrInvalidInput) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if errors.Is(err, service.ErrTranslateUnavailable) {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "live translation needs SARVAM_API_KEY configured on the server"})
 		return
 	}
 	if errors.Is(err, context.DeadlineExceeded) {

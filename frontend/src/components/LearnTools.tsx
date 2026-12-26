@@ -1,0 +1,383 @@
+import { useMemo, useRef, useState, type FormEvent } from "react";
+import { ArrowLeftRight, BookmarkPlus, Check, Copy, Loader2, Trash2, X } from "lucide-react";
+import {
+  translateText,
+  type Phrase,
+  type TranslateDirection,
+  type TranslateResponse,
+  type Word,
+} from "../api/client";
+
+interface TranslateCardProps {
+  words: Word[];
+  phrases: Phrase[];
+  onSaveToNotes: (line: string) => void;
+  onClose: () => void;
+}
+
+export function TranslateCard({ words, phrases, onSaveToNotes, onClose }: TranslateCardProps) {
+  const [direction, setDirection] = useState<TranslateDirection>("en-to-ta");
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<TranslateResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [savedNote, setSavedNote] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const localMatches = useMemo(() => {
+    const q = input.trim().toLowerCase();
+    if (q.length < 2) return [];
+    const matches: Array<{ id: string; primary: string; secondary: string; tamil: string }> = [];
+    for (const w of words) {
+      if (
+        w.english.toLowerCase().includes(q) ||
+        w.romanized.toLowerCase().includes(q) ||
+        w.tamil.includes(input.trim())
+      ) {
+        matches.push({
+          id: `w-${w.id}`,
+          primary: direction === "en-to-ta" ? w.pronunciation : w.english,
+          secondary: direction === "en-to-ta" ? `${w.english} · ${w.romanized}` : w.romanized,
+          tamil: w.tamil,
+        });
+      }
+      if (matches.length >= 2) return matches;
+    }
+    for (const p of phrases) {
+      if (
+        p.english.toLowerCase().includes(q) ||
+        p.pronunciation.toLowerCase().includes(q) ||
+        p.tamil.includes(input.trim())
+      ) {
+        matches.push({
+          id: `p-${p.id}`,
+          primary: direction === "en-to-ta" ? p.pronunciation : p.english,
+          secondary: direction === "en-to-ta" ? p.english : p.pronunciation,
+          tamil: p.tamil,
+        });
+      }
+      if (matches.length >= 2) break;
+    }
+    return matches;
+  }, [input, words, phrases, direction]);
+
+  const handleSwap = () => {
+    const nextDir: TranslateDirection = direction === "en-to-ta" ? "ta-to-en" : "en-to-ta";
+    setDirection(nextDir);
+    if (result?.translated_text) {
+      setInput(result.translated_text);
+    }
+    setResult(null);
+    setError(null);
+  };
+
+  const runTranslate = async () => {
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setLoading(true);
+    setError(null);
+    setCopied(false);
+    setSavedNote(false);
+    try {
+      const res = await translateText(trimmed, direction, controller.signal);
+      setResult(res);
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      setError(err instanceof Error ? err.message : "Could not translate right now.");
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void runTranslate();
+  };
+
+  const handleCopy = async () => {
+    if (!result) return;
+    const text = result.romanized
+      ? `${result.romanized} (${result.translated_text})`
+      : result.translated_text;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard failure in insecure contexts.
+    }
+  };
+
+  const handleAddNote = () => {
+    if (!result) return;
+    const trimmed = input.trim();
+    const formatted =
+      direction === "en-to-ta"
+        ? `${trimmed} -> ${result.romanized ? `${result.romanized} / ` : ""}${result.translated_text}`
+        : `${trimmed} -> ${result.translated_text}`;
+    onSaveToNotes(formatted);
+    setSavedNote(true);
+    setTimeout(() => setSavedNote(false), 1800);
+  };
+
+  return (
+    <section
+      aria-label="Tamil and English translator"
+      className="pt-card rounded-2xl bg-[#fffaf0] p-4 sm:p-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="pt-display text-sm font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase">
+            Quick Translate
+          </h2>
+          <div className="inline-flex items-center rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setDirection("en-to-ta");
+                setResult(null);
+                setError(null);
+              }}
+              className={`pt-display cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase transition-colors ${
+                direction === "en-to-ta" ? "bg-[#ffd51f] text-[#3b1d0a]" : "text-[#0d4f20]/75"
+              }`}
+            >
+              English → Tamil
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDirection("ta-to-en");
+                setResult(null);
+                setError(null);
+              }}
+              className={`pt-display cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase transition-colors ${
+                direction === "ta-to-en" ? "bg-[#c9f227] text-[#0d4f20]" : "text-[#0d4f20]/75"
+              }`}
+            >
+              Tamil → English
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={handleSwap}
+            aria-label="Swap translation direction"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-2.5 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#c9f227]/60 focus-visible:outline-2 focus-visible:outline-[#3b1d0a]"
+          >
+            <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
+            <span>Swap</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close translator"
+          className="cursor-pointer rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] p-1 text-[#0d4f20] hover:bg-[#ffd51f]"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
+        <textarea
+          rows={2}
+          maxLength={300}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              void runTranslate();
+            }
+          }}
+          placeholder={
+            direction === "en-to-ta"
+              ? "Type any English phrase (e.g. Stop near the next metro gate)..."
+              : "Paste Tamil script or Tanglish (e.g. வணக்கம் or saapteengala)..."
+          }
+          aria-label="Text to translate"
+          className="w-full rounded-xl border-2 border-[#0d4f20] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0d4f20] placeholder:font-medium placeholder:text-[#0d4f20]/50 focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f]"
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold text-[#0d4f20]/65">
+            {input.length}/300 · Spoken Tamil mode (cached)
+          </span>
+          <div className="flex items-center gap-2">
+            {input && (
+              <button
+                type="button"
+                onClick={() => {
+                  setInput("");
+                  setResult(null);
+                  setError(null);
+                }}
+                className="cursor-pointer rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]/50"
+              >
+                Clear
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={loading || !input.trim()}
+              className="pt-btn inline-flex items-center gap-1.5 px-4 py-1.5 text-xs disabled:opacity-60"
+            >
+              {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+              <span>{loading ? "Translating..." : "Translate"}</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-3 rounded-xl border-2 border-[#3b1d0a] bg-[#ff6fb0]/25 px-3 py-2 text-xs font-bold text-[#3b1d0a]"
+        >
+          {error}
+        </p>
+      )}
+
+      {result && (
+        <div className="mt-3 rounded-xl border-2 border-[#0d4f20] bg-white p-3.5">
+          {direction === "en-to-ta" ? (
+            <div className="space-y-1.5">
+              {result.romanized && (
+                <div className="inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f] px-2.5 py-0.5 text-base font-extrabold text-[#3b1d0a] break-words">
+                  {result.romanized}
+                </div>
+              )}
+              <p className="text-sm font-semibold text-[#0d4f20]/85 break-words">
+                {result.translated_text}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-1">
+              <p className="text-base font-extrabold text-[#0d4f20] break-words">
+                {result.translated_text}
+              </p>
+              {result.romanized && (
+                <p className="text-xs font-semibold text-[#7c3510] break-words">
+                  Pronunciation: {result.romanized}
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-dashed border-[#0d4f20]/20 pt-2.5">
+            <button
+              type="button"
+              onClick={() => void handleCopy()}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-3 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#c9f227]/60"
+            >
+              {copied ? <Check className="h-3 w-3" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
+              <span>{copied ? "Copied" : "Copy"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleAddNote}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#c9f227] px-3 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]"
+            >
+              {savedNote ? (
+                <Check className="h-3 w-3" aria-hidden="true" />
+              ) : (
+                <BookmarkPlus className="h-3 w-3" aria-hidden="true" />
+              )}
+              <span>{savedNote ? "Saved to Notes" : "+ Save to Notes"}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {localMatches.length > 0 && (
+        <div className="mt-3 space-y-1.5 border-t-2 border-dashed border-[#0d4f20]/15 pt-2.5">
+          <p className="text-[11px] font-extrabold tracking-[0.05em] text-[#7c3510] uppercase">
+            Instant match from Everyday Tamil
+          </p>
+          {localMatches.map((m) => (
+            <div
+              key={m.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0d4f20]/30 bg-[#fffdf4] px-3 py-1.5 text-xs"
+            >
+              <div>
+                <span className="font-extrabold text-[#0d4f20]">{m.primary}</span>{" "}
+                <span className="font-medium text-[#0d4f20]/70">({m.secondary})</span>
+              </div>
+              <span className="font-medium text-[#0d4f20]/75">{m.tamil}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+interface NotesCardProps {
+  notes: string;
+  onChange: (value: string) => void;
+  onClear: () => void;
+  onClose: () => void;
+}
+
+export function NotesCard({ notes, onChange, onClear, onClose }: NotesCardProps) {
+  return (
+    <section
+      aria-label="Personal Tamil notes"
+      className="pt-card rounded-2xl bg-[#fffaf0] p-4 sm:p-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="pt-display text-sm font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase">
+            My Notes
+          </h2>
+          <span className="rounded-full border border-[#0d4f20]/40 bg-[#c9f227]/60 px-2.5 py-0.5 text-[11px] font-bold text-[#0d4f20]">
+            Saved on this device
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {notes.trim().length > 0 && (
+            <button
+              type="button"
+              onClick={onClear}
+              aria-label="Clear all personal notes"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-2.5 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#ff6fb0]/40"
+            >
+              <Trash2 className="h-3 w-3" aria-hidden="true" />
+              <span>Clear</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close personal notes"
+            className="cursor-pointer rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] p-1 text-[#0d4f20] hover:bg-[#ffd51f]"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <textarea
+        rows={5}
+        value={notes}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Jot anything useful here — auto fare, flat address, owner name, new Tamil words you picked up..."
+        aria-label="Your personal notes"
+        className="mt-3 w-full rounded-xl border-2 border-[#0d4f20] bg-white px-3.5 py-2.5 text-sm font-medium leading-relaxed text-[#0d4f20] placeholder:text-[#0d4f20]/50 focus:outline-3 focus:outline-offset-2 focus:outline-[#ffd51f]"
+      />
+
+      <p className="mt-1.5 text-[11px] font-semibold text-[#0d4f20]/65">
+        Auto-saved offline in your browser ({notes.length} chars). No account needed.
+      </p>
+    </section>
+  );
+}

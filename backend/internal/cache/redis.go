@@ -83,10 +83,14 @@ func (s *Store) Get(ctx context.Context, key string) ([]byte, bool) {
 }
 
 func (s *Store) Set(ctx context.Context, key string, val []byte) {
+	s.SetWithTTL(ctx, key, val, s.ttl)
+}
+
+func (s *Store) SetWithTTL(ctx context.Context, key string, val []byte, ttl time.Duration) {
 	if s.client == nil {
 		return
 	}
-	if err := s.client.Set(ctx, key, val, s.ttl).Err(); err != nil {
+	if err := s.client.Set(ctx, key, val, ttl).Err(); err != nil {
 		s.log.Warn("redis set failed", "key", key, "err", err)
 	}
 }

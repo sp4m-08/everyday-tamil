@@ -2,32 +2,45 @@ package service
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"regexp"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/saunok/everyday-tamil/backend/internal/cache"
 	"github.com/saunok/everyday-tamil/backend/internal/db"
 	"github.com/saunok/everyday-tamil/backend/internal/repository"
+	"github.com/saunok/everyday-tamil/backend/internal/translate"
 )
 
 var (
 	// ErrInvalidInput indicates malformed category slug or search query parameters.
 	ErrInvalidInput = errors.New("invalid input")
-	categoryRegex   = regexp.MustCompile(`^[a-z0-9-]*$`)
+	// ErrTranslateUnavailable indicates no live translation provider is configured.
+	ErrTranslateUnavailable = errors.New("translation service unavailable")
+	categoryRegex           = regexp.MustCompile(`^[a-z0-9-]*$`)
 )
 
 // Service coordinates vocabulary reads, input validation, and Redis cache-aside lookup.
 type Service struct {
-	repo  repository.Repository
-	cache *cache.Store
+	repo       repository.Repository
+	cache      *cache.Store
+	translator translate.Translator
 }
 
 // New creates a Service backed by repo and an optional cacheStore (may be nil).
 func New(repo repository.Repository, cacheStore *cache.Store) *Service {
 	return &Service{repo: repo, cache: cacheStore}
+}
+
+// WithTranslator attaches an optional translation provider to the service.
+func (s *Service) WithTranslator(tr translate.Translator) *Service {
+	s.translator = tr
+	return s
 }
 
 // Ping checks connectivity to the underlying database.
@@ -96,6 +109,48 @@ func (s *Service) CreateSuggestion(ctx context.Context, kind, english, tamil, no
 		Tamil:   tamil,
 		Note:    note,
 	})
+}
+
+// Translate translates between English and spoken Tamil with Redis caching to minimize API credit usage.
+func (s *Service) Translate(ctx context.Context, text, direction string) (translate.Result, error) {
+	direction = strings.TrimSpace(strings.ToLower(direction))
+	if direction != "en-to-ta" && direction != "ta-to-en" {
+		return translate.Result{}, ErrInvalidInput
+	}
+	text = strings.TrimSpace(text)
+	if n := utf8.RuneCountInString(text); n < 1 || n > 300 {
+		return translate.Result{}, ErrInvalidInput
+	}
+
+	sum := sha256.Sum256([]byte(direction + "|" + strings.ToLower(text)))
+	cacheKey := "tr:" + hex.EncodeToString(sum[:])
+	if s.cache != nil {
+		if raw, ok := s.cache.Get(ctx, cacheKey); ok {
+			var cached translate.Result
+			if err := json.Unmarshal(raw, &cached); err == nil && cached.TranslatedText != "" {
+				cached.Cached = true
+				return cached, nil
+			}
+		}
+	}
+
+	if s.translator == nil {
+		return translate.Result{}, ErrTranslateUnavailable
+	}
+	res, err := s.translator.Translate(ctx, text, direction)
+	if err != nil {
+		if errors.Is(err, translate.ErrUnavailable) {
+			return translate.Result{}, ErrTranslateUnavailable
+		}
+		return translate.Result{}, err
+	}
+
+	if s.cache != nil {
+		if raw, err := json.Marshal(res); err == nil {
+			s.cache.SetWithTTL(ctx, cacheKey, raw, 24*time.Hour)
+		}
+	}
+	return res, nil
 }
 
 func validateListParams(category, q string) (string, string, error) {

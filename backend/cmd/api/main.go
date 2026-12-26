@@ -18,6 +18,7 @@ import (
 	"github.com/saunok/everyday-tamil/backend/internal/handler"
 	"github.com/saunok/everyday-tamil/backend/internal/repository"
 	"github.com/saunok/everyday-tamil/backend/internal/service"
+	"github.com/saunok/everyday-tamil/backend/internal/translate"
 )
 
 func main() {
@@ -50,6 +51,9 @@ func main() {
 
 	repo := repository.NewPostgres(pool)
 	svc := service.New(repo, cacheStore)
+	if cfg.SarvamAPIKey != "" {
+		svc.WithTranslator(translate.NewSarvamClient(cfg.SarvamAPIKey))
+	}
 
 	go func() {
 		warmCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
