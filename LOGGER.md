@@ -48,3 +48,8 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — GitHub Remote Connected
 - Added `origin` remote `https://github.com/sp4m-08/everyday-tamil.git` and pushed branch `main`.
+
+## 2026-12-26 — UI Redesign: Playful Brand Scroll Template
+- Redesigned `frontend/` to match the Playful Brand Scroll Landing Page (`@kedhareswer/templates/playful-brand-scroll-landing-page`) palette (`#c9f227` lime, `#1f9e3c` grass, `#0d4f20` forest ink, `#fffaf0` paper, `#ffc6a0` peach, `#ffd51f` yellow, `#ff6fb0` pink, `#ff7a1a` orange, `#56c6ff` sky), fonts (`Bricolage Grotesque`, `Anton`, `Caveat`, `Inter`, `Noto Sans Tamil`), torn tape/scalloped badge/daisy accents, and GSAP squash-and-stretch letter/card animations.
+- Kept all Everyday Tamil features, routes (`/` and `/learn`), single-active-audio player, URL tab sync, search, category pills, and responsive mobile cards intact.
+- Verified `npx tsc --noEmit`, `npm test` (4 tests passed), and `npm run build` cleanly.

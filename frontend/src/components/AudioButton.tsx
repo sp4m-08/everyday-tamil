@@ -31,19 +31,19 @@ export function AudioButton({
   const isPlaying = isCurrent && status === "playing";
   const isError = errorId === id && status === "error";
 
-  const sizeClass = compact ? "h-9 px-3 text-[13px]" : "h-10 px-3.5 text-sm";
+  const sizeClass = compact ? "h-9 px-3.5 text-xs" : "h-10 px-4 text-[13px]";
 
   let toneClass =
-    "bg-[#F6F4EF] border-[#EAEAEA] text-[#343433] hover:bg-[#F2F0ED]";
+    "border-[#0d4f20] bg-[#ffd51f] text-[#0d4f20] shadow-[0_3px_0_#0d4f20] hover:-translate-y-0.5 hover:shadow-[0_4px_0_#0d4f20] active:translate-y-0.5 active:shadow-[0_1px_0_#0d4f20]";
   if (isPlaying) {
     toneClass =
-      "bg-[#44C67F]/12 border-[#44C67F]/50 text-[#1F7A49]";
+      "border-[#0d4f20] bg-[#1f9e3c] text-[#fffaf0] shadow-[0_3px_0_#0d4f20] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#0d4f20]";
   } else if (isLoading) {
     toneClass =
-      "bg-[#3784F4]/10 border-[#3784F4]/40 text-[#3784F4]";
+      "border-[#0d4f20] bg-[#56c6ff] text-[#0d4f20] shadow-[0_3px_0_#0d4f20]";
   } else if (isError) {
     toneClass =
-      "bg-[#EF4444]/10 border-[#EF4444]/40 text-[#EF4444]";
+      "border-[#3b1d0a] bg-[#ff6fb0] text-[#3b1d0a] shadow-[0_3px_0_#3b1d0a] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#3b1d0a]";
   }
 
   return (
@@ -52,7 +52,7 @@ export function AudioButton({
       onClick={() => onToggle(id, url)}
       aria-label={isError ? `${label} unavailable, retry` : isPlaying ? `Stop ${label}` : label}
       aria-pressed={isPlaying}
-      className={`pill-interactive inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3784F4] ${sizeClass} ${toneClass} ${className}`}
+      className={`pt-display inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border-2 font-extrabold tracking-[0.04em] uppercase transition-transform duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${sizeClass} ${toneClass} ${className}`}
     >
       {isLoading ? (
         <>
@@ -62,9 +62,9 @@ export function AudioButton({
       ) : isPlaying ? (
         <>
           <span className="inline-flex h-3 items-end gap-0.5" aria-hidden="true">
-            <span className="eq-bar h-2.5 w-0.5 rounded-full bg-[#44C67F]" />
-            <span className="eq-bar eq-bar-2 h-3 w-0.5 rounded-full bg-[#44C67F]" />
-            <span className="eq-bar eq-bar-3 h-2 w-0.5 rounded-full bg-[#44C67F]" />
+            <span className="eq-bar h-2.5 w-0.5 rounded-full bg-[#fffaf0]" />
+            <span className="eq-bar eq-bar-2 h-3 w-0.5 rounded-full bg-[#fffaf0]" />
+            <span className="eq-bar eq-bar-3 h-2 w-0.5 rounded-full bg-[#fffaf0]" />
           </span>
           <span>Playing</span>
         </>
@@ -75,7 +75,7 @@ export function AudioButton({
         </>
       ) : (
         <>
-          <Volume2 className="h-3.5 w-3.5 text-[#3784F4]" aria-hidden="true" />
+          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{idleText}</span>
         </>
       )}

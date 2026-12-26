@@ -1,108 +1,253 @@
-import { ArrowRight } from "lucide-react";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AudioButton } from "../components/AudioButton";
 import { KolamAccent } from "../components/KolamAccent";
+import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 
-const HEADLINE_WORDS = ["Speak", "everyday", "Tamil", "from", "day", "one."];
+gsap.registerPlugin(useGSAP);
+
+const HEADLINE_LINES = ["SPEAK TAMIL", "EVERY DAY"];
 
 export function LandingPage() {
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const { activeId, status, errorId, togglePlay } = useAudioPlayer();
 
+  useGSAP(
+    () => {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+      gsap.from(".pt-letter", {
+        yPercent: 80,
+        scaleY: 0.35,
+        opacity: 0,
+        duration: 0.75,
+        ease: "back.out(2)",
+        stagger: 0.03,
+        clearProps: "transform,opacity",
+      });
+
+      gsap.from(".pt-hero-sticker", {
+        y: 26,
+        scale: 0.92,
+        opacity: 0,
+        duration: 0.6,
+        delay: 0.25,
+        ease: "back.out(1.6)",
+        stagger: 0.08,
+        clearProps: "transform,opacity",
+      });
+    },
+    { scope: rootRef },
+  );
+
   return (
-    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden bg-white">
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5 sm:px-8">
+    <div
+      ref={rootRef}
+      className="pt-hero-canvas pt-grainy relative flex min-h-[100svh] flex-col overflow-x-hidden text-[#0d4f20]"
+    >
+      {/* Floating background kolam & sticker daisies */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-[44%] z-0 -translate-x-1/2 -translate-y-1/2 opacity-80"
+        aria-hidden="true"
+      >
+        <KolamAccent variant="frame" className="h-[340px] w-[340px] sm:h-[460px] sm:w-[460px]" />
+      </div>
+
+      <StickerDaisy
+        petals={8}
+        color="#ffd51f"
+        center="#ff7a1a"
+        className="pointer-events-none absolute left-3 top-24 z-1 hidden h-16 w-16 drop-shadow-[0_6px_4px_rgba(13,79,32,0.22)] sm:block md:left-10 md:top-28 md:h-20 md:w-20"
+      />
+      <StickerDaisy
+        petals={10}
+        color="#ff6fb0"
+        center="#fffdf4"
+        className="pointer-events-none absolute right-3 top-24 z-1 hidden h-16 w-16 drop-shadow-[0_6px_4px_rgba(13,79,32,0.22)] sm:block md:right-12 md:top-28 md:h-22 md:w-22"
+      />
+      <StickerDaisy
+        petals={6}
+        color="#56c6ff"
+        center="#ffd51f"
+        className="pointer-events-none absolute bottom-20 left-6 z-1 hidden h-14 w-14 drop-shadow-[0_6px_4px_rgba(13,79,32,0.28)] lg:block"
+      />
+      <StickerDaisy
+        petals={6}
+        color="#c9f227"
+        center="#ff6fb0"
+        className="pointer-events-none absolute bottom-24 right-8 z-1 hidden h-14 w-14 drop-shadow-[0_6px_4px_rgba(13,79,32,0.28)] lg:block"
+      />
+
+      {/* Curved two-layer green hill at bottom */}
+      <svg
+        className="pointer-events-none absolute bottom-0 left-0 z-0 h-[23%] min-h-[120px] w-full"
+        viewBox="0 0 1600 300"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M0 150 Q800 -10 1600 150 L1600 300 L0 300Z" fill="#26ad46" />
+        <path d="M0 176 Q800 16 1600 176 L1600 300 L0 300Z" fill="#1f9e3c" />
+      </svg>
+
+      {/* Top Navigation */}
+      <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8 sm:py-4">
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.02em] text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3784F4]"
+          aria-label="Everyday Tamil home"
+          className="group inline-flex items-center gap-2.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#3b1d0a]"
         >
-          <KolamAccent variant="mark" className="h-6 w-6" />
-          <span>Everyday Tamil</span>
+          <ScallopedBadge
+            size={54}
+            className="h-12 w-12 drop-shadow-[0_4px_0_rgba(13,79,32,0.3)] transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-105 sm:h-14 sm:w-14"
+          />
+          <span className="pt-display hidden text-sm font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase sm:inline">
+            Everyday Tamil
+          </span>
         </Link>
+
+        <nav
+          aria-label="Primary"
+          className="pt-pill hidden items-center gap-1 rounded-full bg-[#fffaf0] p-1 md:inline-flex"
+        >
+          <Link
+            to="/"
+            className="pt-display rounded-full bg-[#c9f227] px-4 py-1.5 text-[13px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase"
+          >
+            Home
+          </Link>
+          <Link
+            to="/learn?tab=words"
+            className="pt-display rounded-full px-4 py-1.5 text-[13px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase transition-colors hover:bg-[#c9f227]/60"
+          >
+            50 Words
+          </Link>
+          <Link
+            to="/learn?tab=phrases"
+            className="pt-display rounded-full px-4 py-1.5 text-[13px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase transition-colors hover:bg-[#c9f227]/60"
+          >
+            50 Phrases
+          </Link>
+        </nav>
 
         <Link
           to="/learn"
-          className="pill-interactive inline-flex h-9 items-center gap-1.5 rounded-full border border-[#EAEAEA] bg-[#F6F4EF] px-4 text-sm font-medium text-[#343433] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3784F4]"
+          className="pt-pill pt-pill-interactive inline-flex items-center gap-2 rounded-full bg-[#ff6fb0] px-3.5 py-2 text-xs font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-4 sm:text-[13px]"
         >
-          <span>Learn</span>
-          <ArrowRight className="h-3.5 w-3.5 text-[#848281]" aria-hidden="true" />
+          <span className="pt-display">100 Audio</span>
+          <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0d4f20] text-[10px] font-bold text-[#c9f227]">
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+          </span>
         </Link>
       </header>
 
-      <main className="relative flex flex-1 items-center justify-center px-5 pb-12 pt-4 sm:px-8">
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-80"
-          aria-hidden="true"
+      {/* Main 1-Viewport Hero */}
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 pb-10 pt-2 text-center sm:px-8">
+        <p className="pt-display mb-2 flex flex-wrap items-center justify-center gap-2.5 text-xs font-extrabold tracking-[0.07em] text-[#0d4f20] uppercase sm:gap-3 sm:text-base">
+          <span>We&rsquo;re</span>
+          <ScallopedBadge
+            size={64}
+            className="h-12 w-12 -rotate-8 drop-shadow-[0_4px_0_rgba(13,79,32,0.28)] sm:h-16 sm:w-16"
+          />
+          <span>Living in Tamil Nadu</span>
+        </p>
+
+        <h1
+          aria-label={HEADLINE_LINES.join(" ")}
+          className="pt-display pt-display-shadow flex flex-col items-center text-[clamp(44px,13vw,122px)] font-extrabold leading-[0.84] tracking-[-0.02em] text-[#0d4f20] uppercase"
         >
-          <KolamAccent variant="frame" className="h-[320px] w-[320px] sm:h-[420px] sm:w-[420px]" />
-        </div>
-
-        <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center text-center">
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#EFEEEB] bg-[#FBFAF9] px-3.5 py-1 text-xs font-medium text-[#848281]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FF5310]" aria-hidden="true" />
-            Spoken Tamil for Tamil Nadu
-          </span>
-
-          <h1
-            className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#171717] sm:text-5xl"
-            style={{ perspective: "600px" }}
-          >
-            {HEADLINE_WORDS.map((word, index) => (
-              <span key={`${word}-${index}`} className="inline-block overflow-hidden align-bottom pb-1">
-                <span
-                  className="word-in"
-                  style={{ animationDelay: `${index * 75}ms` }}
-                >
-                  {word}
-                </span>
-                {index < HEADLINE_WORDS.length - 1 ? "\u00A0" : ""}
-              </span>
-            ))}
-          </h1>
-
-          <p className="mt-4 max-w-md text-base leading-relaxed text-[#494440] sm:text-[17px]">
-            Real spoken Tamil for shops, autos, and neighbors—not textbook prose. Hear clear native audio and learn the exact phrases people use daily.
-          </p>
-
-          <section
-            aria-label="Sample pronunciation"
-            className="panel-spring panel-spring-hover mt-8 w-full max-w-md rounded-2xl border border-[#EFEEEB] bg-[#FBFAF9] p-4 text-left shadow-[0_2px_10px_rgba(23,23,23,0.03)] sm:p-5"
-          >
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="text-2xl font-semibold tracking-[-0.02em] text-[#171717] sm:text-[26px]">
-                    வணக்கம்
+          {HEADLINE_LINES.map((line, li) => (
+            <span key={li} className="flex whitespace-nowrap" aria-hidden="true">
+              {Array.from(line).map((ch, ci) =>
+                ch === " " ? (
+                  <span key={ci} className="inline-block w-[0.2em]" />
+                ) : (
+                  <span key={ci} className="pt-letter">
+                    {ch}
                   </span>
-                  <span className="text-sm font-medium text-[#848281]">Vanakkam</span>
+                ),
+              )}
+            </span>
+          ))}
+        </h1>
+
+        <p className="mt-4 max-w-lg text-[15px] font-semibold leading-snug text-[#0d4f20]/90 sm:mt-5 sm:text-lg">
+          Spoken Tamil words &amp; phrases for shops, autos, and neighbors in Tamil Nadu—with real voice audio.
+        </p>
+
+        {/* Sample Vanakkam Sticker Card + CTA + Pink Seal */}
+        <div className="mt-7 flex w-full max-w-2xl flex-col items-center justify-center gap-6 sm:mt-8 sm:flex-row sm:items-center sm:gap-8">
+          {/* Tilted Paper/Peach Card held down with TapeStrips */}
+          <div className="pt-hero-sticker relative w-full max-w-sm -rotate-2">
+            <TapeStrip kind="masking" x="18%" y="2%" w="28%" r={-14} />
+            <TapeStrip kind="clear" x="84%" y="98%" w="26%" r={-18} />
+
+            <section
+              aria-label="Sample pronunciation"
+              className="pt-peach-card pt-grainy relative rounded-xl p-4 text-left sm:p-5"
+            >
+              <div className="relative z-10 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <KolamAccent variant="mark" className="h-4 w-4" />
+                    <span className="pt-display text-[11px] font-bold tracking-[0.14em] text-[#7c3510] uppercase">
+                      Try one now
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                    <span className="text-2xl font-bold tracking-[-0.02em] text-[#3b1d0a] sm:text-[28px]">
+                      வணக்கம்
+                    </span>
+                    <span className="pt-hand text-xl font-bold text-[#7c3510]">
+                      vanakkam
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm font-semibold text-[#3b1d0a]">
+                    <span className="rounded-md bg-[#fffaf0]/80 px-1.5 py-0.5 font-mono text-xs font-bold text-[#0d4f20]">
+                      va-NAK-kam
+                    </span>
+                    <span className="mx-1.5 text-[#7c3510]">·</span>
+                    <span>Hello / Greetings</span>
+                  </p>
                 </div>
-                <p className="mt-1 text-sm text-[#494440]">
-                  <span className="font-mono text-[13px] font-medium text-[#343433]">va-NAK-kam</span>
-                  <span className="mx-1.5 text-[#848281]">·</span>
-                  <span>Hello / Greetings</span>
-                </p>
+
+                <AudioButton
+                  id="sample-vanakkam"
+                  url="/audio/word-1.mp3"
+                  label="Play Vanakkam pronunciation"
+                  activeId={activeId}
+                  status={status}
+                  errorId={errorId}
+                  onToggle={togglePlay}
+                />
               </div>
+            </section>
+          </div>
 
-              <AudioButton
-                id="sample-vanakkam"
-                url="/audio/word-1.mp3"
-                label="Play Vanakkam pronunciation"
-                activeId={activeId}
-                status={status}
-                errorId={errorId}
-                onToggle={togglePlay}
-              />
-            </div>
-          </section>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          {/* Primary CTA & Circular Sticker Seal */}
+          <div className="pt-hero-sticker flex flex-row items-center gap-4 sm:flex-col">
             <Link
               to="/learn"
-              className="pill-interactive inline-flex h-12 items-center gap-2 rounded-full bg-[#3784F4] px-7 text-[15px] font-medium text-white shadow-[0_6px_18px_rgba(55,132,244,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3784F4]"
+              className="pt-btn px-6 py-3.5 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-7 sm:py-4 sm:text-base"
             >
               <span>50 Most Important</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+
+            <div
+              aria-hidden="true"
+              className="grid h-[76px] w-[76px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[84px] sm:w-[84px]"
+            >
+              <span className="pt-display text-[10px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
+                <b className="block text-sm text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
+                  SPOKEN
+                </b>
+                TA-IN
+              </span>
+            </div>
           </div>
         </div>
       </main>

@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
-import { act, renderHook } from "@testing-library/react";
+import { createElement } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { act, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchWords } from "../api/client";
+import { LandingPage } from "../pages/LandingPage";
 import { useAudioPlayer } from "./useAudioPlayer";
 
 class MockAudio {
@@ -98,5 +101,14 @@ describe("api client", () => {
       headers: { Accept: "application/json" },
       signal: undefined,
     });
+  });
+});
+
+describe("LandingPage", () => {
+  it("renders playful hero headline, Vanakkam audio card, and primary CTA", () => {
+    render(createElement(MemoryRouter, null, createElement(LandingPage)));
+    expect(screen.getByRole("heading", { name: /speak tamil every day/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /play vanakkam pronunciation/i })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /50 most important/i }).getAttribute("href")).toBe("/learn");
   });
 });
