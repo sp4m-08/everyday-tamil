@@ -296,6 +296,8 @@ export function LearnPage() {
               aria-hidden="true"
             />
             <input
+              id="tamil-search"
+              name="q"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
