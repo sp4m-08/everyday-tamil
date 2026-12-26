@@ -168,9 +168,9 @@ export function LandingPage() {
         </p>
 
         {/* Sample Vanakkam Sticker Card + CTA + Pink Seal */}
-        <div className="mt-5 flex w-full max-w-2xl flex-col items-center justify-center gap-5 sm:mt-6 sm:flex-row sm:items-center sm:gap-8">
+        <div className="mt-5 flex w-full max-w-4xl flex-col items-center justify-center gap-5 sm:mt-6 sm:flex-row sm:items-center sm:gap-7">
           {/* Tilted Paper/Peach Card held down with TapeStrips */}
-          <div className="pt-hero-sticker relative w-full max-w-sm -rotate-2">
+          <div className="pt-hero-sticker relative w-full max-w-sm shrink-0 -rotate-2 sm:w-[340px]">
             <TapeStrip kind="masking" x="18%" y="2%" w="28%" r={-14} />
             <TapeStrip kind="clear" x="84%" y="98%" w="26%" r={-18} />
 
@@ -187,7 +187,7 @@ export function LandingPage() {
                     </span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-                    <span className="rounded-lg border-2 border-[#3b1d0a] bg-[#ffd51f] px-2.5 py-0.5 text-xl font-extrabold tracking-[-0.01em] text-[#3b1d0a] sm:text-2xl">
+                    <span className="whitespace-nowrap rounded-lg border-2 border-[#3b1d0a] bg-[#ffd51f] px-2.5 py-0.5 text-xl font-extrabold tracking-[-0.01em] text-[#3b1d0a] sm:text-2xl">
                       va-NAK-kam
                     </span>
                     <span className="text-base font-extrabold text-[#3b1d0a] sm:text-lg">
@@ -215,30 +215,30 @@ export function LandingPage() {
           </div>
 
           {/* Primary CTAs & Circular Sticker Seal */}
-          <div className="pt-hero-sticker flex flex-col items-center gap-3.5">
+          <div className="pt-hero-sticker flex flex-col items-center gap-3">
             <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
               <Link
                 to="/learn?tab=words"
-                className="pt-btn px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-6 sm:py-3.5 sm:text-base"
+                className="pt-btn whitespace-nowrap px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-5 sm:py-3.5"
               >
                 <span>Important Words</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link
                 to="/learn?tab=phrases"
-                className="pt-btn !bg-[#fffaf0] !text-[#0d4f20] px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-6 sm:py-3.5 sm:text-base"
+                className="pt-btn whitespace-nowrap !bg-[#fffaf0] !text-[#0d4f20] px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-5 sm:py-3.5"
               >
                 <span>Important Phrases</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
             </div>
 
             <div
               aria-hidden="true"
-              className="grid h-[70px] w-[70px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[76px] sm:w-[76px]"
+              className="grid h-[64px] w-[64px] shrink-0 rotate-12 place-items-center rounded-full bg-[#ff6fb0] p-2 text-center shadow-[0_0_0_4px_#fffaf0,0_8px_14px_rgba(0,50,10,0.28)] sm:h-[68px] sm:w-[68px]"
             >
-              <span className="pt-display text-[10px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
-                <b className="block text-sm text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
+              <span className="pt-display text-[9px] leading-tight font-extrabold tracking-[0.06em] text-[#0d4f20] uppercase">
+                <b className="block text-xs text-[#fffaf0] drop-shadow-[0_2px_0_#0d4f20]">
                   SPOKEN
                 </b>
                 TA-IN

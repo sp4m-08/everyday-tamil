@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 export type OfflineState = "idle" | "downloading" | "ready" | "error" | "unsupported";
 
-const CACHE_NAME = "everyday-tamil-v1";
+const CACHE_NAME = "everyday-tamil-v2";
 const READY_STORAGE_KEY = "everyday-tamil:offline-audio:v1";
 
 export function useOfflineAudio(urls: string[]) {

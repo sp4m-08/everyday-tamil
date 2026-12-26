@@ -96,3 +96,7 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Split Landing CTA into Important Words & Important Phrases
 - Replaced the single `"50 Most Important"` button on `LandingPage.tsx` with two direct CTA buttons: `"Important Words"` (`/learn?tab=words`) and `"Important Phrases"` (`/learn?tab=phrases`).
+
+## 2026-12-26 — Landing CTA Layout & SW Navigation Polish
+- Widened the landing CTA row (`max-w-4xl`) and prevented wrapping on `va-NAK-kam` and both CTA buttons (`Important Words` / `Important Phrases`) so the desktop landing page fits cleanly inside one viewport.
+- Switched Service Worker (`public/sw.js` `everyday-tamil-v2`) navigation requests to network-first with offline cache fallback so fresh deployments render immediately without a hard reload.

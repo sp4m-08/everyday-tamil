@@ -1,4 +1,4 @@
-const CACHE_NAME = "everyday-tamil-v1";
+const CACHE_NAME = "everyday-tamil-v2";
 const APP_SHELL = ["/", "/learn", "/favicon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -39,8 +39,26 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // API JSON & app routes: stale-while-revalidate for instant low-latency loads.
-  if (url.pathname.startsWith("/api/v1/") || request.mode === "navigate") {
+  // Navigation routes: network-first so new deployments appear immediately, falling back to cache offline.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        try {
+          const fresh = await fetch(request);
+          if (fresh.ok && fresh.status === 200) {
+            cache.put(request, fresh.clone());
+          }
+          return fresh;
+        } catch {
+          return (await cache.match(request)) || (await cache.match("/"));
+        }
+      }),
+    );
+    return;
+  }
+
+  // API JSON: stale-while-revalidate for instant low-latency loads.
+  if (url.pathname.startsWith("/api/v1/")) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(request);
