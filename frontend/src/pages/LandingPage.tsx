@@ -7,7 +7,7 @@ import { KolamAccent } from "../components/KolamAccent";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 
-const HEADLINE_LINES = ["SPEAK TAMIL", "EVERY DAY"];
+const HEADLINE_LINES = ["NEED TO KNOW", "ENOUGH TAMIL", "TO GET BY?"];
 
 export function LandingPage() {
   const { activeId, status, errorId, togglePlay } = useAudioPlayer();
@@ -132,17 +132,17 @@ export function LandingPage() {
       {/* Main 1-Viewport Hero */}
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 pb-8 pt-2 text-center sm:px-8">
         <p className="pt-display mb-2 flex flex-wrap items-center justify-center gap-2.5 text-xs font-extrabold tracking-[0.07em] text-[#0d4f20] uppercase sm:gap-3 sm:text-base">
-          <span>We&rsquo;re</span>
+          <span>New to Tamil Nadu?</span>
           <ScallopedBadge
             size={64}
             className="h-12 w-12 -rotate-8 drop-shadow-[0_4px_0_rgba(13,79,32,0.28)] sm:h-16 sm:w-16"
           />
-          <span>Living in Tamil Nadu</span>
+          <span>Don&rsquo;t sweat it.</span>
         </p>
 
         <h1
           aria-label={HEADLINE_LINES.join(" ")}
-          className="pt-display pt-display-shadow flex flex-col items-center text-[clamp(44px,13vw,122px)] font-extrabold leading-[0.84] tracking-[-0.02em] text-[#0d4f20] uppercase"
+          className="pt-display pt-display-shadow flex flex-col items-center text-[clamp(34px,9.2vw,88px)] font-extrabold leading-[0.86] tracking-[-0.02em] text-[#0d4f20] uppercase"
         >
           {HEADLINE_LINES.map((line, li) => (
             <span key={li} className="flex whitespace-nowrap" aria-hidden="true">
@@ -168,7 +168,7 @@ export function LandingPage() {
         </p>
 
         {/* Sample Vanakkam Sticker Card + CTA + Pink Seal */}
-        <div className="mt-7 flex w-full max-w-2xl flex-col items-center justify-center gap-6 sm:mt-8 sm:flex-row sm:items-center sm:gap-8">
+        <div className="mt-5 flex w-full max-w-2xl flex-col items-center justify-center gap-5 sm:mt-6 sm:flex-row sm:items-center sm:gap-8">
           {/* Tilted Paper/Peach Card held down with TapeStrips */}
           <div className="pt-hero-sticker relative w-full max-w-sm -rotate-2">
             <TapeStrip kind="masking" x="18%" y="2%" w="28%" r={-14} />

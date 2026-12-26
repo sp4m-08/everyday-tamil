@@ -90,3 +90,6 @@ Chronological summary of milestones and changes made throughout the project.
 - Added migration `000002_create_suggestions` (`suggestions` table on Neon Postgres) and `CreateSuggestion` `sqlc` query.
 - Added `POST /api/v1/suggestions` across `repository`, `service` (input validation), `handler` (Redis IP rate limiting + 4 KB max body + CORS `POST`), and `TestCreateSuggestion`.
 - Added `+ Suggest` button in the top-right bar of `/learn` opening `SuggestModal` (`LearnModals.tsx`) with Word/Phrase toggle, validation, and confirmation state.
+
+## 2026-12-26 — Landing Hero Copy Update
+- Updated `LandingPage.tsx` kicker to `"New to Tamil Nadu? [badge] Don't sweat it."` and main display headline to `"NEED TO KNOW / ENOUGH TAMIL / TO GET BY?"`, tuned to fit cleanly in one viewport.
