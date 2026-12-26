@@ -106,3 +106,7 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Remove TA-IN Jargon
 - Replaced `TA-IN` with `TAMIL` (`SPOKEN TAMIL`) in `LandingPage.tsx` and removed `· TA-IN` from `LearnPage.tsx`.
+
+## 2026-12-26 — Polished README with Tech Stack Badges & Screenshots
+- Captured current desktop and mobile (`375x812`) screenshots into `docs/screenshots/` (`landing-desktop.png`, `learn-words-desktop.png`, `learn-phrases-desktop.png`, `learn-mobile.png`).
+- Rewrote `README.md` with Shields.io tech stack badges, embedded screenshot gallery, architecture table, API endpoints, romanization guide, and setup/test commands.
