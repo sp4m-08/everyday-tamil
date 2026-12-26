@@ -1,0 +1,47 @@
+# Project Change Log — Everyday Tamil
+
+Chronological summary of milestones and changes made throughout the project.
+
+## 2026-12-26 — Project Initialization & Neon Setup
+- Initialized git repository with `.gitignore` protecting `.env`, `.env.*`, and `.neon`.
+- Linked Neon project `everyday-tamil` (`bitter-bread-35649336`, `production` branch) and pulled connection strings into `.env.local`.
+- Created `.env.example` with Postgres (pooled/unpooled), Redis, Sarvam AI TTS, server, and frontend configuration placeholders.
+- Extracted Family (`family.co`) color tokens and motion curves (`#FFFFFF`, `#FBFAF9`, `#F6F4EF`, `#343433`, `#3784F4`, `#44C67F`, `#FF5310`, `word-in`, spring easing) as the visual foundation.
+
+## 2026-12-26 — Step 1: Database Schema & sqlc
+- Added `backend/migrations/000001_init_schema.up.sql` and `down.sql` defining `categories`, `words`, and `phrases` tables with foreign keys, unique `position` constraints for idempotent upserts, and category indexes.
+- Added `backend/sqlc.yaml` and `backend/internal/db/queries.sql` for `pgx/v5` typed queries (`ListCategories`, `ListWords`, `ListPhrases`, `UpsertCategory`, `UpsertWord`, `UpsertPhrase`).
+- Verified `sqlc generate` and `golang-migrate` `up -> down -> up` migrations against Neon Postgres.
+
+## 2026-12-26 — Step 2: Seed CLI & 5 Sample Entries
+- Created `seed/words.json` and `seed/phrases.json` with 5 spoken-Tamil sample entries each (`"verified": false`, polite *neenga* register, consistent romanization).
+- Implemented `backend/internal/tts/sarvam.go` (Sarvam AI Bulbul `ta-IN` MP3 client + SHA-256 `text|speaker|model` manifest skip logic) and `backend/internal/cache/redis.go` (Redis cache-aside, list-prefix flush, IP rate limiter, Postgres fallback).
+- Implemented `backend/cmd/seed/main.go` and `backend/cmd/seed/main_test.go`; verified `go test ./...` passes and seeded 5 sample categories, words, and phrases into Neon.
+
+
+## 2026-12-26 — Step 3: Go API Layer, Redis Cache & Rate Limiting
+- Added `backend/internal/repository/repository.go` (`PostgresRepository` wrapping `sqlc` queries and pool ping).
+- Added `backend/internal/service/service.go` (input validation + Redis cache-aside with Postgres fallback).
+- Added `backend/internal/handler/handler.go` (Gin router, `slog` request logging, CORS from env, 10s request timeouts, Redis IP rate limiting, `/healthz`, `/api/v1/categories|words|phrases`, static `/audio` with 1-year immutable `Cache-Control`).
+- Added `backend/cmd/api/main.go` (server timeouts and `SIGINT`/`SIGTERM` graceful shutdown).
+- Added unit tests in `backend/internal/cache/redis_test.go` and `backend/internal/handler/handler_test.go`; all tests and `go vet ./...` passed.
+
+## 2026-12-26 — Step 4: React Frontend (Family Design System + Kolam Accent)
+- Created `frontend/` with Vite + React 19 + TypeScript + Tailwind CSS v4 + React Router 7.
+- Applied Family (`family.co`) palette tokens, `Inter` + `Noto Sans Tamil` typography, staggered `word-in` hero animation, springy panels, pill hover/press feedback, and subtle `KolamAccent` SVG motif.
+- Implemented `/` (`LandingPage.tsx`) with 1-viewport layout, `"Vanakkam"` sample audio (`/audio/word-1.mp3`), and `"50 Most Important"` CTA.
+- Implemented `/learn` (`LearnPage.tsx`) with URL-synced tabs (`?tab=words|phrases`), debounced search, category pills, `1x`/`0.75x` playback speed, single-active-audio player (`useAudioPlayer.ts`), accessible `AudioButton`, and mobile card layout with zero horizontal scroll.
+- Verified `npx tsc --noEmit`, `npm test` (3 tests passed), and `npm run build` all pass cleanly.
+
+## 2026-12-26 — Step 5: Sarvam AI Bulbul TTS Audio Pipeline
+- Verified live Sarvam AI `bulbul:v4-flash` (`ta-IN`, `output_audio_codec: "mp3"`) using native Tamil speaker `thenmozhi_ta_customer`.
+- Updated default `SARVAM_TTS_SPEAKER` in `backend/internal/config/config.go` and `.env.example` to `thenmozhi_ta_customer`.
+- Ran `go run ./cmd/seed` twice: first run generated 15 MP3 files (`word-1..5`, `example-1..5`, `phrase-1..5`) + `manifest.json`; second run verified `audio_generated: 0, audio_skipped: 15` via SHA-256 hash skip.
+
+## 2026-12-26 — Step 6: Full 50 Words + 50 Phrases & Audio Generation
+- Expanded `seed/words.json` to 50 everyday spoken Tamil words and `seed/phrases.json` to 50 everyday spoken Tamil phrases across 8 categories (`greetings`, `food`, `travel`, `shopping`, `numbers`, `emergency`, `daily-life`, `time`), all marked `"verified": false`.
+- Ran `go run ./cmd/seed`: upserted 8 categories, 50 words, and 50 phrases to Neon Postgres, skipped the 15 existing MP3s, and generated 135 new MP3s via Sarvam AI Bulbul (`150` MP3s total in `backend/static/audio/`).
+
+## 2026-12-26 — Step 7: Docker Compose, Documentation & End-to-End Verification
+- Added multi-stage `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `.dockerignore` files, `docker-compose.yml` (`redis`, `backend`, `frontend`), and comprehensive `README.md` (including the spoken-Tamil romanization scheme).
+- Verified `docker compose up --build -d` starts all 3 containers cleanly and passes live checks on `/healthz`, `/api/v1/categories` (8), `/api/v1/words` (50), `/api/v1/phrases` (50), filtered queries, `/audio/word-1.mp3` (`Cache-Control: public, max-age=31536000, immutable`), `/learn` SPA routing, and Redis cache key population (`et:*`).

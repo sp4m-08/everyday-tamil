@@ -1,0 +1,96 @@
+export interface Category {
+  id: number;
+  slug: string;
+  name: string;
+}
+
+export interface Word {
+  id: number;
+  category_id: number;
+  category_slug: string;
+  category_name: string;
+  position: number;
+  english: string;
+  tamil: string;
+  romanized: string;
+  pronunciation: string;
+  example_tamil: string;
+  example_romanized: string;
+  example_english: string;
+  word_audio_url: string;
+  example_audio_url: string;
+  verified: boolean;
+}
+
+export interface Phrase {
+  id: number;
+  category_id: number;
+  category_slug: string;
+  category_name: string;
+  position: number;
+  english: string;
+  tamil: string;
+  pronunciation: string;
+  audio_url: string;
+  verified: boolean;
+}
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/+$/, "");
+
+export function resolveApiUrl(path: string): string {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE_URL}${normalized}`;
+}
+
+async function fetchJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(resolveApiUrl(path), {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    signal,
+  });
+
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    try {
+      const data = (await response.json()) as { error?: string };
+      if (data?.error) message = data.error;
+    } catch {
+      // Ignore non-JSON error payloads and keep HTTP status message.
+    }
+    throw new Error(message);
+  }
+
+  return (await response.json()) as T;
+}
+
+function buildQuery(category?: string, q?: string): string {
+  const params = new URLSearchParams();
+  const cleanCategory = (category ?? "").trim();
+  const cleanQuery = (q ?? "").trim().slice(0, 100);
+  if (cleanCategory) params.set("category", cleanCategory);
+  if (cleanQuery) params.set("q", cleanQuery);
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+}
+
+export function fetchCategories(signal?: AbortSignal): Promise<Category[]> {
+  return fetchJson<Category[]>("/api/v1/categories", signal);
+}
+
+export function fetchWords(
+  category = "",
+  q = "",
+  signal?: AbortSignal,
+): Promise<Word[]> {
+  return fetchJson<Word[]>(`/api/v1/words${buildQuery(category, q)}`, signal);
+}
+
+export function fetchPhrases(
+  category = "",
+  q = "",
+  signal?: AbortSignal,
+): Promise<Phrase[]> {
+  return fetchJson<Phrase[]>(`/api/v1/phrases${buildQuery(category, q)}`, signal);
+}

@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.neon
+node_modules/
+dist/
+*.exe
+*.log
+.DS_Store
+backend/bin/

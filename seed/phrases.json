@@ -1,0 +1,402 @@
+[
+  {
+    "position": 1,
+    "category": "greetings",
+    "english": "Did you eat?",
+    "tamil": "சாப்டீங்களா?",
+    "pronunciation": "saap-TEEN-ga-laa?",
+    "verified": false
+  },
+  {
+    "position": 2,
+    "category": "greetings",
+    "english": "Thank you very much",
+    "tamil": "ரொம்ப நன்றி",
+    "pronunciation": "ROM-ba NAN-dree",
+    "verified": false
+  },
+  {
+    "position": 3,
+    "category": "travel",
+    "english": "Does this bus go to T. Nagar?",
+    "tamil": "இந்த பஸ் டி. நகர் போகுமா?",
+    "pronunciation": "in-tha BUS T. Nagar PO-gu-maa?",
+    "verified": false
+  },
+  {
+    "position": 4,
+    "category": "shopping",
+    "english": "Please reduce the price a bit",
+    "tamil": "கொஞ்சம் கம்மி பண்ணுங்க",
+    "pronunciation": "kon-jam KAM-mee pan-nun-ga",
+    "verified": false
+  },
+  {
+    "position": 5,
+    "category": "food",
+    "english": "Make it less spicy please",
+    "tamil": "காரம் கம்மியா போடுங்க",
+    "pronunciation": "KAA-ram kam-mee-yaa PO-dun-ga",
+    "verified": false
+  },
+  {
+    "position": 6,
+    "category": "greetings",
+    "english": "Hello (respectful greeting)",
+    "tamil": "வணக்கம்",
+    "pronunciation": "va-NAK-kam",
+    "verified": false
+  },
+  {
+    "position": 7,
+    "category": "greetings",
+    "english": "How are you?",
+    "tamil": "எப்படி இருக்கீங்க?",
+    "pronunciation": "EP-pa-dee i-ruk-KEEN-ga?",
+    "verified": false
+  },
+  {
+    "position": 8,
+    "category": "greetings",
+    "english": "I am doing well",
+    "tamil": "நான் நல்லா இருக்கேன்",
+    "pronunciation": "naan nal-LAA i-ruk-KAEN",
+    "verified": false
+  },
+  {
+    "position": 9,
+    "category": "greetings",
+    "english": "Please come inside",
+    "tamil": "உள்ள வாங்க",
+    "pronunciation": "UL-la VAAN-ga",
+    "verified": false
+  },
+  {
+    "position": 10,
+    "category": "greetings",
+    "english": "Goodbye (I will go and come back)",
+    "tamil": "போயிட்டு வரேன்",
+    "pronunciation": "PO-yit-tu va-RAEN",
+    "verified": false
+  },
+  {
+    "position": 11,
+    "category": "food",
+    "english": "Please give me some water",
+    "tamil": "கொஞ்சம் தண்ணி குடுங்க",
+    "pronunciation": "kon-jam THAN-nee ku-dun-ga",
+    "verified": false
+  },
+  {
+    "position": 12,
+    "category": "food",
+    "english": "One tea with less sugar, please",
+    "tamil": "ஒரு டீ, சர்க்கரை கம்மியா போடுங்க",
+    "pronunciation": "o-ru TEA, sak-ka-rai kam-mee-yaa PO-dun-ga",
+    "verified": false
+  },
+  {
+    "position": 13,
+    "category": "food",
+    "english": "Please pack this as a parcel",
+    "tamil": "பார்சல் பண்ணி குடுங்க",
+    "pronunciation": "PAAR-sal pan-nee ku-dun-ga",
+    "verified": false
+  },
+  {
+    "position": 14,
+    "category": "food",
+    "english": "The food is very tasty",
+    "tamil": "சாப்பாடு ரொம்ப நல்லா இருக்கு",
+    "pronunciation": "SAAP-paa-du ROM-ba nal-LAA i-ruk-ku",
+    "verified": false
+  },
+  {
+    "position": 15,
+    "category": "food",
+    "english": "Please bring the bill",
+    "tamil": "பில் கொண்டு வாங்க",
+    "pronunciation": "BILL kon-du VAAN-ga",
+    "verified": false
+  },
+  {
+    "position": 16,
+    "category": "food",
+    "english": "That is enough, no more please",
+    "tamil": "போதும்ங்க, வேணாம்",
+    "pronunciation": "PO-thum-nga, VAE-naam",
+    "verified": false
+  },
+  {
+    "position": 17,
+    "category": "travel",
+    "english": "How much to go to the station by auto?",
+    "tamil": "ஸ்டேஷன் போக ஆட்டோ எவ்ளோ ஆகும்?",
+    "pronunciation": "STA-tion PO-ga AU-to ev-LO aa-gum?",
+    "verified": false
+  },
+  {
+    "position": 18,
+    "category": "travel",
+    "english": "Please stop right here",
+    "tamil": "இங்கேயே நிறுத்துங்க",
+    "pronunciation": "in-gae-YAE ni-ru-thun-ga",
+    "verified": false
+  },
+  {
+    "position": 19,
+    "category": "travel",
+    "english": "Go straight, then turn left",
+    "tamil": "நேரா போயிட்டு, இடது பக்கம் திரும்புங்க",
+    "pronunciation": "NAE-raa PO-yit-tu, i-da-thu pak-kam thi-rum-bun-ga",
+    "verified": false
+  },
+  {
+    "position": 20,
+    "category": "travel",
+    "english": "Turn right at the signal",
+    "tamil": "சிக்னல்ல வலது பக்கம் திரும்புங்க",
+    "pronunciation": "SIG-nal-la va-la-thu pak-kam thi-rum-bun-ga",
+    "verified": false
+  },
+  {
+    "position": 21,
+    "category": "travel",
+    "english": "Please give me one ticket",
+    "tamil": "ஒரு டிக்கெட் குடுங்க",
+    "pronunciation": "o-ru TICK-et ku-dun-ga",
+    "verified": false
+  },
+  {
+    "position": 22,
+    "category": "travel",
+    "english": "Please tell me when the stop comes",
+    "tamil": "ஸ்டாப் வந்தா சொல்லுங்க",
+    "pronunciation": "STOP van-thaa SOL-lun-ga",
+    "verified": false
+  },
+  {
+    "position": 23,
+    "category": "travel",
+    "english": "Where is the bus stand?",
+    "tamil": "பஸ் ஸ்டாண்ட் எங்க இருக்கு?",
+    "pronunciation": "BUS STAND EN-ga i-ruk-ku?",
+    "verified": false
+  },
+  {
+    "position": 24,
+    "category": "shopping",
+    "english": "How much is this?",
+    "tamil": "இது எவ்ளோ?",
+    "pronunciation": "i-thu ev-LO?",
+    "verified": false
+  },
+  {
+    "position": 25,
+    "category": "shopping",
+    "english": "Do you accept Google Pay or QR?",
+    "tamil": "கூகுள் பே, QR இருக்கா?",
+    "pronunciation": "GOO-gle PAY, QR i-ruk-KAA?",
+    "verified": false
+  },
+  {
+    "position": 26,
+    "category": "shopping",
+    "english": "Please give me a water bottle",
+    "tamil": "ஒரு வாட்டர் பாட்டில் குடுங்க",
+    "pronunciation": "o-ru WAA-ter BOT-tle ku-dun-ga",
+    "verified": false
+  },
+  {
+    "position": 27,
+    "category": "shopping",
+    "english": "Do you have change for five hundred?",
+    "tamil": "அஞ்சு நூறுக்கு சேஞ்ச் இருக்கா?",
+    "pronunciation": "an-ju NOO-ruk-ku CHANGE i-ruk-KAA?",
+    "verified": false
+  },
+  {
+    "position": 28,
+    "category": "shopping",
+    "english": "Please give me a carry bag",
+    "tamil": "ஒரு கவர் குடுங்க",
+    "pronunciation": "o-ru KA-var ku-dun-ga",
+    "verified": false
+  },
+  {
+    "position": 29,
+    "category": "shopping",
+    "english": "Please give me a receipt",
+    "tamil": "ஒரு பில் போட்டு குடுங்க",
+    "pronunciation": "o-ru BILL PO-tu ku-dun-ga",
+    "verified": false
+  },
+  {
+    "position": 30,
+    "category": "numbers",
+    "english": "One, two, three, four, five",
+    "tamil": "ஒண்ணு, ரெண்டு, மூணு, நாலு, அஞ்சு",
+    "pronunciation": "ON-nu, REN-du, MOO-nu, NAA-lu, AN-ju",
+    "verified": false
+  },
+  {
+    "position": 31,
+    "category": "numbers",
+    "english": "Six, seven, eight, nine, ten",
+    "tamil": "ஆறு, ஏழு, எட்டு, ஒன்பது, பத்து",
+    "pronunciation": "AA-ru, AE-zhu, ET-tu, OM-ba-thu, PATH-thu",
+    "verified": false
+  },
+  {
+    "position": 32,
+    "category": "numbers",
+    "english": "Twenty, fifty, hundred",
+    "tamil": "இருபது, அம்பது, நூறு",
+    "pronunciation": "I-ru-ba-thu, AM-ba-thu, NOO-ru",
+    "verified": false
+  },
+  {
+    "position": 33,
+    "category": "numbers",
+    "english": "Five hundred, one thousand",
+    "tamil": "அஞ்சு நூறு, ஆயிரம்",
+    "pronunciation": "an-ju NOO-ru, AA-yi-ram",
+    "verified": false
+  },
+  {
+    "position": 34,
+    "category": "numbers",
+    "english": "Half kilo, one kilo",
+    "tamil": "அரை கிலோ, ஒரு கிலோ",
+    "pronunciation": "a-RAI KI-lo, o-ru KI-lo",
+    "verified": false
+  },
+  {
+    "position": 35,
+    "category": "time",
+    "english": "What time is it now?",
+    "tamil": "இப்போ மணி என்ன ஆச்சு?",
+    "pronunciation": "ip-PO ma-nee EN-na AA-chu?",
+    "verified": false
+  },
+  {
+    "position": 36,
+    "category": "time",
+    "english": "Wait a minute, please",
+    "tamil": "ஒரு நிமிஷம் இருங்க",
+    "pronunciation": "o-ru ni-mi-SHAM i-run-ga",
+    "verified": false
+  },
+  {
+    "position": 37,
+    "category": "time",
+    "english": "Today, tomorrow, yesterday",
+    "tamil": "இன்னைக்கு, நாளைக்கு, நேத்து",
+    "pronunciation": "in-NAI-ku, NAA-lai-ku, NAE-thu",
+    "verified": false
+  },
+  {
+    "position": 38,
+    "category": "time",
+    "english": "Morning, afternoon, night",
+    "tamil": "காலைல, மதியம், ராத்திரி",
+    "pronunciation": "KAA-lai-la, ma-THI-yam, RAATH-ri",
+    "verified": false
+  },
+  {
+    "position": 39,
+    "category": "time",
+    "english": "Please come tomorrow morning",
+    "tamil": "நாளைக்கு காலைல வாங்க",
+    "pronunciation": "naa-lai-ku KAA-lai-la VAAN-ga",
+    "verified": false
+  },
+  {
+    "position": 40,
+    "category": "daily-life",
+    "english": "I do not understand Tamil well",
+    "tamil": "எனக்கு தமிழ் சரியா புரியல",
+    "pronunciation": "e-na-ku tha-MIZH sa-ri-YAA pu-ri-ya-la",
+    "verified": false
+  },
+  {
+    "position": 41,
+    "category": "daily-life",
+    "english": "Please speak a little slowly",
+    "tamil": "கொஞ்சம் மெதுவா பேசுங்க",
+    "pronunciation": "kon-jam me-thu-VAA PAE-sun-ga",
+    "verified": false
+  },
+  {
+    "position": 42,
+    "category": "daily-life",
+    "english": "Please tell me your phone number",
+    "tamil": "உங்க போன் நம்பர் சொல்லுங்க",
+    "pronunciation": "un-ga PHONE NUM-ber SOL-lun-ga",
+    "verified": false
+  },
+  {
+    "position": 43,
+    "category": "daily-life",
+    "english": "Excuse me / Sorry",
+    "tamil": "மன்னிச்சுக்கோங்க",
+    "pronunciation": "man-ni-chuk-KON-ga",
+    "verified": false
+  },
+  {
+    "position": 44,
+    "category": "daily-life",
+    "english": "No problem / It is okay",
+    "tamil": "ஒண்ணும் பிரச்சனை இல்ல",
+    "pronunciation": "on-num pra-cha-NAI il-la",
+    "verified": false
+  },
+  {
+    "position": 45,
+    "category": "daily-life",
+    "english": "Can you help me, please?",
+    "tamil": "கொஞ்சம் உதவி பண்ண முடியுமா?",
+    "pronunciation": "kon-jam u-tha-VEE pan-na mu-di-yu-MAA?",
+    "verified": false
+  },
+  {
+    "position": 46,
+    "category": "emergency",
+    "english": "It is an emergency, please help!",
+    "tamil": "அவசரம், கொஞ்சம் ஹெல்ப் பண்ணுங்க!",
+    "pronunciation": "a-va-sa-RAM, kon-jam HELP pan-nun-ga!",
+    "verified": false
+  },
+  {
+    "position": 47,
+    "category": "emergency",
+    "english": "Call an ambulance, please",
+    "tamil": "ஆம்புலன்ஸ் கூப்பிடுங்க",
+    "pronunciation": "AM-bu-lance KOOP-pi-dun-ga",
+    "verified": false
+  },
+  {
+    "position": 48,
+    "category": "emergency",
+    "english": "I need a doctor",
+    "tamil": "எனக்கு டாக்டர் வேணும்",
+    "pronunciation": "e-na-ku DOC-tor VAE-num",
+    "verified": false
+  },
+  {
+    "position": 49,
+    "category": "emergency",
+    "english": "Take me to the hospital, please",
+    "tamil": "என்னை ஹாஸ்பிடல் கூட்டிட்டு போங்க",
+    "pronunciation": "en-nai HOS-pi-tal KOO-tit-tu PO-nga",
+    "verified": false
+  },
+  {
+    "position": 50,
+    "category": "emergency",
+    "english": "I am lost, please tell me the way",
+    "tamil": "நான் வழி தவறிட்டேன், கொஞ்சம் வழி சொல்லுங்க",
+    "pronunciation": "naan va-ZHI tha-va-rit-TAEN, kon-jam va-ZHI SOL-lun-ga",
+    "verified": false
+  }
+]
