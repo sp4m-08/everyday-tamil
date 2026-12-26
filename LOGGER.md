@@ -63,3 +63,6 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Typography Hierarchy Reversal (English/Pronunciation Primary)
 - Reversed text emphasis across `LandingPage.tsx` and `LearnPage.tsx` (desktop tables and mobile cards) so English meanings, romanization, and English-letter syllable pronunciation are bolded and highlighted in high-contrast pills, while Tamil script sits below as smaller, lighter supporting text for non-Tamil speakers.
+
+## 2026-12-26 — Developer Contact Footer
+- Added developer credit (`mailto:roysaunok@gmail.com`) in the footer of both `LandingPage.tsx` and `LearnPage.tsx`.

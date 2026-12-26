@@ -260,7 +260,17 @@ export function LandingPage() {
                 Everyday Tamil
               </span>
               <span className="mx-2 text-[#fffaf0]/50">·</span>
-              <span>Spoken Tamil for living in Tamil Nadu (no login required)</span>
+              <span>Spoken Tamil for living in Tamil Nadu</span>
+              <span className="mx-2 text-[#fffaf0]/50">·</span>
+              <span>
+                Developer:{" "}
+                <a
+                  href="mailto:roysaunok@gmail.com"
+                  className="underline decoration-[#ffd51f] decoration-2 underline-offset-2 hover:text-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd51f]"
+                >
+                  roysaunok@gmail.com
+                </a>
+              </span>
             </p>
           </div>
 
