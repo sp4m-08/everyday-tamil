@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   fetchAllVocabulary,
   getCachedVocabulary,
@@ -19,8 +19,15 @@ import { usePageMeta } from "../hooks/usePageMeta";
 const HEADLINE_LINES = ["KNOW ENOUGH", "TAMIL TO GET BY"];
 
 export function LandingPage() {
+  const { hash } = useLocation();
+  const focusTryThis = hash === "#try-this";
   const { activeId, status, errorId, togglePlay } = useAudioPlayer();
   const { appendNote } = useNotes();
+
+  useEffect(() => {
+    if (!focusTryThis) return;
+    document.getElementById("try-this")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [focusTryThis]);
   const [vocab, setVocab] = useState<{ words: Word[]; phrases: Phrase[] }>(() => {
     const cached = getCachedVocabulary();
     return { words: cached?.words ?? [], phrases: cached?.phrases ?? [] };
@@ -279,6 +286,7 @@ export function LandingPage() {
         <TranslateCard
           words={vocab.words}
           phrases={vocab.phrases}
+          autoFocus={focusTryThis}
           onSaveToNotes={appendNote}
         />
       </section>

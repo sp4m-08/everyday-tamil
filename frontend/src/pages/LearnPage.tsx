@@ -6,6 +6,7 @@ import {
   Download,
   Loader2,
   Maximize2,
+  MessageCircle,
   NotebookPen,
   Plus,
   Search,
@@ -28,7 +29,7 @@ import {
   SuggestModal,
   type ShowLocalItem,
 } from "../components/LearnModals";
-import { NotesCard, TranslateCard } from "../components/LearnTools";
+import { NotesCard } from "../components/LearnTools";
 import { ScallopedBadge, StickerDaisy } from "../components/PlayfulAccents";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { useNotes } from "../hooks/useNotes";
@@ -46,7 +47,6 @@ function parseTab(raw: string | null): TabType {
 export function LearnPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = parseTab(searchParams.get("tab"));
-  const focusTryThis = searchParams.get("focus") === "try-this";
 
   const initialCache = useMemo(() => getCachedVocabulary(), []);
 
@@ -68,7 +68,7 @@ export function LearnPage() {
   const { activeId, status, errorId, playbackRate, setPlaybackRate, togglePlay, stop } =
     useAudioPlayer();
   const { isPinned, togglePin } = usePinnedItems();
-  const { notes, setNotes, appendNote, clearNotes } = useNotes();
+  const { notes, setNotes, clearNotes } = useNotes();
 
   usePageMeta({
     title:
@@ -364,17 +364,6 @@ export function LearnPage() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-16 pt-4 sm:px-8">
-        {/* Main feature: Don't know how to say it in Tamil? Try this */}
-        <TranslateCard
-          words={allWords}
-          phrases={allPhrases}
-          autoFocus={focusTryThis}
-          onSaveToNotes={(line) => {
-            appendNote(line);
-            setNotesOpen(true);
-          }}
-        />
-
         {/* Search, Utility Pills & Category Filters */}
         <section aria-label="Search and filters" className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -407,6 +396,15 @@ export function LearnPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to="/#try-this"
+                title="Open 'Don't know how to say it in Tamil? Try this' on the home page"
+                className="pt-display inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#ffd51f] px-4 text-xs font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#c9f227] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+              >
+                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>How to say it?</span>
+              </Link>
+
               <button
                 type="button"
                 onClick={() => setNotesOpen((v) => !v)}
