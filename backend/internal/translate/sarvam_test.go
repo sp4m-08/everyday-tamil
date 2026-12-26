@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -15,49 +16,50 @@ func TestSarvamTranslateEnToTaAndTaToEn(t *testing.T) {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		switch r.URL.Path {
-		case "/translate":
-			var req translateReq
-			_ = json.NewDecoder(r.Body).Decode(&req)
-			if req.Mode != "modern-colloquial" || req.Model != "mayura:v1" {
-				t.Fatalf("unexpected translate params: %+v", req)
-			}
-			if req.SourceLanguageCode == "en-IN" {
-				_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "தண்ணி குடுங்க"})
-				return
-			}
-			_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "Please give water"})
-		case "/transliterate":
-			var req transliterateReq
-			_ = json.NewDecoder(r.Body).Decode(&req)
-			if req.SourceLanguageCode == "ta-IN" {
-				_ = json.NewEncoder(w).Encode(transliterateResp{TransliteratedText: "thanni kudunga"})
-				return
-			}
-			_ = json.NewEncoder(w).Encode(transliterateResp{TransliteratedText: "தண்ணி குடுங்க"})
-		default:
-			w.WriteHeader(http.StatusNotFound)
+		var req chatReq
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
 		}
+		if req.Model != sarvamModel || req.ReasoningEffort != "low" {
+			t.Fatalf("unexpected chat params: %+v", req)
+		}
+		userText := req.Messages[1].Content
+		if strings.Contains(req.Messages[0].Content, "Translate English") {
+			if userText != "please stop over here" {
+				t.Fatalf("unexpected input: %q", userText)
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"choices": []map[string]any{
+					{"message": map[string]string{"content": `{"translated_text":"இங்க நில்லுங்க","romanized":"Inga nillunga"}`}},
+				},
+			})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{
+				{"message": map[string]string{"content": `{"translated_text":"Please stop here","romanized":"Inga nillunga"}`}},
+			},
+		})
 	}))
 	defer srv.Close()
 
 	client := NewSarvamClient("test-key")
-	client.translateURL = srv.URL + "/translate"
-	client.transliterateURL = srv.URL + "/transliterate"
+	client.chatURL = srv.URL
 
-	res, err := client.Translate(context.Background(), "Give me water", "en-to-ta")
+	res, err := client.Translate(context.Background(), "please stop over here", "en-to-ta")
 	if err != nil {
 		t.Fatalf("en-to-ta failed: %v", err)
 	}
-	if res.TranslatedText != "தண்ணி குடுங்க" || res.Romanized != "thanni kudunga" {
+	if res.TranslatedText != "இங்க நில்லுங்க" || res.Romanized != "Inga nillunga" {
 		t.Fatalf("unexpected en-to-ta result: %+v", res)
 	}
 
-	res2, err := client.Translate(context.Background(), "thanni kudunga", "ta-to-en")
+	res2, err := client.Translate(context.Background(), "இங்க நில்லுங்க", "ta-to-en")
 	if err != nil {
 		t.Fatalf("ta-to-en failed: %v", err)
 	}
-	if res2.TranslatedText != "Please give water" || res2.Romanized != "thanni kudunga" {
+	if res2.TranslatedText != "Please stop here" || res2.Romanized != "Inga nillunga" {
 		t.Fatalf("unexpected ta-to-en result: %+v", res2)
 	}
 }

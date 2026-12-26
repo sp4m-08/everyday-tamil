@@ -10,12 +10,14 @@ import (
 	"net/http"
 	"strings"
 	"time"
-	"unicode"
 )
 
 const (
-	defaultTranslateURL    = "https://api.sarvam.ai/translate"
-	defaultTransliterateURL = "https://api.sarvam.ai/transliterate"
+	defaultChatURL = "https://api.sarvam.ai/v1/chat/completions"
+	sarvamModel    = "sarvam-105b"
+
+	enToTaPrompt = `Translate English into everyday spoken Chennai Tamil (colloquial pechu thamizh, polite neenga form). Preserve exact positive/negative meaning. Keep common English loanwords (auto, bus, UPI, Central, ticket). Use everyday spoken words like evlo/nillunga/nirthunga/kudunga instead of formal words like evvalavu/kattanam/thayavu seithu. Return strict JSON only: {"translated_text":"<Tamil script>","romanized":"<easy English pronunciation>"}`
+	taToEnPrompt = `Translate Tamil script or romanized Tamil (Tanglish) into clear, natural English. Preserve exact positive/negative meaning. Return strict JSON only: {"translated_text":"<English>","romanized":"<easy English pronunciation of the Tamil>"}`
 )
 
 // ErrUnavailable indicates translation is not configured on the server.
@@ -35,43 +37,49 @@ type Translator interface {
 }
 
 type SarvamClient struct {
-	apiKey          string
-	translateURL    string
-	transliterateURL string
-	httpClient      *http.Client
+	apiKey     string
+	chatURL    string
+	httpClient *http.Client
 }
 
 // NewSarvamClient creates a Sarvam AI translation client for spoken Tamil.
 func NewSarvamClient(apiKey string) *SarvamClient {
 	return &SarvamClient{
-		apiKey:           strings.TrimSpace(apiKey),
-		translateURL:     defaultTranslateURL,
-		transliterateURL: defaultTransliterateURL,
-		httpClient:       &http.Client{Timeout: 10 * time.Second},
+		apiKey:     strings.TrimSpace(apiKey),
+		chatURL:    defaultChatURL,
+		httpClient: &http.Client{Timeout: 12 * time.Second},
 	}
 }
 
-type translateReq struct {
-	Input              string `json:"input"`
-	SourceLanguageCode string `json:"source_language_code"`
-	TargetLanguageCode string `json:"target_language_code"`
-	Model              string `json:"model"`
-	Mode               string `json:"mode"`
+type chatReq struct {
+	Model           string        `json:"model"`
+	Temperature     float64       `json:"temperature"`
+	MaxTokens       int           `json:"max_tokens"`
+	ReasoningEffort string        `json:"reasoning_effort"`
+	ResponseFormat  responseFmt   `json:"response_format"`
+	Messages        []chatMessage `json:"messages"`
 }
 
-type translateResp struct {
+type responseFmt struct {
+	Type string `json:"type"`
+}
+
+type chatMessage struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+
+type chatResp struct {
+	Choices []struct {
+		Message struct {
+			Content string `json:"content"`
+		} `json:"message"`
+	} `json:"choices"`
+}
+
+type parsedTranslation struct {
 	TranslatedText string `json:"translated_text"`
-}
-
-type transliterateReq struct {
-	Input              string `json:"input"`
-	SourceLanguageCode string `json:"source_language_code"`
-	TargetLanguageCode string `json:"target_language_code"`
-	SpokenForm         bool   `json:"spoken_form,omitempty"`
-}
-
-type transliterateResp struct {
-	TransliteratedText string `json:"transliterated_text"`
+	Romanized      string `json:"romanized"`
 }
 
 func (c *SarvamClient) Translate(ctx context.Context, text, direction string) (Result, error) {
@@ -79,72 +87,52 @@ func (c *SarvamClient) Translate(ctx context.Context, text, direction string) (R
 		return Result{}, ErrUnavailable
 	}
 
-	if direction == "en-to-ta" {
-		tamil, err := c.callTranslate(ctx, text, "en-IN", "ta-IN")
-		if err != nil {
-			return Result{}, err
-		}
-		romanized, _ := c.callTransliterate(ctx, tamil, "ta-IN", "en-IN", false)
-		return Result{
-			TranslatedText: tamil,
-			Romanized:      romanized,
-			Direction:      direction,
-		}, nil
+	sysPrompt := enToTaPrompt
+	if direction == "ta-to-en" {
+		sysPrompt = taToEnPrompt
 	}
 
-	// ta-to-en accepts either Tamil script or Tanglish (romanized Tamil).
-	input := text
-	romanized := ""
-	if containsTamilScript(text) {
-		romanized, _ = c.callTransliterate(ctx, text, "ta-IN", "en-IN", false)
-	} else {
-		if tamilScript, err := c.callTransliterate(ctx, text, "en-IN", "ta-IN", true); err == nil && tamilScript != "" {
-			input = tamilScript
-			romanized = text
-		}
+	payload := chatReq{
+		Model:           sarvamModel,
+		Temperature:     0,
+		MaxTokens:       600,
+		ReasoningEffort: "low",
+		ResponseFormat:  responseFmt{Type: "json_object"},
+		Messages: []chatMessage{
+			{Role: "system", Content: sysPrompt},
+			{Role: "user", Content: text},
+		},
 	}
 
-	english, err := c.callTranslate(ctx, input, "ta-IN", "en-IN")
-	if err != nil {
+	var raw chatResp
+	if err := c.postJSON(ctx, c.chatURL, payload, &raw); err != nil {
 		return Result{}, err
 	}
+	if len(raw.Choices) == 0 {
+		return Result{}, fmt.Errorf("sarvam returned no translation choices")
+	}
+
+	content := strings.TrimSpace(raw.Choices[0].Message.Content)
+	content = strings.TrimPrefix(content, "```json")
+	content = strings.TrimPrefix(content, "```")
+	content = strings.TrimSuffix(content, "```")
+	content = strings.TrimSpace(content)
+
+	var parsed parsedTranslation
+	if err := json.Unmarshal([]byte(content), &parsed); err != nil {
+		return Result{}, fmt.Errorf("invalid sarvam translation JSON: %w", err)
+	}
+	parsed.TranslatedText = strings.TrimSpace(parsed.TranslatedText)
+	parsed.Romanized = strings.TrimSpace(parsed.Romanized)
+	if parsed.TranslatedText == "" {
+		return Result{}, fmt.Errorf("sarvam returned empty translation")
+	}
+
 	return Result{
-		TranslatedText: english,
-		Romanized:      romanized,
+		TranslatedText: parsed.TranslatedText,
+		Romanized:      parsed.Romanized,
 		Direction:      direction,
 	}, nil
-}
-
-func (c *SarvamClient) callTranslate(ctx context.Context, input, src, tgt string) (string, error) {
-	var out translateResp
-	err := c.postJSON(ctx, c.translateURL, translateReq{
-		Input:              input,
-		SourceLanguageCode: src,
-		TargetLanguageCode: tgt,
-		Model:              "mayura:v1",
-		Mode:               "modern-colloquial",
-	}, &out)
-	if err != nil {
-		return "", err
-	}
-	if strings.TrimSpace(out.TranslatedText) == "" {
-		return "", fmt.Errorf("sarvam translate returned empty output")
-	}
-	return strings.TrimSpace(out.TranslatedText), nil
-}
-
-func (c *SarvamClient) callTransliterate(ctx context.Context, input, src, tgt string, spokenForm bool) (string, error) {
-	var out transliterateResp
-	err := c.postJSON(ctx, c.transliterateURL, transliterateReq{
-		Input:              input,
-		SourceLanguageCode: src,
-		TargetLanguageCode: tgt,
-		SpokenForm:         spokenForm,
-	}, &out)
-	if err != nil {
-		return "", err
-	}
-	return strings.TrimSpace(out.TransliteratedText), nil
 }
 
 func (c *SarvamClient) postJSON(ctx context.Context, endpoint string, payload any, out any) error {
@@ -173,13 +161,4 @@ func (c *SarvamClient) postJSON(ctx context.Context, endpoint string, payload an
 		return fmt.Errorf("sarvam returned %d: %s", resp.StatusCode, strings.TrimSpace(string(respBytes)))
 	}
 	return json.Unmarshal(respBytes, out)
-}
-
-func containsTamilScript(s string) bool {
-	for _, r := range s {
-		if unicode.In(r, unicode.Tamil) {
-			return true
-		}
-	}
-	return false
 }

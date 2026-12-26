@@ -142,3 +142,7 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Remove Top-Left Masking Tape & Card Tape Accents
 - Removed the top-left brown masking `TapeStrip` from the landing `"Vanakkam"` card (`LandingPage.tsx`) and removed corner `TapeStrip` overlays from all `/learn` mobile vocabulary cards (`LearnPage.tsx`).
+
+## 2026-12-26 — Accurate Spoken Tamil Translation via Sarvam 105B
+- Switched `backend/internal/translate/sarvam.go` from `mayura:v1` `/translate` (which flipped polarity on phrases like `"please stop over here"`) to `sarvam-105b` `/v1/chat/completions` (`reasoning_effort: "low"`, `temperature: 0`, strict JSON) returning accurate spoken Tamil + romanization in a single call.
+- Bumped translation Redis cache prefix to `tr:v2:` in `backend/internal/service/service.go` to invalidate earlier inaccurate results.
