@@ -166,3 +166,6 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Shared Footer Contact & LinkedIn Connect Link
 - Extracted `frontend/src/components/SiteFooter.tsx` shared by `LandingPage.tsx` and `LearnPage.tsx`, replacing `"Developer: roysaunok@gmail.com"` with `"For any issues, contact roysaunok@gmail.com"` and adding a **Connect** pill with an outlined LinkedIn logo linking to `https://www.linkedin.com/in/saunok-roy/`.
+
+## 2026-12-26 — Native Browser Speech-to-Text in Translate Box
+- Added browser-native Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`) **Speak / Listening...** mic input to `TranslateCard` (`LearnTools.tsx`), automatically choosing `en-IN` or `ta-IN` based on translation direction and showing only when supported by the browser.

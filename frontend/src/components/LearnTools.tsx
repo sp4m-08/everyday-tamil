@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeftRight, BookmarkPlus, Check, Copy, Loader2, MessageCircle, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, BookmarkPlus, Check, Copy, Loader2, MessageCircle, Mic, Square, Trash2, X } from "lucide-react";
 import {
   translateText,
   type Phrase,
@@ -7,6 +7,29 @@ import {
   type TranslateResponse,
   type Word,
 } from "../api/client";
+
+interface BrowserSpeechRecognition extends EventTarget {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((ev: { results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }> }) => void) | null;
+  onerror: ((ev: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+type SpeechRecognitionCtor = new () => BrowserSpeechRecognition;
+
+function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
+  if (typeof window === "undefined") return null;
+  const w = window as Window & {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
 
 interface TranslateCardProps {
   words: Word[];
@@ -23,14 +46,77 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [savedNote, setSavedNote] = useState(false);
+  const [listening, setListening] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const speechSupported = useMemo(() => getSpeechRecognitionCtor() !== null, []);
 
   useEffect(() => {
     if (autoFocus) {
       textareaRef.current?.focus();
     }
   }, [autoFocus]);
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.abort();
+    };
+  }, []);
+
+  const stopSpeech = () => {
+    recognitionRef.current?.stop();
+    setListening(false);
+  };
+
+  const toggleSpeech = () => {
+    if (listening) {
+      stopSpeech();
+      return;
+    }
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) return;
+
+    recognitionRef.current?.abort();
+    const rec = new Ctor();
+    rec.lang = direction === "en-to-ta" ? "en-IN" : "ta-IN";
+    rec.continuous = false;
+    rec.interimResults = true;
+
+    rec.onresult = (ev) => {
+      let transcript = "";
+      for (let i = 0; i < ev.results.length; i++) {
+        transcript += ev.results[i][0].transcript;
+      }
+      setInput(transcript.trimStart().slice(0, 300));
+    };
+    rec.onerror = (ev) => {
+      setListening(false);
+      if (ev.error === "aborted") return;
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+        setError("Microphone permission blocked. Allow mic access in browser settings.");
+        return;
+      }
+      if (ev.error === "no-speech") {
+        setError("Didn't catch any speech. Try again closer to the mic.");
+        return;
+      }
+      setError(`Voice input unavailable (${ev.error}).`);
+    };
+    rec.onend = () => {
+      setListening(false);
+    };
+
+    try {
+      setError(null);
+      setListening(true);
+      recognitionRef.current = rec;
+      rec.start();
+    } catch {
+      setListening(false);
+      setError("Could not start voice input on this browser.");
+    }
+  };
 
   const localMatches = useMemo(() => {
     const q = input.trim().toLowerCase();
@@ -70,6 +156,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
   }, [input, words, phrases, direction]);
 
   const handleSwap = () => {
+    stopSpeech();
     const nextDir: TranslateDirection = direction === "en-to-ta" ? "ta-to-en" : "en-to-ta";
     setDirection(nextDir);
     if (result?.translated_text) {
@@ -163,6 +250,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
             <button
               type="button"
               onClick={() => {
+                stopSpeech();
                 setDirection("en-to-ta");
                 setResult(null);
                 setError(null);
@@ -176,6 +264,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
             <button
               type="button"
               onClick={() => {
+                stopSpeech();
                 setDirection("ta-to-en");
                 setResult(null);
                 setError(null);
@@ -226,11 +315,37 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
           <span className="text-[11px] font-semibold text-[#0d4f20]/65">
             {input.length}/300 · Spoken Chennai Tamil
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {speechSupported && (
+              <button
+                type="button"
+                onClick={toggleSpeech}
+                aria-pressed={listening}
+                aria-label={listening ? "Stop voice input" : `Speak ${direction === "en-to-ta" ? "English" : "Tamil"}`}
+                className={`pt-display inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#0d4f20] px-3 py-1 text-xs font-extrabold uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                  listening
+                    ? "animate-pulse bg-[#ff6fb0] text-[#0d4f20]"
+                    : "bg-[#fffaf0] text-[#0d4f20] hover:bg-[#c9f227]/70"
+                }`}
+              >
+                {listening ? (
+                  <>
+                    <Square className="h-3 w-3 fill-current" aria-hidden="true" />
+                    <span>Listening...</span>
+                  </>
+                ) : (
+                  <>
+                    <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Speak</span>
+                  </>
+                )}
+              </button>
+            )}
             {input && (
               <button
                 type="button"
                 onClick={() => {
+                  stopSpeech();
                   setInput("");
                   setResult(null);
                   setError(null);
