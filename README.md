@@ -70,7 +70,7 @@ All entries use **everyday spoken Tamil** (colloquial Tamil Nadu speech, polite 
 - **Consonants**:
   - `th`: soft dental *t/th* (`thanni`, `theriyum`)
   - `t` / `d`: retroflex *t/d* (`saapteengalaa`, `saappadu`)
-  - `zh`: Tamil retroflex *ழ* (`maampazham`, `pazham`)
+  - `zh` (easier: `l`): Tamil retroflex *ழ*; non-Tamil speakers can say it as a soft `l` (e.g. `pazham` → `palam`, `vazhthukal` → `valthukal`, `vazhi` → `vali`)
   - `ng` / `ny`: nasal *ங்* / *ஞ்* (`vaanga`, `konjam`)
 - **Pronunciation guide**: Hyphenated syllables with **CAPS** marking the stressed syllable (e.g. `THAN-nee`, `va-NAK-kam`, `saap-TEEN-ga-laa?`).
 - **Verification flag**: All seed entries carry `"verified": false` pending native-speaker review.

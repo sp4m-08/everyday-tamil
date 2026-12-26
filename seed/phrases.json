@@ -244,7 +244,7 @@
     "category": "numbers",
     "english": "Six, seven, eight, nine, ten",
     "tamil": "ஆறு, ஏழு, எட்டு, ஒன்பது, பத்து",
-    "pronunciation": "AA-ru, AE-zhu, ET-tu, OM-ba-thu, PATH-thu",
+    "pronunciation": "AA-ru, AE-zhu (or AE-lu), ET-tu, OM-ba-thu, PATH-thu",
     "verified": false
   },
   {
@@ -316,7 +316,7 @@
     "category": "daily-life",
     "english": "I do not understand Tamil well",
     "tamil": "எனக்கு தமிழ் சரியா புரியல",
-    "pronunciation": "e-na-ku tha-MIZH sa-ri-YAA pu-ri-ya-la",
+    "pronunciation": "e-na-ku tha-MIZH (tha-MIL) sa-ri-YAA pu-ri-ya-la",
     "verified": false
   },
   {
@@ -396,7 +396,7 @@
     "category": "emergency",
     "english": "I am lost, please tell me the way",
     "tamil": "நான் வழி தவறிட்டேன், கொஞ்சம் வழி சொல்லுங்க",
-    "pronunciation": "naan va-ZHI tha-va-rit-TAEN, kon-jam va-ZHI SOL-lun-ga",
+    "pronunciation": "naan va-ZHI (va-LI) tha-va-rit-TAEN, kon-jam va-ZHI (va-LI) SOL-lun-ga",
     "verified": false
   }
 ]

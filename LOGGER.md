@@ -119,3 +119,7 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Split-Origin Production Deployment Readiness
 - Updated `LandingPage.tsx` and `useOfflineAudio.ts` to route `/audio/*.mp3` through `resolveApiUrl` (respecting `VITE_API_BASE_URL`), and updated `public/sw.js` to also cache `api.<host>` audio/API requests for split Cloudflare Pages + backend subdomain deploys.
+
+## 2026-12-26 — Easier `-l` Fallback Pronunciation for `zh`
+- Added easier `-l` pronunciation alternatives alongside `zh` entries in `seed/words.json`, `seed/phrases.json`, `PronunciationGuideModal` (`LearnModals.tsx`), and `README.md` (e.g., `pazham` → `palam`, `vazhthukal` → `valthukal`, `VA-zhi (or VA-li)`, `tha-MIZH (tha-MIL)`).
+- Re-seeded Neon via `cmd/seed` (skipping unchanged MP3s) and flushed Redis cache.

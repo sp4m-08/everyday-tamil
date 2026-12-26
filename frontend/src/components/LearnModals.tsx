@@ -150,7 +150,7 @@ const GUIDE_RULES = [
   { token: "aa / ee / oo", meaning: "Long vowels (hold slightly)", example: "saap-TEEN-ga-laa?" },
   { token: "th", meaning: "Soft dental t (tongue on teeth)", example: "thanni, theriyum" },
   { token: "t / d", meaning: "Retroflex t/d (curled tongue)", example: "saappadu, auto" },
-  { token: "zh", meaning: "Unique Tamil retroflex r/l sound", example: "maampazham" },
+  { token: "zh → l", meaning: "Retroflex r/l (say as soft \"l\" if tricky)", example: "pazham → palam, vazhthukal → valthukal" },
   { token: "-nga", meaning: "Polite \"neenga\" (you) ending", example: "kudunga, vaanga" },
 ];
 

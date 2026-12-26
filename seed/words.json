@@ -43,7 +43,7 @@
     "romanized": "evvalavu",
     "pronunciation": "ev-VA-la-vu",
     "example_tamil": "இந்த மாம்பழம் எவ்வளவு?",
-    "example_romanized": "intha maampazham evvalavu?",
+    "example_romanized": "intha maampazham (maampalam) evvalavu?",
     "example_english": "How much is this mango?",
     "verified": false
   },
@@ -79,7 +79,7 @@
     "romanized": "mannichidunga",
     "pronunciation": "man-ni-chi-DUN-ga",
     "example_tamil": "மன்னிச்சிடுங்க, கொஞ்சம் வழி விடுங்க.",
-    "example_romanized": "mannichidunga, konjam vazhi vidunga.",
+    "example_romanized": "mannichidunga, konjam vazhi (vali) vidunga.",
     "example_english": "Excuse me, please make a little way.",
     "verified": false
   },
@@ -221,9 +221,9 @@
     "english": "Way / Route",
     "tamil": "வழி",
     "romanized": "vazhi",
-    "pronunciation": "VA-zhi",
+    "pronunciation": "VA-zhi (or VA-li)",
     "example_tamil": "ஹோட்டலுக்கு போற வழி கொஞ்சம் சொல்லுங்க.",
-    "example_romanized": "hotel-ukku pora vazhi konjam sollunga.",
+    "example_romanized": "hotel-ukku pora vazhi (vali) konjam sollunga.",
     "example_english": "Please tell me the way to the hotel.",
     "verified": false
   },
@@ -307,7 +307,7 @@
     "romanized": "kadai",
     "pronunciation": "KA-dai",
     "example_tamil": "பக்கத்துல நல்ல பழம் கடை எங்க இருக்குன்னு சொல்லுங்க.",
-    "example_romanized": "pakkaththula nalla pazham kadai enga irukkunnu sollunga.",
+    "example_romanized": "pakkaththula nalla pazham (palam) kadai enga irukkunnu sollunga.",
     "example_english": "Please tell me where a good fruit shop is nearby.",
     "verified": false
   },
