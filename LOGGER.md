@@ -129,3 +129,6 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-26 — Cloudflare Workers Static Assets Config
 - Added root `wrangler.jsonc` pointing `assets.directory` to `./frontend/dist` with `single-page-application` fallback so Cloudflare Workers Builds deploys directly from the repo root.
+
+## 2026-12-26 — Backend Keep-Warm GitHub Action
+- Added `.github/workflows/keep-warm.yml` running every 10 minutes (plus manual `workflow_dispatch`) to ping `https://everyday-tamil.onrender.com/healthz` and keep the Render Free instance warm.
