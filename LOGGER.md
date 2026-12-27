@@ -190,3 +190,6 @@ Chronological summary of milestones and changes made throughout the project.
 - Added a circular speaker button on the side of `TranslateCard`'s output (`LearnTools.tsx`) calling `synthesizeTamilAudio` (`client.ts`) with in-memory `blobUrl` replay caching and loading/playing/error states.
 - Updated landing hero headline (`LandingPage.tsx`, `index.html`, `prerender-seo.mjs`, `useAudioPlayer.test.ts`) to **"EVERYDAY / SPOKEN TAMIL"**.
 - Updated `TranslateCard` subtitle (`LearnTools.tsx`) to mention hearing audio (`"hear, read, or show"`).
+
+## 2026-12-27 — Buy Me a Coffee Footer Button
+- Added a yellow **"Buy me a coffee"** pill button (`Coffee` icon from `lucide-react`) linking to `https://buymeacoffee.com/saunokroy` in `frontend/src/components/SiteFooter.tsx` (shown on both `/` and `/learn`).

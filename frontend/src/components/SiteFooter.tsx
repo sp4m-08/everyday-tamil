@@ -1,3 +1,4 @@
+import { Coffee } from "lucide-react";
 import { Link } from "react-router-dom";
 import { KolamAccent } from "./KolamAccent";
 
@@ -24,7 +25,7 @@ function LinkedInOutlineIcon() {
   );
 }
 
-/** Shared page footer with issue contact email and LinkedIn link. */
+/** Shared page footer with issue contact email, LinkedIn, and Buy Me a Coffee links. */
 export function SiteFooter({ variant }: SiteFooterProps) {
   const isGreen = variant === "green";
 
@@ -69,6 +70,19 @@ export function SiteFooter({ variant }: SiteFooterProps) {
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <a
+            href="https://buymeacoffee.com/saunokroy"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Buy Saunok Roy a coffee on Buy Me a Coffee"
+            className={`pt-display inline-flex items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#ffd51f] px-3 py-1 text-[11px] font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase shadow-[0_2px_0_#0d4f20] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              isGreen ? "focus-visible:outline-[#ffd51f]" : "focus-visible:outline-[#3b1d0a]"
+            }`}
+          >
+            <Coffee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Buy me a coffee</span>
+          </a>
+
           <a
             href="https://www.linkedin.com/in/saunok-roy/"
             target="_blank"
