@@ -14,7 +14,7 @@ import (
 	"github.com/saunok/everyday-tamil/backend/internal/service"
 )
 
-const requestTimeout = 10 * time.Second
+const requestTimeout = 20 * time.Second
 
 // NewRouter constructs the HTTP router with logging, CORS, timeout, rate limiting, and API/static routes.
 func NewRouter(svc *service.Service, cacheStore *cache.Store, cfg config.Config, log *slog.Logger) *gin.Engine {

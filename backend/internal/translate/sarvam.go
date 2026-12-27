@@ -60,7 +60,7 @@ func NewSarvamClient(apiKey string) *SarvamClient {
 	return &SarvamClient{
 		apiKey:     strings.TrimSpace(apiKey),
 		chatURL:    defaultChatURL,
-		httpClient: &http.Client{Timeout: 12 * time.Second},
+		httpClient: &http.Client{Timeout: 8 * time.Second},
 	}
 }
 

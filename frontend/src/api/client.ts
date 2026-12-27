@@ -174,6 +174,14 @@ export interface TranslateResponse {
 
 export type TranslateDirection = "en-to-ta" | "ta-to-en";
 
+class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function postJson<TRes>(path: string, body: unknown, signal?: AbortSignal): Promise<TRes> {
   const response = await fetch(resolveApiUrl(path), {
     method: "POST",
@@ -193,20 +201,54 @@ async function postJson<TRes>(path: string, body: unknown, signal?: AbortSignal)
     } catch {
       // Ignore non-JSON error payloads.
     }
-    throw new Error(message);
+    throw new ApiError(message, response.status);
   }
 
   return (await response.json()) as TRes;
+}
+
+function waitAbortable(ms: number, signal?: AbortSignal): Promise<void> {
+  if (!signal) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+  if (signal.aborted) {
+    return Promise.reject(new DOMException("Aborted", "AbortError"));
+  }
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
 }
 
 export function submitSuggestion(input: SuggestionInput): Promise<SuggestionResult> {
   return postJson<SuggestionResult>("/api/v1/suggestions", input);
 }
 
-export function translateText(
+export async function translateText(
   text: string,
   direction: TranslateDirection,
   signal?: AbortSignal,
 ): Promise<TranslateResponse> {
-  return postJson<TranslateResponse>("/api/v1/translate", { text, direction }, signal);
+  const delaysMs = [400, 900];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await postJson<TranslateResponse>("/api/v1/translate", { text, direction }, signal);
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === "AbortError") throw err;
+      const isMissingConfig =
+        err instanceof ApiError && err.status === 503 && err.message.includes("SARVAM_API_KEY");
+      const retryable = !(err instanceof ApiError) || (err.status >= 500 && !isMissingConfig);
+      if (!retryable || attempt >= delaysMs.length) {
+        throw err;
+      }
+      await waitAbortable(delaysMs[attempt], signal);
+    }
+  }
 }
