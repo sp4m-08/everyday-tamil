@@ -17,7 +17,7 @@ import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { useNotes } from "../hooks/useNotes";
 import { usePageMeta } from "../hooks/usePageMeta";
 
-const HEADLINE_LINES = ["EVERYDAY TAMIL", "READY ANYTIME"];
+const HEADLINE_LINES = ["EVERYDAY", "SPOKEN TAMIL"];
 
 export function LandingPage() {
   const { hash } = useLocation();

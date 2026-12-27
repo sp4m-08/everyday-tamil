@@ -55,7 +55,7 @@ function escapeHtml(text) {
 }
 
 // 1. Add crawlable <noscript> content to /index.html
-const landingNoscript = `<noscript><main><h1>Everyday Tamil — Ready Anytime</h1><p>50 everyday spoken Tamil words and 50 phrases for living in Tamil Nadu with real voice audio.</p><a href="/learn">Browse 50 Words &amp; 50 Phrases</a></main></noscript>`;
+const landingNoscript = `<noscript><main><h1>Everyday Spoken Tamil</h1><p>50 everyday spoken Tamil words and 50 phrases for living in Tamil Nadu with real voice audio.</p><a href="/learn">Browse 50 Words &amp; 50 Phrases</a></main></noscript>`;
 const updatedRootHtml = baseHtml.replace(
   '<div id="root"></div>',
   `<div id="root"></div>${landingNoscript}`,
