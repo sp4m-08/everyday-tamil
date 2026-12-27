@@ -180,3 +180,4 @@ Chronological summary of milestones and changes made throughout the project.
 - Added automatic transient-failure retries (up to 2 retries on network failures or `5xx` responses) in `translateText` (`frontend/src/api/client.ts`) with Vitest coverage (`LearnTools.test.tsx`).
 - Tuned backend timeout headroom (`8s` per Sarvam request in `sarvam.go`, `20s` handler timeout in `handler.go`, `25s` HTTP `WriteTimeout` in `main.go`) so backend retries complete cleanly instead of returning `500`/`504`.
 - Returned HTTP `422` (`translate.ErrUnusableOutput`) when Sarvam already replied twice with unusable/echoed text so frontend stops retrying immediately instead of re-sending token-consuming requests.
+- Updated `TranslateCard` subtitle (`LearnTools.tsx`) to prompt users to click the mic to speak when browser speech recognition is supported.

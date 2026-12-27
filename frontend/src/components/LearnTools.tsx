@@ -241,7 +241,9 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
             </h2>
           </div>
           <p className="mt-1 text-xs font-medium text-[#0d4f20]/75 sm:text-sm">
-            Type what you need to say in English — get natural spoken Tamil you can read or show.
+            {speechSupported
+              ? "Click the mic to speak or type in English — get natural spoken Tamil you can read or show."
+              : "Type what you need to say in English — get natural spoken Tamil you can read or show."}
           </p>
         </div>
 
