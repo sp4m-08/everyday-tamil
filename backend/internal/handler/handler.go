@@ -12,6 +12,7 @@ import (
 	"github.com/saunok/everyday-tamil/backend/internal/cache"
 	"github.com/saunok/everyday-tamil/backend/internal/config"
 	"github.com/saunok/everyday-tamil/backend/internal/service"
+	"github.com/saunok/everyday-tamil/backend/internal/translate"
 )
 
 const requestTimeout = 20 * time.Second
@@ -227,6 +228,10 @@ func healthzHandler(svc *service.Service, store *cache.Store) gin.HandlerFunc {
 func writeError(c *gin.Context, log *slog.Logger, err error) {
 	if errors.Is(err, service.ErrInvalidInput) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if errors.Is(err, translate.ErrUnusableOutput) {
+		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "Could not translate that phrasing cleanly—try rewording slightly."})
 		return
 	}
 	if errors.Is(err, service.ErrTranslateUnavailable) {

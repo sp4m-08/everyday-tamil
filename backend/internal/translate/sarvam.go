@@ -36,6 +36,9 @@ Return strict JSON only: {"translated_text":"<English translation>","romanized":
 // ErrUnavailable indicates translation is not configured on the server.
 var ErrUnavailable = errors.New("translation service unavailable")
 
+// ErrUnusableOutput indicates the provider replied with echoed or untranslated output.
+var ErrUnusableOutput = errors.New("could not produce a valid translation")
+
 // Result holds translated text and optional spoken-Tamil romanization.
 type Result struct {
 	TranslatedText string `json:"translated_text"`
@@ -133,7 +136,7 @@ func (c *SarvamClient) Translate(ctx context.Context, text, direction string) (R
 		}
 	}
 
-	return Result{}, fmt.Errorf("could not produce a valid %s translation", direction)
+	return Result{}, fmt.Errorf("%w (%s)", ErrUnusableOutput, direction)
 }
 
 func (c *SarvamClient) requestOnce(ctx context.Context, sysPrompt, userPrompt string, temperature float64) (parsedTranslation, error) {

@@ -94,6 +94,27 @@ func TestSarvamTranslateRetriesWhenEchoedOrTransliterated(t *testing.T) {
 	}
 }
 
+func TestSarvamTranslateReturnsUnusableOutputAfterTwoEchoes(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{
+				{"message": map[string]string{"content": `{"translated_text":"can you give me Rs 100","romanized":"can you give me Rs 100"}`}},
+			},
+		})
+	}))
+	defer srv.Close()
+
+	client := NewSarvamClient("test-key")
+	client.chatURL = srv.URL
+
+	_, err := client.Translate(context.Background(), "can you give me Rs 100", "en-to-ta")
+	if !errors.Is(err, ErrUnusableOutput) || calls != 2 {
+		t.Fatalf("expected ErrUnusableOutput after 2 attempts, got calls=%d err=%v", calls, err)
+	}
+}
+
 func TestSarvamTranslateMissingKey(t *testing.T) {
 	client := NewSarvamClient("")
 	_, err := client.Translate(context.Background(), "hello", "en-to-ta")
