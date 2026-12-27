@@ -496,48 +496,59 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
             </div>
 
             {tamilForAudio && (
-              <button
-                type="button"
-                onClick={() => void handleToggleAudio()}
-                aria-pressed={audioState === "playing"}
-                aria-label={
-                  audioState === "playing"
-                    ? "Stop Tamil audio"
-                    : audioState === "error"
-                      ? "Retry Tamil audio"
-                      : "Listen to Tamil pronunciation"
-                }
-                title={
-                  audioState === "error"
-                    ? "Audio failed — tap to retry"
-                    : audioState === "playing"
-                      ? "Stop audio"
-                      : "Listen in Tamil"
-                }
-                className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0d4f20] shadow-[0_3px_0_#0d4f20] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
-                  audioState === "playing"
-                    ? "bg-[#1f9e3c] text-[#fffaf0]"
-                    : audioState === "loading"
-                      ? "bg-[#56c6ff] text-[#0d4f20]"
+              <div className="flex shrink-0 flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => void handleToggleAudio()}
+                  aria-pressed={audioState === "playing"}
+                  aria-label={
+                    audioState === "playing"
+                      ? "Stop Tamil audio"
                       : audioState === "error"
-                        ? "bg-[#ff6fb0] text-[#3b1d0a]"
-                        : "bg-[#ffd51f] text-[#0d4f20] hover:-translate-y-0.5 hover:bg-[#c9f227]"
-                }`}
-              >
-                {audioState === "loading" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                ) : audioState === "playing" ? (
-                  <span className="inline-flex h-3.5 items-end gap-0.5" aria-hidden="true">
-                    <span className="eq-bar h-2.5 w-0.5 rounded-full bg-[#fffaf0]" />
-                    <span className="eq-bar eq-bar-2 h-3.5 w-0.5 rounded-full bg-[#fffaf0]" />
-                    <span className="eq-bar eq-bar-3 h-2 w-0.5 rounded-full bg-[#fffaf0]" />
-                  </span>
-                ) : audioState === "error" ? (
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Volume2 className="h-5 w-5" aria-hidden="true" />
-                )}
-              </button>
+                        ? "Retry Tamil audio"
+                        : "Listen to Tamil pronunciation"
+                  }
+                  title={
+                    audioState === "error"
+                      ? "Audio failed — tap to retry"
+                      : audioState === "playing"
+                        ? "Stop audio"
+                        : "Listen in Tamil"
+                  }
+                  className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0d4f20] shadow-[0_3px_0_#0d4f20] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                    audioState === "playing"
+                      ? "bg-[#1f9e3c] text-[#fffaf0]"
+                      : audioState === "loading"
+                        ? "bg-[#56c6ff] text-[#0d4f20]"
+                        : audioState === "error"
+                          ? "bg-[#ff6fb0] text-[#3b1d0a]"
+                          : "bg-[#ffd51f] text-[#0d4f20] hover:-translate-y-0.5 hover:bg-[#c9f227]"
+                  }`}
+                >
+                  {audioState === "loading" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : audioState === "playing" ? (
+                    <span className="inline-flex h-3.5 items-end gap-0.5" aria-hidden="true">
+                      <span className="eq-bar h-2.5 w-0.5 rounded-full bg-[#fffaf0]" />
+                      <span className="eq-bar eq-bar-2 h-3.5 w-0.5 rounded-full bg-[#fffaf0]" />
+                      <span className="eq-bar eq-bar-3 h-2 w-0.5 rounded-full bg-[#fffaf0]" />
+                    </span>
+                  ) : audioState === "error" ? (
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="h-5 w-5" aria-hidden="true" />
+                  )}
+                </button>
+                <span className="max-w-[74px] text-center text-[10px] leading-tight font-bold text-[#0d4f20]/70">
+                  {audioState === "loading"
+                    ? "Loading..."
+                    : audioState === "playing"
+                      ? "Playing"
+                      : audioState === "error"
+                        ? "Tap to retry"
+                        : "Click here to listen"}
+                </span>
+              </div>
             )}
           </div>
 

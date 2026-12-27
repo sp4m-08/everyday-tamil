@@ -209,3 +209,6 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-27 — Use Spoken "open"/"close" Instead of thirappaanga
 - Replaced `திறப்பாங்கன்னு` (`thirappaangannu`) with `ஓபன் பண்ணுவாங்கன்னு` (`open pannuvaangannu`) in `seed/words.json` (word #37 `Medicine` example), re-seeded Neon Postgres, and regenerated only `example-37.mp3`.
 - Updated `enToTaPrompt` (`backend/internal/translate/sarvam.go`) to consistently keep `open`/`close` for shops/doors and bumped the translation Redis cache prefix to `tr:v5:` in `backend/internal/service/service.go`.
+
+## 2026-12-27 — Add "Click here to listen" Helper Label
+- Added a compact `Click here to listen` caption (updating to `Loading...` / `Playing` / `Tap to retry`) underneath the circular speaker button in `TranslateCard` (`frontend/src/components/LearnTools.tsx`).
