@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Coffee, Sparkles } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import {
   fetchAllVocabulary,
@@ -153,15 +153,29 @@ export function LandingPage() {
             </Link>
           </nav>
 
-          <Link
-            to="/learn"
-            className="pt-pill pt-pill-interactive inline-flex items-center gap-2 rounded-full bg-[#ff6fb0] px-3.5 py-2 text-xs font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-4 sm:text-[13px]"
-          >
-            <span className="pt-display">100 Audio</span>
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0d4f20] text-[10px] font-bold text-[#c9f227]">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-            </span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <a
+              href="https://buymeacoffee.com/saunokroy"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Buy Saunok Roy a coffee on Buy Me a Coffee"
+              className="pt-pill pt-pill-interactive inline-flex items-center gap-1.5 rounded-full bg-[#ffd51f] px-3 py-2 text-xs font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-3.5 sm:text-[13px]"
+            >
+              <Coffee className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+              <span className="pt-display sm:hidden">Coffee</span>
+              <span className="pt-display hidden sm:inline">Buy me a coffee</span>
+            </a>
+
+            <Link
+              to="/learn"
+              className="pt-pill pt-pill-interactive inline-flex items-center gap-2 rounded-full bg-[#ff6fb0] px-3.5 py-2 text-xs font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-4 sm:text-[13px]"
+            >
+              <span className="pt-display">100 Audio</span>
+              <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0d4f20] text-[10px] font-bold text-[#c9f227]">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+              </span>
+            </Link>
+          </div>
         </header>
 
         {/* Main Hero: Headline + Primary Spoken-Tamil Translator */}

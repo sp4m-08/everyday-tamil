@@ -3,6 +3,7 @@ import {
   AlertCircle,
   BookOpen,
   Check,
+  Coffee,
   Download,
   Languages,
   Loader2,
@@ -255,8 +256,19 @@ export function LearnPage() {
             </button>
           </nav>
 
-          {/* Right side top controls: + Suggest & Speed toggle */}
+          {/* Right side top controls: Buy me a coffee, + Suggest & Speed toggle */}
           <div className="flex flex-wrap items-center justify-end gap-2">
+            <a
+              href="https://buymeacoffee.com/saunokroy"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Buy Saunok Roy a coffee on Buy Me a Coffee"
+              className="pt-display inline-flex items-center gap-1 rounded-full border-[2.5px] border-[#0d4f20] bg-[#ffd51f] px-2.5 py-1.5 text-[11px] font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase shadow-[0_4px_0_#0d4f20] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-3.5 sm:text-xs"
+            >
+              <Coffee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Buy me a coffee</span>
+            </a>
+
             <button
               type="button"
               onClick={() => setSuggestOpen(true)}
