@@ -201,3 +201,7 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-27 — Refresh Repo Screenshots & README
 - Recaptured live desktop (`1440x900`) and true mobile (`375x812`, `0px` overflow) screenshots from `https://everydaytamil.in` into `docs/screenshots/` (`landing-desktop.png`, `learn-words-desktop.png`, `learn-phrases-desktop.png`, `landing-mobile.png`, `learn-mobile.png`).
 - Updated `README.md` with the live URL, new translator/TTS/notes/coffee/info-page features, `/api/v1/translate` and `/api/v1/tts` endpoints, deployment stack, and embedded mobile landing screenshot.
+
+## 2026-12-27 — Use Spoken "left"/"right" Instead of idathu/valathu
+- Replaced formal `வலது`/`இடது` (`valathu`/`idathu`) with everyday spoken `ரைட்`/`லெஃப்ட்` (`right`/`left`) in `seed/words.json` (word #20 example) and `seed/phrases.json` (phrases #19 and #20), re-seeded Neon Postgres, and regenerated only the 3 updated MP3 files.
+- Updated `enToTaPrompt` (`backend/internal/translate/sarvam.go`) to always use `left`/`right` for directions and bumped the translation Redis cache prefix to `tr:v4:` in `backend/internal/service/service.go`.

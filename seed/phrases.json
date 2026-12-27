@@ -147,16 +147,16 @@
     "position": 19,
     "category": "travel",
     "english": "Go straight, then turn left",
-    "tamil": "நேரா போயிட்டு, இடது பக்கம் திரும்புங்க",
-    "pronunciation": "NAE-raa PO-yit-tu, i-da-thu pak-kam thi-rum-bun-ga",
+    "tamil": "நேரா போயிட்டு, லெஃப்ட் பக்கம் திரும்புங்க",
+    "pronunciation": "NAE-raa PO-yit-tu, LEFT pak-kam thi-rum-bun-ga",
     "verified": false
   },
   {
     "position": 20,
     "category": "travel",
     "english": "Turn right at the signal",
-    "tamil": "சிக்னல்ல வலது பக்கம் திரும்புங்க",
-    "pronunciation": "SIG-nal-la va-la-thu pak-kam thi-rum-bun-ga",
+    "tamil": "சிக்னல்ல ரைட் பக்கம் திரும்புங்க",
+    "pronunciation": "SIG-nal-la RIGHT pak-kam thi-rum-bun-ga",
     "verified": false
   },
   {

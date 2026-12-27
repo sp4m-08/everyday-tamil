@@ -59,8 +59,11 @@ func (s *Service) Ping(ctx context.Context) error {
 	return s.repo.Ping(ctx)
 }
 
-// WarmCache pre-populates Redis with full list endpoints so cold visits avoid Neon latency.
+// WarmCache flushes stale list keys and pre-populates Redis so deploys serve fresh Neon data.
 func (s *Service) WarmCache(ctx context.Context) {
+	if s.cache != nil {
+		_ = s.cache.FlushLists(ctx)
+	}
 	_, _ = s.ListCategories(ctx)
 	_, _ = s.ListWords(ctx, "", "")
 	_, _ = s.ListPhrases(ctx, "", "")
@@ -134,7 +137,7 @@ func (s *Service) Translate(ctx context.Context, text, direction string) (transl
 	}
 
 	sum := sha256.Sum256([]byte(direction + "|" + strings.ToLower(text)))
-	cacheKey := "tr:v3:" + hex.EncodeToString(sum[:])
+	cacheKey := "tr:v4:" + hex.EncodeToString(sum[:])
 	if s.cache != nil {
 		if raw, ok := s.cache.Get(ctx, cacheKey); ok {
 			var cached translate.Result

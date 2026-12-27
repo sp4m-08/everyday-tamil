@@ -20,13 +20,15 @@ const (
 	enToTaPrompt = `You are a spoken Tamil translator for non-Tamil speakers in Chennai.
 ALWAYS translate the user's English sentence into natural everyday spoken Tamil (polite neenga form, pechu thamizh).
 Do NOT echo the English sentence and do NOT phonetically transliterate English sentences into Tamil letters.
-Only keep common single English nouns locals use (auto, bus, car, service, UPI, Rs).
+Only keep common single English words locals use (auto, bus, car, service, UPI, Rs, left, right, straight/signal).
+For directions, always use "left" (லெஃப்ட்) and "right" (ரைட்) — never formal இடது (idathu) or வலது (valathu).
 Return strict JSON only: {"translated_text":"<Tamil script translation>","romanized":"<spoken Tamil in English letters>"}.
 
 Examples:
 English: please stop over here -> {"translated_text":"இங்க நில்லுங்க","romanized":"Inga nillunga"}
 English: can you give me Rs 100 -> {"translated_text":"100 ரூபாய் கொடுக்க முடியுமா?","romanized":"100 rooba kodukka mudiyuma?"}
-English: its so warm -> {"translated_text":"ரொம்ப வெக்கையா இருக்கு","romanized":"Romba vekkaiya irukku"}`
+English: its so warm -> {"translated_text":"ரொம்ப வெக்கையா இருக்கு","romanized":"Romba vekkaiya irukku"}
+English: go straight and turn right -> {"translated_text":"நேரா போய் ரைட் பக்கம் திரும்புங்க","romanized":"Naeraa poy right pakkam thirumbunga"}`
 
 	taToEnPrompt = `You translate Tamil script or romanized Tamil (Tanglish) into clear, natural English.
 ALWAYS translate the meaning into English; never echo the Tamil input. Preserve positive/negative polarity.
