@@ -181,3 +181,6 @@ Chronological summary of milestones and changes made throughout the project.
 - Tuned backend timeout headroom (`8s` per Sarvam request in `sarvam.go`, `20s` handler timeout in `handler.go`, `25s` HTTP `WriteTimeout` in `main.go`) so backend retries complete cleanly instead of returning `500`/`504`.
 - Returned HTTP `422` (`translate.ErrUnusableOutput`) when Sarvam already replied twice with unusable/echoed text so frontend stops retrying immediately instead of re-sending token-consuming requests.
 - Updated `TranslateCard` subtitle (`LearnTools.tsx`) to prompt users to click the mic to speak when browser speech recognition is supported.
+
+## 2026-12-27 — Make Translate Box the Main Hero Spotlight on Landing Page
+- Reordered `LandingPage.tsx` so `TranslateCard` (`Don't know how to say it in Tamil? Try this`) sits directly inside the top lime hero above the fold, while the `"Vanakkam"` sample audio card and `Important Words` / `Important Phrases` CTAs sit seamlessly in the `#essentials` warm-paper section directly below.

@@ -29,6 +29,7 @@ export function LandingPage() {
     if (!focusTryThis) return;
     document.getElementById("try-this")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [focusTryThis]);
+
   const [vocab, setVocab] = useState<{ words: Word[]; phrases: Phrase[] }>(() => {
     const cached = getCachedVocabulary();
     return { words: cached?.words ?? [], phrases: cached?.phrases ?? [] };
@@ -37,7 +38,7 @@ export function LandingPage() {
   usePageMeta({
     title: "Everyday Tamil — Spoken Tamil Words & Phrases with Audio",
     description:
-      "New to Tamil Nadu? Learn the 50 most important spoken Tamil words and 50 everyday phrases with English pronunciation, example sentences, and native audio—free, offline-ready, no login.",
+      "New to Tamil Nadu? Say or type anything in English for instant spoken Tamil, or learn the 50 most important words and 50 everyday phrases with audio—free, offline-ready, no login.",
     canonicalPath: "/",
   });
 
@@ -65,8 +66,8 @@ export function LandingPage() {
 
   return (
     <div className="min-h-[100svh] overflow-x-hidden bg-[#fffaf0] text-[#0d4f20]">
-      {/* Main 1-screen lime hero section */}
-      <div className="pt-hero-canvas pt-grainy relative flex min-h-[82svh] flex-col overflow-hidden pb-12 sm:min-h-[88svh] sm:pb-16">
+      {/* Main lime hero featuring the live spoken-Tamil translator at the top */}
+      <div className="pt-hero-canvas pt-grainy relative flex min-h-[82svh] flex-col overflow-hidden pb-12 sm:min-h-[86svh] sm:pb-16">
         {/* Floating background kolam & sticker daisies */}
         <div
           className="pointer-events-none absolute left-1/2 top-[44%] z-0 -translate-x-1/2 -translate-y-1/2 opacity-80"
@@ -102,7 +103,7 @@ export function LandingPage() {
 
         {/* Curved green hill transitioning into warm paper */}
         <svg
-          className="pointer-events-none absolute -bottom-px left-0 z-0 h-12 w-full sm:h-20"
+          className="pointer-events-none absolute -bottom-px left-0 z-0 h-10 w-full sm:h-16"
           viewBox="0 0 1600 120"
           preserveAspectRatio="none"
           aria-hidden="true"
@@ -112,99 +113,125 @@ export function LandingPage() {
           <path d="M0 98 Q800 22 1600 98 L1600 120 L0 120Z" fill="#fffaf0" />
         </svg>
 
-      {/* Top Navigation */}
-      <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8 sm:py-4">
-        <Link
-          to="/"
-          aria-label="Everyday Tamil home"
-          className="group inline-flex items-center gap-2.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#3b1d0a]"
-        >
-          <ScallopedBadge
-            size={54}
-            className="h-12 w-12 drop-shadow-[0_4px_0_rgba(13,79,32,0.3)] transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-105 sm:h-14 sm:w-14"
-          />
-          <span className="pt-display hidden text-sm font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase sm:inline">
-            Everyday Tamil
-          </span>
-        </Link>
-
-        <nav
-          aria-label="Primary"
-          className="pt-pill hidden items-center gap-1 rounded-full bg-[#fffaf0] p-1 md:inline-flex"
-        >
+        {/* Top Navigation */}
+        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-4">
           <Link
             to="/"
-            className="pt-display rounded-full bg-[#c9f227] px-4 py-1.5 text-[13px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase"
+            aria-label="Everyday Tamil home"
+            className="group inline-flex items-center gap-2.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#3b1d0a]"
           >
-            Home
-          </Link>
-          <Link
-            to="/learn?tab=words"
-            className="pt-display rounded-full px-4 py-1.5 text-[13px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase transition-colors hover:bg-[#c9f227]/60"
-          >
-            50 Words
-          </Link>
-          <Link
-            to="/learn?tab=phrases"
-            className="pt-display rounded-full px-4 py-1.5 text-[13px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase transition-colors hover:bg-[#c9f227]/60"
-          >
-            50 Phrases
-          </Link>
-        </nav>
-
-        <Link
-          to="/learn"
-          className="pt-pill pt-pill-interactive inline-flex items-center gap-2 rounded-full bg-[#ff6fb0] px-3.5 py-2 text-xs font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-4 sm:text-[13px]"
-        >
-          <span className="pt-display">100 Audio</span>
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0d4f20] text-[10px] font-bold text-[#c9f227]">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-          </span>
-        </Link>
-      </header>
-
-      {/* Main 1-Viewport Hero */}
-      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 pb-8 pt-2 text-center sm:px-8">
-        <p className="pt-display mb-2 flex flex-wrap items-center justify-center gap-2.5 text-xs font-extrabold tracking-[0.07em] text-[#0d4f20] uppercase sm:gap-3 sm:text-base">
-          <span>New to Tamil Nadu?</span>
-          <ScallopedBadge
-            size={64}
-            className="h-12 w-12 -rotate-8 drop-shadow-[0_4px_0_rgba(13,79,32,0.28)] sm:h-16 sm:w-16"
-          />
-          <span>Don&rsquo;t sweat it.</span>
-        </p>
-
-        <h1
-          aria-label={HEADLINE_LINES.join(" ")}
-          className="pt-display pt-display-shadow flex flex-col items-center text-[clamp(34px,9.4vw,96px)] font-extrabold leading-[0.86] tracking-[-0.02em] text-[#0d4f20] uppercase"
-        >
-          {HEADLINE_LINES.map((line, li) => (
-            <span key={li} className="flex whitespace-nowrap" aria-hidden="true">
-              {Array.from(line).map((ch, ci) =>
-                ch === " " ? (
-                  <span key={ci} className="inline-block w-[0.2em]" />
-                ) : (
-                  <span
-                    key={ci}
-                    className="pt-letter"
-                    style={{ "--i": letterIndex++ } as CSSProperties}
-                  >
-                    {ch}
-                  </span>
-                ),
-              )}
+            <ScallopedBadge
+              size={54}
+              className="h-11 w-11 drop-shadow-[0_4px_0_rgba(13,79,32,0.3)] transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-105 sm:h-14 sm:w-14"
+            />
+            <span className="pt-display hidden text-sm font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase sm:inline">
+              Everyday Tamil
             </span>
-          ))}
-        </h1>
+          </Link>
 
-        <p className="mt-4 max-w-lg text-[15px] font-semibold leading-snug text-[#0d4f20]/90 sm:mt-5 sm:text-lg">
-          Spoken Tamil words &amp; phrases for shops, autos, and neighbors in Tamil Nadu—with real voice audio.
-        </p>
+          <nav
+            aria-label="Primary"
+            className="pt-pill hidden items-center gap-1 rounded-full bg-[#fffaf0] p-1 md:inline-flex"
+          >
+            <Link
+              to="/"
+              className="pt-display rounded-full bg-[#c9f227] px-4 py-1.5 text-[13px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase"
+            >
+              Home
+            </Link>
+            <Link
+              to="/learn?tab=words"
+              className="pt-display rounded-full px-4 py-1.5 text-[13px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase transition-colors hover:bg-[#c9f227]/60"
+            >
+              50 Words
+            </Link>
+            <Link
+              to="/learn?tab=phrases"
+              className="pt-display rounded-full px-4 py-1.5 text-[13px] font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase transition-colors hover:bg-[#c9f227]/60"
+            >
+              50 Phrases
+            </Link>
+          </nav>
 
-        {/* Sample Vanakkam Sticker Card + CTA + Pink Seal */}
-        <div className="mt-5 flex w-full max-w-4xl flex-col items-center justify-center gap-5 sm:mt-6 sm:flex-row sm:items-center sm:gap-7">
-          {/* Tilted Paper/Peach Card */}
-          <div className="pt-hero-sticker relative w-full max-w-sm shrink-0 -rotate-2 sm:w-[340px]">
+          <Link
+            to="/learn"
+            className="pt-pill pt-pill-interactive inline-flex items-center gap-2 rounded-full bg-[#ff6fb0] px-3.5 py-2 text-xs font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-4 sm:text-[13px]"
+          >
+            <span className="pt-display">100 Audio</span>
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0d4f20] text-[10px] font-bold text-[#c9f227]">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+            </span>
+          </Link>
+        </header>
+
+        {/* Main Hero: Headline + Primary Spoken-Tamil Translator */}
+        <main className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 pb-4 pt-1 text-center sm:px-8 sm:pt-2">
+          <p className="pt-display mb-1.5 flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold tracking-[0.07em] text-[#0d4f20] uppercase sm:mb-2 sm:gap-3 sm:text-base">
+            <span>New to Tamil Nadu?</span>
+            <ScallopedBadge
+              size={64}
+              className="h-10 w-10 -rotate-8 drop-shadow-[0_4px_0_rgba(13,79,32,0.28)] sm:h-14 sm:w-14"
+            />
+            <span>Don&rsquo;t sweat it.</span>
+          </p>
+
+          <h1
+            aria-label={HEADLINE_LINES.join(" ")}
+            className="pt-display pt-display-shadow flex flex-col items-center text-[clamp(28px,7.6vw,72px)] font-extrabold leading-[0.88] tracking-[-0.02em] text-[#0d4f20] uppercase"
+          >
+            {HEADLINE_LINES.map((line, li) => (
+              <span key={li} className="flex whitespace-nowrap" aria-hidden="true">
+                {Array.from(line).map((ch, ci) =>
+                  ch === " " ? (
+                    <span key={ci} className="inline-block w-[0.2em]" />
+                  ) : (
+                    <span
+                      key={ci}
+                      className="pt-letter"
+                      style={{ "--i": letterIndex++ } as CSSProperties}
+                    >
+                      {ch}
+                    </span>
+                  ),
+                )}
+              </span>
+            ))}
+          </h1>
+
+          {/* Highlighted Translator Box directly in the Hero */}
+          <div className="pt-hero-sticker mt-4 w-full max-w-3xl text-left sm:mt-5">
+            <TranslateCard
+              words={vocab.words}
+              phrases={vocab.phrases}
+              autoFocus={focusTryThis}
+              onSaveToNotes={appendNote}
+            />
+          </div>
+
+          <div className="pt-hero-sticker mt-4 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#essentials"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("essentials")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="pt-display inline-flex items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0]/90 px-4 py-1.5 text-xs font-extrabold tracking-[0.03em] text-[#0d4f20] shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+            >
+              <span>Browse the 50 essentials ↓</span>
+            </a>
+          </div>
+        </main>
+      </div>
+
+      {/* Essentials Section: Vanakkam Audio Sample + 50 Words / 50 Phrases CTAs */}
+      <section
+        id="essentials"
+        aria-label="50 most important spoken Tamil words and phrases"
+        className="mx-auto w-full max-w-5xl scroll-mt-4 px-4 pb-12 pt-6 sm:px-8 sm:pb-16 sm:pt-10"
+      >
+        <div className="flex flex-col items-center justify-center gap-6 sm:flex-row sm:items-center sm:gap-9">
+          {/* Tilted Paper/Peach Sample Audio Card */}
+          <div className="relative w-full max-w-sm shrink-0 -rotate-2 sm:w-[340px]">
             <TapeStrip kind="clear" x="84%" y="98%" w="26%" r={-18} />
 
             <section
@@ -247,36 +274,32 @@ export function LandingPage() {
             </section>
           </div>
 
-          {/* Primary CTAs & Circular Sticker Seal */}
-          <div className="pt-hero-sticker flex flex-col items-center gap-3">
-            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+          {/* Primary CTAs & Spoken Tamil Seal */}
+          <div className="flex flex-col items-center gap-4 text-center sm:items-start sm:text-left">
+            <div>
+              <h2 className="pt-display text-2xl font-extrabold tracking-[-0.01em] text-[#0d4f20] uppercase sm:text-3xl">
+                Learn the 50 Essentials
+              </h2>
+              <p className="mt-1.5 max-w-md text-sm font-semibold leading-snug text-[#0d4f20]/80 sm:text-base">
+                Spoken Tamil words &amp; phrases for shops, autos, and neighbors in Tamil Nadu—with real voice audio.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
               <Link
                 to="/learn?tab=words"
-                className="pt-btn whitespace-nowrap px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-5 sm:py-3.5"
+                className="pt-btn whitespace-nowrap px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:py-3.5"
               >
                 <span>Important Words</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
               <Link
                 to="/learn?tab=phrases"
-                className="pt-btn whitespace-nowrap !bg-[#fffaf0] !text-[#0d4f20] px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:px-5 sm:py-3.5"
+                className="pt-btn whitespace-nowrap !bg-[#fffaf0] !text-[#0d4f20] px-5 py-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#3b1d0a] sm:py-3.5"
               >
                 <span>Important Phrases</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <a
-                href="#try-this"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById("try-this")?.scrollIntoView({ behavior: "smooth", block: "center" });
-                }}
-                className="pt-display inline-flex items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0]/90 px-3.5 py-1.5 text-xs font-extrabold tracking-[0.03em] text-[#0d4f20] shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
-              >
-                <span>Or type what you want to say ↓</span>
-              </a>
 
               <div
                 aria-hidden="true"
@@ -292,17 +315,6 @@ export function LandingPage() {
             </div>
           </div>
         </div>
-      </main>
-      </div>
-
-      {/* Interactive feature directly below the main hero */}
-      <section aria-label="Spoken Tamil translator" className="mx-auto w-full max-w-4xl px-4 pb-12 pt-4 sm:px-8 sm:pb-14 sm:pt-6">
-        <TranslateCard
-          words={vocab.words}
-          phrases={vocab.phrases}
-          autoFocus={focusTryThis}
-          onSaveToNotes={appendNote}
-        />
       </section>
 
       <SiteFooter variant="green" />
