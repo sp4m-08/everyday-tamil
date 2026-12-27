@@ -5,6 +5,12 @@ import { LandingPage } from "./pages/LandingPage";
 const LearnPage = lazy(() =>
   import("./pages/LearnPage").then((m) => ({ default: m.LearnPage })),
 );
+const AboutPage = lazy(() =>
+  import("./pages/InfoPages").then((m) => ({ default: m.AboutPage })),
+);
+const PrivacyPage = lazy(() =>
+  import("./pages/InfoPages").then((m) => ({ default: m.PrivacyPage })),
+);
 
 function RouteFallback() {
   return (
@@ -21,6 +27,8 @@ export function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/learn" element={<LearnPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

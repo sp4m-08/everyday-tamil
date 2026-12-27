@@ -62,35 +62,55 @@ const updatedRootHtml = baseHtml.replace(
 );
 fs.writeFileSync(indexPath, updatedRootHtml, "utf8");
 
-// 2. Emit /learn/index.html with route-specific SEO meta + crawlable content
-const learnTitle = "50 Most Important Spoken Tamil Words & Phrases | Everyday Tamil";
-const learnDesc =
-  "Browse 50 everyday spoken Tamil words and 50 street phrases with English pronunciation, example sentences, and normal/slow audio for living in Tamil Nadu.";
+function writeStaticPage({ slug, title, description, noscriptHtml }) {
+  const html = baseHtml
+    .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+      `<meta name="description" content="${escapeHtml(description)}" />`,
+    )
+    .replace(
+      '<link rel="canonical" href="https://everydaytamil.in/" />',
+      `<link rel="canonical" href="https://everydaytamil.in/${slug}" />`,
+    )
+    .replace(
+      '<meta property="og:url" content="https://everydaytamil.in/" />',
+      `<meta property="og:url" content="https://everydaytamil.in/${slug}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:title" content="${escapeHtml(title)}" />`,
+    )
+    .replace('<div id="root"></div>', `<div id="root"></div><noscript>${noscriptHtml}</noscript>`);
 
-const learnHtml = baseHtml
-  .replace(/<title>.*?<\/title>/, `<title>${learnTitle}</title>`)
-  .replace(
-    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-    `<meta name="description" content="${learnDesc}" />`,
-  )
-  .replace(
-    '<link rel="canonical" href="https://everydaytamil.in/" />',
-    '<link rel="canonical" href="https://everydaytamil.in/learn" />',
-  )
-  .replace(
-    '<meta property="og:url" content="https://everydaytamil.in/" />',
-    '<meta property="og:url" content="https://everydaytamil.in/learn" />',
-  )
-  .replace(
-    '<meta property="og:title" content="Everyday Tamil — Know Enough Tamil to Get By" />',
-    `<meta property="og:title" content="${learnTitle}" />`,
-  )
-  .replace(
-    '<div id="root"></div>',
-    `<div id="root"></div><noscript>${buildLearnFallbackHtml()}</noscript>`,
-  );
+  const dir = path.join(distDir, slug);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "index.html"), html, "utf8");
+}
 
-const learnDir = path.join(distDir, "learn");
-fs.mkdirSync(learnDir, { recursive: true });
-fs.writeFileSync(path.join(learnDir, "index.html"), learnHtml, "utf8");
-console.log("SEO prerender complete: /index.html and /learn/index.html");
+// 2. Emit route-specific static HTML with crawlable <noscript> content
+writeStaticPage({
+  slug: "learn",
+  title: "50 Most Important Spoken Tamil Words & Phrases | Everyday Tamil",
+  description:
+    "Browse 50 everyday spoken Tamil words and 50 street phrases with English pronunciation, example sentences, and normal/slow audio for living in Tamil Nadu.",
+  noscriptHtml: buildLearnFallbackHtml(),
+});
+
+writeStaticPage({
+  slug: "about",
+  title: "About & Contact | Everyday Tamil",
+  description:
+    "Why Everyday Tamil exists, what is included in the free spoken Tamil guide and translator, and how to contact us.",
+  noscriptHtml: `<main><h1>About Everyday Tamil</h1><p>Everyday Tamil focuses on polite, natural spoken Tamil for newcomers, students, travelers, and workers living in Tamil Nadu, with live translation, voice audio, and 50 essential words and phrases.</p><p>Contact: <a href="mailto:roysaunok@gmail.com">roysaunok@gmail.com</a></p></main>`,
+});
+
+writeStaticPage({
+  slug: "privacy",
+  title: "Privacy Policy | Everyday Tamil",
+  description:
+    "How Everyday Tamil handles local browser data, live translation and voice requests, suggestions, and Google AdSense cookies.",
+  noscriptHtml: `<main><h1>Privacy Policy</h1><p>Last updated: December 27, 2026.</p><p>Everyday Tamil requires no login. Pins, notes, and offline audio stay in your browser. Translation and audio requests are sent to Sarvam AI via api.everydaytamil.in.</p><p>Third-party vendors, including Google AdSense, use cookies to serve ads based on prior visits. Opt out at Google Ads Settings (https://adssettings.google.com) or https://www.aboutads.info.</p><p>Contact: <a href="mailto:roysaunok@gmail.com">roysaunok@gmail.com</a></p></main>`,
+});
+
+console.log("SEO prerender complete: /index.html, /learn, /about, and /privacy");

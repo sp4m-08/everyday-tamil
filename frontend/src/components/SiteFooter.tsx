@@ -24,7 +24,7 @@ function LinkedInOutlineIcon() {
   );
 }
 
-/** Shared page footer with issue contact email and LinkedIn link. */
+/** Shared page footer with contact email, About/Privacy links, and LinkedIn link. */
 export function SiteFooter({ variant }: SiteFooterProps) {
   const isGreen = variant === "green";
 
@@ -52,6 +52,28 @@ export function SiteFooter({ variant }: SiteFooterProps) {
               <span className="text-[#fffaf0]/95">Spoken Tamil for living in Tamil Nadu</span>
             </>
           )}
+          <span className={isGreen ? "text-[#fffaf0]/50" : ""} aria-hidden="true">·</span>
+          <Link
+            to="/about"
+            className={
+              isGreen
+                ? "underline decoration-[#fffaf0]/40 underline-offset-2 hover:text-[#ffd51f] hover:decoration-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd51f]"
+                : "font-bold text-[#0d4f20] underline decoration-[#0d4f20]/30 underline-offset-2 hover:text-[#3b1d0a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+            }
+          >
+            About
+          </Link>
+          <span className={isGreen ? "text-[#fffaf0]/50" : ""} aria-hidden="true">·</span>
+          <Link
+            to="/privacy"
+            className={
+              isGreen
+                ? "underline decoration-[#fffaf0]/40 underline-offset-2 hover:text-[#ffd51f] hover:decoration-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd51f]"
+                : "font-bold text-[#0d4f20] underline decoration-[#0d4f20]/30 underline-offset-2 hover:text-[#3b1d0a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+            }
+          >
+            Privacy
+          </Link>
           <span className={isGreen ? "text-[#fffaf0]/50" : ""} aria-hidden="true">·</span>
           <span>
             For any issues, contact{" "}

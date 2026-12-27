@@ -193,3 +193,7 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-27 — Buy Me a Coffee Header Button
 - Moved the yellow **"Buy me a coffee"** pill button (`Coffee` icon from `lucide-react`) linking to `https://buymeacoffee.com/saunokroy` from `SiteFooter.tsx` to the top header in both `LandingPage.tsx` (next to `100 Audio`) and `LearnPage.tsx` (next to `Suggest`).
+
+## 2026-12-27 — About & Privacy Policy Pages (AdSense Prep)
+- Added lazy-loaded `/about` and `/privacy` routes in `frontend/src/pages/InfoPages.tsx` and `frontend/src/App.tsx`, disclosing local browser storage, Sarvam AI translation/TTS requests, suggestions, and Google AdSense cookies with opt-out links.
+- Added `About` and `Privacy` links to `SiteFooter.tsx`, updated `frontend/public/sitemap.xml`, and extended `frontend/scripts/prerender-seo.mjs` (also fixing the stale `og:title` match) to emit `/about/index.html` and `/privacy/index.html`.
