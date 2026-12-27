@@ -171,3 +171,7 @@ Chronological summary of milestones and changes made throughout the project.
 - Added browser-native Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`) vertically centered circular mic icon button inside `TranslateCard`'s input box (`LearnTools.tsx`), automatically choosing `en-IN` or `ta-IN` based on translation direction and showing only when supported by the browser.
 - Scaled down the `"SPOKEN TAMIL"` circular seal typography in `LandingPage.tsx` (`8px`/`10px` on mobile, `9px`/`11px` on `sm+`) so it sits cleanly inside the pink badge.
 - Swapped hierarchy inside `ShowLocalModal` (`LearnModals.tsx`) so English pronunciation (`#ffd51f` pill) and meaning appear prominently inside the main card while Tamil script sits below as muted supporting text.
+
+## 2026-12-27 — Prevent Untranslated Echo & Phonetic Transliteration
+- Updated `backend/internal/translate/sarvam.go` with explicit `"Translate to spoken Tamil: "` framing, few-shot spoken Tamil examples, and an output validation + auto-retry guard (`isValidTranslation`) that rejects untranslated English echoes or phonetic English-in-Tamil-script outputs.
+- Bumped translation Redis cache prefix to `tr:v3:` in `backend/internal/service/service.go` to drop previously cached bad outputs.

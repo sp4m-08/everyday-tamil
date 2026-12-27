@@ -25,10 +25,7 @@ func TestSarvamTranslateEnToTaAndTaToEn(t *testing.T) {
 			t.Fatalf("unexpected chat params: %+v", req)
 		}
 		userText := req.Messages[1].Content
-		if strings.Contains(req.Messages[0].Content, "Translate English") {
-			if userText != "please stop over here" {
-				t.Fatalf("unexpected input: %q", userText)
-			}
+		if strings.HasPrefix(userText, "Translate to spoken Tamil:") {
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"choices": []map[string]any{
 					{"message": map[string]string{"content": `{"translated_text":"இங்க நில்லுங்க","romanized":"Inga nillunga"}`}},
@@ -61,6 +58,39 @@ func TestSarvamTranslateEnToTaAndTaToEn(t *testing.T) {
 	}
 	if res2.TranslatedText != "Please stop here" || res2.Romanized != "Inga nillunga" {
 		t.Fatalf("unexpected ta-to-en result: %+v", res2)
+	}
+}
+
+func TestSarvamTranslateRetriesWhenEchoedOrTransliterated(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if calls == 1 {
+			// First call mimics the phonetic-transliteration/echo failure ("its so warm" -> "இட்ஸ் சோ வார்ம்")
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"choices": []map[string]any{
+					{"message": map[string]string{"content": `{"translated_text":"இட்ஸ் சோ வார்ம்","romanized":"its so warm"}`}},
+				},
+			})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{
+				{"message": map[string]string{"content": `{"translated_text":"ரொம்ப வெக்கையா இருக்கு","romanized":"Romba vekkaiya irukku"}`}},
+			},
+		})
+	}))
+	defer srv.Close()
+
+	client := NewSarvamClient("test-key")
+	client.chatURL = srv.URL
+
+	res, err := client.Translate(context.Background(), "its so warm", "en-to-ta")
+	if err != nil {
+		t.Fatalf("retry translate failed: %v", err)
+	}
+	if calls != 2 || res.Romanized != "Romba vekkaiya irukku" {
+		t.Fatalf("expected 2 calls and valid translation, got calls=%d res=%+v", calls, res)
 	}
 }
 
