@@ -137,7 +137,7 @@ func (s *Service) Translate(ctx context.Context, text, direction string) (transl
 	}
 
 	sum := sha256.Sum256([]byte(direction + "|" + strings.ToLower(text)))
-	cacheKey := "tr:v4:" + hex.EncodeToString(sum[:])
+	cacheKey := "tr:v5:" + hex.EncodeToString(sum[:])
 	if s.cache != nil {
 		if raw, ok := s.cache.Get(ctx, cacheKey); ok {
 			var cached translate.Result

@@ -205,3 +205,7 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-27 — Use Spoken "left"/"right" Instead of idathu/valathu
 - Replaced formal `வலது`/`இடது` (`valathu`/`idathu`) with everyday spoken `ரைட்`/`லெஃப்ட்` (`right`/`left`) in `seed/words.json` (word #20 example) and `seed/phrases.json` (phrases #19 and #20), re-seeded Neon Postgres, and regenerated only the 3 updated MP3 files.
 - Updated `enToTaPrompt` (`backend/internal/translate/sarvam.go`) to always use `left`/`right` for directions and bumped the translation Redis cache prefix to `tr:v4:` in `backend/internal/service/service.go`.
+
+## 2026-12-27 — Use Spoken "open"/"close" Instead of thirappaanga
+- Replaced `திறப்பாங்கன்னு` (`thirappaangannu`) with `ஓபன் பண்ணுவாங்கன்னு` (`open pannuvaangannu`) in `seed/words.json` (word #37 `Medicine` example), re-seeded Neon Postgres, and regenerated only `example-37.mp3`.
+- Updated `enToTaPrompt` (`backend/internal/translate/sarvam.go`) to consistently keep `open`/`close` for shops/doors and bumped the translation Redis cache prefix to `tr:v5:` in `backend/internal/service/service.go`.
