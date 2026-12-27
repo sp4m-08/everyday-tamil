@@ -212,3 +212,7 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-27 — Add "Click here to listen" Helper Label
 - Added a compact `Click here to listen` caption (updating to `Loading...` / `Playing` / `Tap to retry`) underneath the circular speaker button in `TranslateCard` (`frontend/src/components/LearnTools.tsx`).
+
+## 2026-12-27 — Refresh Open Graph Thumbnail & Meta Descriptions
+- Regenerated `frontend/public/og-image.jpg` (`1200×630`, `97 KB`) from the fresh `docs/screenshots/landing-desktop.png` so link previews show the live translator hero instead of the old landing page.
+- Updated `title`, `description`, `og:title`, `og:description`, `twitter:title`, `twitter:description`, and cache-busted `og:image`/`twitter:image` (`?v=2`) in `frontend/index.html`, `LandingPage.tsx`, and `prerender-seo.mjs`.

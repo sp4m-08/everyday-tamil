@@ -36,9 +36,9 @@ export function LandingPage() {
   });
 
   usePageMeta({
-    title: "Everyday Tamil — Spoken Tamil Words & Phrases with Audio",
+    title: "Everyday Spoken Tamil — Live Translator & 50 Essentials with Audio",
     description:
-      "New to Tamil Nadu? Say or type anything in English for instant spoken Tamil, or learn the 50 most important words and 50 everyday phrases with audio—free, offline-ready, no login.",
+      "Speak or type in English to get natural spoken Tamil you can Listen, Read or Show — plus 50 essential words and 50 everyday phrases with voice audio. Free, no login.",
     canonicalPath: "/",
   });
 
