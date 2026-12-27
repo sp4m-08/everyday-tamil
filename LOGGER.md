@@ -188,3 +188,4 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-27 — Audible Pronunciation on Translate Output
 - Added `POST /api/v1/tts` (`Service.SynthesizeTamil` reusing `tts.SarvamClient` `bulbul:v4-flash` `ta-IN` with 24h Redis MP3 caching and Tamil-script validation, plus `TestTTSEndpoint`).
 - Added a circular speaker button on the side of `TranslateCard`'s output (`LearnTools.tsx`) calling `synthesizeTamilAudio` (`client.ts`) with in-memory `blobUrl` replay caching and loading/playing/error states.
+- Updated landing hero headline (`LandingPage.tsx`, `index.html`, `prerender-seo.mjs`, `useAudioPlayer.test.ts`) to **"EVERYDAY TAMIL / READY ANYTIME"**.

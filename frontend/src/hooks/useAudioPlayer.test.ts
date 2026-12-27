@@ -107,7 +107,7 @@ describe("api client", () => {
 describe("LandingPage", () => {
   it("renders playful hero headline, Vanakkam audio card, and word/phrase CTAs", () => {
     render(createElement(MemoryRouter, null, createElement(LandingPage)));
-    expect(screen.getByRole("heading", { name: /know enough tamil to get by/i })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /everyday tamil ready anytime/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: /play vanakkam pronunciation/i })).toBeTruthy();
     expect(screen.getByRole("link", { name: /important words/i }).getAttribute("href")).toBe("/learn?tab=words");
     expect(screen.getByRole("link", { name: /important phrases/i }).getAttribute("href")).toBe("/learn?tab=phrases");
