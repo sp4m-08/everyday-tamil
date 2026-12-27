@@ -197,3 +197,7 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-27 — About & Privacy Policy Pages (AdSense Prep)
 - Added lazy-loaded `/about` and `/privacy` routes in `frontend/src/pages/InfoPages.tsx` and `frontend/src/App.tsx`, disclosing local browser storage, Sarvam AI translation/TTS requests, suggestions, and Google AdSense cookies with opt-out links.
 - Added `About` and `Privacy` links to `SiteFooter.tsx`, updated `frontend/public/sitemap.xml`, and extended `frontend/scripts/prerender-seo.mjs` (also fixing the stale `og:title` match) to emit `/about/index.html` and `/privacy/index.html`.
+
+## 2026-12-27 — Refresh Repo Screenshots & README
+- Recaptured live desktop (`1440x900`) and true mobile (`375x812`, `0px` overflow) screenshots from `https://everydaytamil.in` into `docs/screenshots/` (`landing-desktop.png`, `learn-words-desktop.png`, `learn-phrases-desktop.png`, `landing-mobile.png`, `learn-mobile.png`).
+- Updated `README.md` with the live URL, new translator/TTS/notes/coffee/info-page features, `/api/v1/translate` and `/api/v1/tts` endpoints, deployment stack, and embedded mobile landing screenshot.

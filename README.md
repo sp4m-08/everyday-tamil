@@ -2,8 +2,8 @@
 
 # Everyday Tamil
 
-**Know enough Tamil to get by.**
-A fast, mobile-first web app for non-Tamil speakers living in Tamil Nadu to pick up the **50 most useful spoken Tamil words** and **50 everyday phrases** — with native-sounding audio, offline support, and zero login.
+**Everyday spoken Tamil — Listen, Read or Show.**
+Live at **[everydaytamil.in](https://everydaytamil.in)** — a fast, mobile-first web app for non-Tamil speakers living in Tamil Nadu with a live English ↔ spoken Tamil translator (voice input + audio playback) and the **50 most useful spoken Tamil words** and **50 everyday phrases**, offline-ready with zero login.
 
 [![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -31,21 +31,22 @@ A fast, mobile-first web app for non-Tamil speakers living in Tamil Nadu to pick
 | :---: | :---: |
 | ![50 Words Table](docs/screenshots/learn-words-desktop.png) | ![50 Phrases Table](docs/screenshots/learn-phrases-desktop.png) |
 
-### Mobile-First Card Layout (`375px` — Zero Horizontal Scroll)
-<p align="center">
-  <img src="docs/screenshots/learn-mobile.png" alt="Everyday Tamil Mobile View" width="340" />
-</p>
+### Mobile-First Layout (`375px` — Zero Horizontal Scroll)
+| Landing Translator (Mobile) | 50 Words Cards (Mobile) |
+| :---: | :---: |
+| <img src="docs/screenshots/landing-mobile.png" alt="Everyday Tamil Mobile Landing" width="280" /> | <img src="docs/screenshots/learn-mobile.png" alt="Everyday Tamil Mobile Learn View" width="280" /> |
 
 ---
 
 ## Features
 
+- **Live Spoken-Tamil Translator**: Speak (browser-native Web Speech API mic) or type in English ↔ Tamil to get natural spoken Tamil with English-letter pronunciation, Tamil script, **speaker audio playback** (`POST /api/v1/tts`), copy, and one-tap **Save to Notes**.
 - **50 Words & 50 Phrases**: Practical, everyday spoken Tamil (never formal literary Tamil) organized across 8 real-life categories (`greetings`, `food`, `travel`, `shopping`, `numbers`, `emergency`, `daily-life`, `time`).
 - **Normal (`1x`) & Slow (`0.75x`) Audio Playback**: Single-active-audio player with clear `loading`, `playing`, and `error` states, keyboard support, and `aria-label` accessibility.
 - **Offline Ready (`~2 MB`)**: One-click **Save Audio Offline** pre-caches all 150 pre-generated MP3s into browser Cache Storage alongside the Service Worker (`public/sw.js`) for dead zones, buses, and autos.
 - **Show Local Mode**: Tap **Show** on any entry to open a high-contrast, full-screen Tamil card you can show directly to an auto driver or shopkeeper.
-- **Local Pins & Instant Search**: Star favorite survival phrases (`localStorage`) to keep them at the top and filter instantly across English, romanized Tamil, and Tamil script.
-- **In-App Pronunciation Guide & `+ Suggest`**: Built-in **How to read** guide plus a **+ Suggest** form (`POST /api/v1/suggestions`) backed by Neon Postgres so users can submit missing words or phrases.
+- **Local Pins, Personal Notes & Instant Search**: Star favorite phrases and save personal notes (`localStorage`), filter instantly across English, romanized Tamil, and Tamil script.
+- **In-App Pronunciation Guide, `+ Suggest` & Info Pages**: Built-in **How to read** guide, **+ Suggest** form (`POST /api/v1/suggestions`) backed by Neon Postgres, plus `/about`, `/privacy`, and a header **Buy me a coffee** link.
 
 ---
 
@@ -57,8 +58,8 @@ A fast, mobile-first web app for non-Tamil speakers living in Tamil Nadu to pick
 | **Backend** | Go, Gin, `pgx/v5`, `sqlc`, `golang-migrate`, `slog` | Layered `handler → service → repository` API, validation, timeouts, graceful shutdown |
 | **Database** | Neon Postgres | Primary relational store (`categories`, `words`, `phrases`, `suggestions`) |
 | **Cache & Rate Limit** | Redis | Cache-aside list responses with Postgres fallback + per-IP rate limiting |
-| **Audio TTS** | Sarvam AI Bulbul (`bulbul:v4-flash`, `ta-IN`, `thenmozhi_ta_customer`) | Offline MP3 generation with SHA-256 `text\|speaker\|model` skip manifest |
-| **Infra** | Docker (multi-stage builds), Docker Compose, Nginx (`gzip_static`) | Pre-compressed static serving, reverse proxy, healthchecks |
+| **Audio & AI** | Sarvam AI (`sarvam-105b` + Bulbul `bulbul:v4-flash`, `ta-IN`) | Live spoken-Tamil translation, on-demand TTS audio, and offline MP3 generation with SHA-256 skip manifest |
+| **Deployment** | Cloudflare Workers (`wrangler.jsonc`), Render, GitHub Actions, Docker | Static SPA hosting, Go API container with keep-warm cron, pre-compressed Nginx fallback |
 
 ---
 
@@ -88,10 +89,13 @@ All entries use **everyday spoken Tamil** (colloquial Tamil Nadu speech, polite 
 │   ├── migrations/         # golang-migrate SQL migrations
 │   └── static/audio/       # 150 pre-generated MP3s + SHA-256 manifest.json
 ├── frontend/
-│   ├── public/             # sw.js (offline Service Worker) & favicon.svg
-│   └── src/                # api, components, hooks, pages (LandingPage, LearnPage)
+│   ├── public/             # sw.js, robots.txt, sitemap.xml, og-image.jpg & favicon.svg
+│   ├── scripts/            # prerender-seo.mjs (static SEO HTML for /, /learn, /about, /privacy)
+│   └── src/                # api, components, hooks, pages (Landing, Learn, InfoPages)
+├── .github/workflows/      # keep-warm.yml (10-min Render backend ping)
 ├── seed/                   # words.json (50) and phrases.json (50)
 ├── docs/screenshots/       # Desktop & mobile UI screenshots
+├── wrangler.jsonc          # Cloudflare Workers static deployment config
 ├── docker-compose.yml      # redis, backend, and frontend containers
 ├── .env.example
 └── LOGGER.md
@@ -104,6 +108,8 @@ All entries use **everyday spoken Tamil** (colloquial Tamil Nadu speech, polite 
 - `GET /api/v1/categories` — List all categories (Redis cached)
 - `GET /api/v1/words?category=&q=` — List/filter words (Redis cached)
 - `GET /api/v1/phrases?category=&q=` — List/filter phrases (Redis cached)
+- `POST /api/v1/translate` — Live English ↔ spoken Tamil translation (`sarvam-105b`, Redis cached)
+- `POST /api/v1/tts` — On-demand Tamil MP3 audio synthesis (`bulbul:v4-flash`, Redis cached)
 - `POST /api/v1/suggestions` — Submit a missing word or phrase (`kind`, `english`, optional `tamil`, `note`)
 - `GET /audio/:file` — Static MP3 assets (`Cache-Control: public, max-age=31536000, immutable`)
 - `GET /healthz` — Postgres + Redis healthcheck
