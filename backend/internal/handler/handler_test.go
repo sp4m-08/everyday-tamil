@@ -471,3 +471,54 @@ func TestTranslateEndpoint(t *testing.T) {
 		t.Fatalf("expected cached hit without extra translator call; status=%d calls=%d", second.Code, tr.calls)
 	}
 }
+
+type spySynthesizer struct {
+	calls int
+}
+
+func (s *spySynthesizer) Synthesize(_ context.Context, _ string) ([]byte, error) {
+	s.calls++
+	return []byte("ID3fake-mp3-bytes"), nil
+}
+func (s *spySynthesizer) Model() string   { return "bulbul:v4-flash" }
+func (s *spySynthesizer) Speaker() string { return "thenmozhi_ta_customer" }
+
+func TestTTSEndpoint(t *testing.T) {
+	repo := sampleRepo()
+	mr := miniredis.RunT(t)
+	store := cache.NewFromClient(redis.NewClient(&redis.Options{Addr: mr.Addr()}), time.Minute, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	defer store.Close()
+
+	// Unconfigured TTS -> 503
+	r503 := NewRouter(service.New(repo, store), store, config.Config{RateLimitRPM: 120}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	req503 := httptest.NewRequest(http.MethodPost, "/api/v1/tts", strings.NewReader(`{"text":"வணக்கம்"}`))
+	req503.RemoteAddr = "203.0.113.10:12345"
+	rec503 := httptest.NewRecorder()
+	r503.ServeHTTP(rec503, req503)
+	if rec503.Code != http.StatusServiceUnavailable {
+		t.Fatalf("unconfigured tts status = %d, want 503", rec503.Code)
+	}
+
+	sy := &spySynthesizer{}
+	r := NewRouter(service.New(repo, store).WithSynthesizer(sy), store, config.Config{RateLimitRPM: 120}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	post := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/tts", strings.NewReader(body))
+		req.RemoteAddr = "203.0.113.10:12345"
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, req)
+		return rec
+	}
+
+	if rec := post(`{"text":"hello"}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("non-tamil tts status = %d, want 400", rec.Code)
+	}
+	first := post(`{"text":"3 கிலோ பீன்ஸ் கிடைக்குமா?"}`)
+	if first.Code != http.StatusOK || sy.calls != 1 || first.Header().Get("Content-Type") != "audio/mpeg" {
+		t.Fatalf("first tts failed: status=%d calls=%d ct=%q", first.Code, sy.calls, first.Header().Get("Content-Type"))
+	}
+	second := post(`{"text":"3 கிலோ பீன்ஸ் கிடைக்குமா?"}`)
+	if second.Code != http.StatusOK || sy.calls != 1 || second.Body.String() != first.Body.String() {
+		t.Fatalf("expected cached tts hit: status=%d calls=%d", second.Code, sy.calls)
+	}
+}

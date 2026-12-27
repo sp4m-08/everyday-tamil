@@ -100,6 +100,23 @@ func NewRouter(svc *service.Service, cacheStore *cache.Store, cfg config.Config,
 		}
 		c.JSON(http.StatusOK, res)
 	})
+	api.POST("/tts", func(c *gin.Context) {
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 2048)
+		var payload struct {
+			Text string `json:"text"`
+		}
+		if err := c.ShouldBindJSON(&payload); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+			return
+		}
+		audioBytes, err := svc.SynthesizeTamil(c.Request.Context(), payload.Text)
+		if err != nil {
+			writeError(c, log, err)
+			return
+		}
+		c.Header("Cache-Control", "public, max-age=86400")
+		c.Data(http.StatusOK, "audio/mpeg", audioBytes)
+	})
 
 	audioDir := cfg.AudioDir
 	if audioDir == "" {
@@ -236,6 +253,10 @@ func writeError(c *gin.Context, log *slog.Logger, err error) {
 	}
 	if errors.Is(err, service.ErrTranslateUnavailable) {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "live translation needs SARVAM_API_KEY configured on the server"})
+		return
+	}
+	if errors.Is(err, service.ErrTTSUnavailable) {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "live audio needs SARVAM_API_KEY configured on the server"})
 		return
 	}
 	if errors.Is(err, context.DeadlineExceeded) {

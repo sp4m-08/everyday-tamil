@@ -1,6 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeftRight, BookmarkPlus, Check, Copy, Loader2, MessageCircle, Mic, Square, Trash2, X } from "lucide-react";
 import {
+  ArrowLeftRight,
+  BookmarkPlus,
+  Check,
+  Copy,
+  Loader2,
+  MessageCircle,
+  Mic,
+  RotateCcw,
+  Square,
+  Trash2,
+  Volume2,
+  X,
+} from "lucide-react";
+import {
+  synthesizeTamilAudio,
   translateText,
   type Phrase,
   type TranslateDirection,
@@ -47,10 +61,24 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
   const [copied, setCopied] = useState(false);
   const [savedNote, setSavedNote] = useState(false);
   const [listening, setListening] = useState(false);
+  const [audioState, setAudioState] = useState<"idle" | "loading" | "playing" | "error">("idle");
   const abortRef = useRef<AbortController | null>(null);
+  const ttsAbortRef = useRef<AbortController | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const ttsCacheRef = useRef<Map<string, string>>(new Map());
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const speechSupported = useMemo(() => getSpeechRecognitionCtor() !== null, []);
+
+  const stopTts = () => {
+    ttsAbortRef.current?.abort();
+    ttsAbortRef.current = null;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    setAudioState("idle");
+  };
 
   useEffect(() => {
     if (autoFocus) {
@@ -59,8 +87,15 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
   }, [autoFocus]);
 
   useEffect(() => {
+    const cache = ttsCacheRef.current;
     return () => {
       recognitionRef.current?.abort();
+      ttsAbortRef.current?.abort();
+      audioRef.current?.pause();
+      for (const url of cache.values()) {
+        URL.revokeObjectURL(url);
+      }
+      cache.clear();
     };
   }, []);
 
@@ -157,6 +192,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
 
   const handleSwap = () => {
     stopSpeech();
+    stopTts();
     const nextDir: TranslateDirection = direction === "en-to-ta" ? "ta-to-en" : "en-to-ta";
     setDirection(nextDir);
     if (result?.translated_text) {
@@ -169,6 +205,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
   const runTranslate = async () => {
     const trimmed = input.trim();
     if (!trimmed) return;
+    stopTts();
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -206,6 +243,48 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
       setTimeout(() => setCopied(false), 1800);
     } catch {
       // Ignore clipboard failure in insecure contexts.
+    }
+  };
+
+  const tamilForAudio = useMemo(() => {
+    if (!result) return "";
+    const candidate = direction === "en-to-ta" ? result.translated_text : input.trim();
+    return /[\u0B80-\u0BFF]/.test(candidate) ? candidate.trim() : "";
+  }, [result, direction, input]);
+
+  const handleToggleAudio = async () => {
+    if (!tamilForAudio) return;
+    if (audioState === "playing" || audioState === "loading") {
+      stopTts();
+      return;
+    }
+
+    let blobUrl = ttsCacheRef.current.get(tamilForAudio);
+    if (!blobUrl) {
+      const controller = new AbortController();
+      ttsAbortRef.current = controller;
+      setAudioState("loading");
+      try {
+        const blob = await synthesizeTamilAudio(tamilForAudio, controller.signal);
+        blobUrl = URL.createObjectURL(blob);
+        ttsCacheRef.current.set(tamilForAudio, blobUrl);
+      } catch (err: unknown) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setAudioState("error");
+        return;
+      }
+    }
+
+    const audio = audioRef.current ?? new Audio();
+    audioRef.current = audio;
+    audio.src = blobUrl;
+    audio.onplaying = () => setAudioState("playing");
+    audio.onended = () => setAudioState("idle");
+    audio.onerror = () => setAudioState("error");
+    try {
+      await audio.play();
+    } catch {
+      setAudioState("error");
     }
   };
 
@@ -253,6 +332,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
               type="button"
               onClick={() => {
                 stopSpeech();
+                stopTts();
                 setDirection("en-to-ta");
                 setResult(null);
                 setError(null);
@@ -267,6 +347,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
               type="button"
               onClick={() => {
                 stopSpeech();
+                stopTts();
                 setDirection("ta-to-en");
                 setResult(null);
                 setError(null);
@@ -348,6 +429,7 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
                 type="button"
                 onClick={() => {
                   stopSpeech();
+                  stopTts();
                   setInput("");
                   setResult(null);
                   setError(null);
@@ -386,29 +468,78 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
 
       {result && (
         <div className="mt-3 rounded-xl border-2 border-[#0d4f20] bg-white p-3.5">
-          {direction === "en-to-ta" ? (
-            <div className="space-y-1.5">
-              {result.romanized && (
-                <div className="inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f] px-3 py-1 text-base font-extrabold text-[#3b1d0a] break-words sm:text-lg">
-                  {result.romanized}
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              {direction === "en-to-ta" ? (
+                <div className="space-y-1.5">
+                  {result.romanized && (
+                    <div className="inline-block rounded-lg border-2 border-[#0d4f20] bg-[#ffd51f] px-3 py-1 text-base font-extrabold text-[#3b1d0a] break-words sm:text-lg">
+                      {result.romanized}
+                    </div>
+                  )}
+                  <p className="text-sm font-semibold text-[#0d4f20]/85 break-words sm:text-base">
+                    {result.translated_text}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <p className="text-base font-extrabold text-[#0d4f20] break-words sm:text-lg">
+                    {result.translated_text}
+                  </p>
+                  {result.romanized && (
+                    <p className="text-xs font-semibold text-[#7c3510] break-words">
+                      Pronunciation: {result.romanized}
+                    </p>
+                  )}
                 </div>
               )}
-              <p className="text-sm font-semibold text-[#0d4f20]/85 break-words sm:text-base">
-                {result.translated_text}
-              </p>
             </div>
-          ) : (
-            <div className="space-y-1">
-              <p className="text-base font-extrabold text-[#0d4f20] break-words sm:text-lg">
-                {result.translated_text}
-              </p>
-              {result.romanized && (
-                <p className="text-xs font-semibold text-[#7c3510] break-words">
-                  Pronunciation: {result.romanized}
-                </p>
-              )}
-            </div>
-          )}
+
+            {tamilForAudio && (
+              <button
+                type="button"
+                onClick={() => void handleToggleAudio()}
+                aria-pressed={audioState === "playing"}
+                aria-label={
+                  audioState === "playing"
+                    ? "Stop Tamil audio"
+                    : audioState === "error"
+                      ? "Retry Tamil audio"
+                      : "Listen to Tamil pronunciation"
+                }
+                title={
+                  audioState === "error"
+                    ? "Audio failed — tap to retry"
+                    : audioState === "playing"
+                      ? "Stop audio"
+                      : "Listen in Tamil"
+                }
+                className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0d4f20] shadow-[0_3px_0_#0d4f20] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] ${
+                  audioState === "playing"
+                    ? "bg-[#1f9e3c] text-[#fffaf0]"
+                    : audioState === "loading"
+                      ? "bg-[#56c6ff] text-[#0d4f20]"
+                      : audioState === "error"
+                        ? "bg-[#ff6fb0] text-[#3b1d0a]"
+                        : "bg-[#ffd51f] text-[#0d4f20] hover:-translate-y-0.5 hover:bg-[#c9f227]"
+                }`}
+              >
+                {audioState === "loading" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : audioState === "playing" ? (
+                  <span className="inline-flex h-3.5 items-end gap-0.5" aria-hidden="true">
+                    <span className="eq-bar h-2.5 w-0.5 rounded-full bg-[#fffaf0]" />
+                    <span className="eq-bar eq-bar-2 h-3.5 w-0.5 rounded-full bg-[#fffaf0]" />
+                    <span className="eq-bar eq-bar-3 h-2 w-0.5 rounded-full bg-[#fffaf0]" />
+                  </span>
+                ) : audioState === "error" ? (
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            )}
+          </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-dashed border-[#0d4f20]/20 pt-2.5">
             <button

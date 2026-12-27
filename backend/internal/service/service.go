@@ -9,12 +9,14 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/saunok/everyday-tamil/backend/internal/cache"
 	"github.com/saunok/everyday-tamil/backend/internal/db"
 	"github.com/saunok/everyday-tamil/backend/internal/repository"
 	"github.com/saunok/everyday-tamil/backend/internal/translate"
+	"github.com/saunok/everyday-tamil/backend/internal/tts"
 )
 
 var (
@@ -22,14 +24,17 @@ var (
 	ErrInvalidInput = errors.New("invalid input")
 	// ErrTranslateUnavailable indicates no live translation provider is configured.
 	ErrTranslateUnavailable = errors.New("translation service unavailable")
-	categoryRegex           = regexp.MustCompile(`^[a-z0-9-]*$`)
+	// ErrTTSUnavailable indicates no live TTS provider is configured.
+	ErrTTSUnavailable = errors.New("audio synthesis unavailable")
+	categoryRegex     = regexp.MustCompile(`^[a-z0-9-]*$`)
 )
 
 // Service coordinates vocabulary reads, input validation, and Redis cache-aside lookup.
 type Service struct {
-	repo       repository.Repository
-	cache      *cache.Store
-	translator translate.Translator
+	repo        repository.Repository
+	cache       *cache.Store
+	translator  translate.Translator
+	synthesizer tts.Synthesizer
 }
 
 // New creates a Service backed by repo and an optional cacheStore (may be nil).
@@ -40,6 +45,12 @@ func New(repo repository.Repository, cacheStore *cache.Store) *Service {
 // WithTranslator attaches an optional translation provider to the service.
 func (s *Service) WithTranslator(tr translate.Translator) *Service {
 	s.translator = tr
+	return s
+}
+
+// WithSynthesizer attaches an optional TTS provider for dynamic spoken-Tamil playback.
+func (s *Service) WithSynthesizer(sy tts.Synthesizer) *Service {
+	s.synthesizer = sy
 	return s
 }
 
@@ -151,6 +162,45 @@ func (s *Service) Translate(ctx context.Context, text, direction string) (transl
 		}
 	}
 	return res, nil
+}
+
+// SynthesizeTamil returns MP3 bytes for Tamil script input, caching audio in Redis for 24h.
+func (s *Service) SynthesizeTamil(ctx context.Context, text string) ([]byte, error) {
+	text = strings.TrimSpace(text)
+	if n := utf8.RuneCountInString(text); n < 1 || n > 300 {
+		return nil, ErrInvalidInput
+	}
+	if !hasTamilRune(text) {
+		return nil, ErrInvalidInput
+	}
+	if s.synthesizer == nil {
+		return nil, ErrTTSUnavailable
+	}
+
+	cacheKey := "tts:v1:" + tts.ContentHash(text, s.synthesizer.Speaker(), s.synthesizer.Model())
+	if s.cache != nil {
+		if audio, ok := s.cache.Get(ctx, cacheKey); ok && len(audio) > 0 {
+			return audio, nil
+		}
+	}
+
+	audio, err := s.synthesizer.Synthesize(ctx, text)
+	if err != nil {
+		return nil, err
+	}
+	if s.cache != nil && len(audio) > 0 && len(audio) <= 512<<10 {
+		s.cache.SetWithTTL(ctx, cacheKey, audio, 24*time.Hour)
+	}
+	return audio, nil
+}
+
+func hasTamilRune(s string) bool {
+	for _, r := range s {
+		if unicode.In(r, unicode.Tamil) {
+			return true
+		}
+	}
+	return false
 }
 
 func validateListParams(category, q string) (string, string, error) {

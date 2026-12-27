@@ -252,3 +252,40 @@ export async function translateText(
     }
   }
 }
+
+export async function synthesizeTamilAudio(text: string, signal?: AbortSignal): Promise<Blob> {
+  const delaysMs = [400];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(resolveApiUrl("/api/v1/tts"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "audio/mpeg",
+        },
+        body: JSON.stringify({ text }),
+        signal,
+      });
+      if (!response.ok) {
+        let message = `Audio failed (${response.status})`;
+        try {
+          const data = (await response.json()) as { error?: string };
+          if (data?.error) message = data.error;
+        } catch {
+          // Ignore non-JSON payloads.
+        }
+        throw new ApiError(message, response.status);
+      }
+      return await response.blob();
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === "AbortError") throw err;
+      const isMissingConfig =
+        err instanceof ApiError && err.status === 503 && err.message.includes("SARVAM_API_KEY");
+      const retryable = !(err instanceof ApiError) || (err.status >= 500 && !isMissingConfig);
+      if (!retryable || attempt >= delaysMs.length) {
+        throw err;
+      }
+      await waitAbortable(delaysMs[attempt], signal);
+    }
+  }
+}

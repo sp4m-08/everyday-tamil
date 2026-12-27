@@ -19,6 +19,7 @@ import (
 	"github.com/saunok/everyday-tamil/backend/internal/repository"
 	"github.com/saunok/everyday-tamil/backend/internal/service"
 	"github.com/saunok/everyday-tamil/backend/internal/translate"
+	"github.com/saunok/everyday-tamil/backend/internal/tts"
 )
 
 func main() {
@@ -53,6 +54,7 @@ func main() {
 	svc := service.New(repo, cacheStore)
 	if cfg.SarvamAPIKey != "" {
 		svc.WithTranslator(translate.NewSarvamClient(cfg.SarvamAPIKey))
+		svc.WithSynthesizer(tts.NewSarvamClient(cfg.SarvamAPIKey, cfg.SarvamTTSModel, cfg.SarvamTTSSpeaker, cfg.SarvamTTSPace))
 	}
 
 	go func() {
