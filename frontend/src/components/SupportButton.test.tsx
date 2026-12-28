@@ -8,20 +8,14 @@ describe("SupportButton", () => {
     cleanup();
   });
 
-  it("opens the UPI modal with copy, QR download, raw upi://pay link, and closes on Escape", () => {
+  it("opens support modal with Razorpay UPI and Buy Me a Coffee links and closes on Escape", () => {
     render(<SupportButton variant="hero" />);
     fireEvent.click(screen.getByRole("button", { name: /support everyday tamil/i }));
 
     expect(screen.getByRole("dialog")).toBeTruthy();
-    expect(screen.getByText("roysaunok@okaxis")).toBeTruthy();
-    expect(screen.getByRole("img", { name: /upi qr code/i }).getAttribute("src")).toBe("/upi-qr.jpg");
-    expect(screen.getByRole("link", { name: /save qr/i }).getAttribute("download")).toBe(
-      "everyday-tamil-upi-qr.jpg",
+    expect(screen.getByRole("link", { name: /pay via upi \/ card/i }).getAttribute("href")).toBe(
+      "https://razorpay.me/@everydaytamil",
     );
-
-    const upiHref = screen.getByRole("link", { name: /open upi app/i }).getAttribute("href");
-    expect(upiHref).toBe("upi://pay?pa=roysaunok@okaxis&pn=Saunok&cu=INR");
-
     expect(screen.getByRole("link", { name: /buy me a coffee/i }).getAttribute("href")).toBe(
       "https://buymeacoffee.com/saunokroy",
     );

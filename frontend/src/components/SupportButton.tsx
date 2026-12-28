@@ -1,24 +1,17 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Coffee, Copy, Download, ExternalLink, X } from "lucide-react";
+import { Coffee, ExternalLink, IndianRupee, X } from "lucide-react";
 
-const UPI_ID = "roysaunok@okaxis";
-const UPI_PAYEE = "Saunok";
+const RAZORPAY_URL = "https://razorpay.me/@everydaytamil";
 const BMC_URL = "https://buymeacoffee.com/saunokroy";
 
 interface SupportButtonProps {
   variant: "hero" | "learn" | "about";
 }
 
-// Keep raw '@' and '%20' encoding — some UPI apps fail to parse URLSearchParams' '%40' or '+'.
-function buildUpiUrl(): string {
-  return `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_PAYEE)}&cu=INR`;
-}
-
-/** Shared "Buy me a coffee" button opening a UPI QR + copy ID modal with Buy Me a Coffee fallback. */
+/** Shared "Buy me a coffee" button opening a support modal with Razorpay (UPI/cards) and Buy Me a Coffee. */
 export function SupportButton({ variant }: SupportButtonProps) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -28,16 +21,6 @@ export function SupportButton({ variant }: SupportButtonProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(UPI_ID);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore clipboard failure in insecure contexts.
-    }
-  };
 
   const buttonClass =
     variant === "hero"
@@ -51,7 +34,7 @@ export function SupportButton({ variant }: SupportButtonProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Support Everyday Tamil via UPI or Buy Me a Coffee"
+        aria-label="Support Everyday Tamil via Razorpay UPI or Buy Me a Coffee"
         aria-haspopup="dialog"
         className={buttonClass}
       >
@@ -109,70 +92,31 @@ export function SupportButton({ variant }: SupportButtonProps) {
                 </p>
               </div>
 
-              <div className="mt-4 flex flex-col items-center rounded-xl border-2 border-[#0d4f20] bg-white p-3.5">
-                <img
-                  src="/upi-qr.jpg"
-                  alt={`UPI QR code for ${UPI_PAYEE} (${UPI_ID})`}
-                  width={200}
-                  height={200}
-                  className="h-48 w-48 rounded-lg object-contain"
-                />
-                <p className="mt-2 text-center text-[11px] font-bold text-[#0d4f20]/75">
-                  Scan from another screen, or copy the UPI ID below
-                </p>
-
-                <div className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-lg border-2 border-[#0d4f20]/20 bg-[#fffaf0] px-2.5 py-1.5">
-                  <code className="truncate text-xs font-extrabold text-[#3b1d0a]">{UPI_ID}</code>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopy()}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#c9f227] px-2.5 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="h-3 w-3" aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" aria-hidden="true" />
-                        <span>Copy UPI ID</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div className="mt-2.5 flex w-full items-center gap-2">
-                  <a
-                    href="/upi-qr.jpg"
-                    download="everyday-tamil-upi-qr.jpg"
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-3 py-1.5 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]/60"
-                  >
-                    <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Save QR</span>
-                  </a>
-                  <a
-                    href={buildUpiUrl()}
-                    className="inline-flex flex-1 items-center justify-center rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-3 py-1.5 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]/60"
-                  >
-                    Open UPI App
-                  </a>
-                </div>
-                <p className="mt-2 text-center text-[10px] font-medium leading-snug text-[#0d4f20]/65">
-                  Tip: GPay/PhonePe may block direct browser links to personal UPI IDs — copying the
-                  ID or scanning the saved QR from your app gallery works reliably.
+              <div className="mt-4 space-y-2.5">
+                <a
+                  href={RAZORPAY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pt-btn flex w-full items-center justify-center gap-2 py-3 text-xs font-extrabold"
+                >
+                  <IndianRupee className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Pay via UPI / Card (Razorpay)</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+                <p className="text-center text-[11px] font-medium text-[#0d4f20]/70">
+                  GPay, PhonePe, Paytm, cards &amp; netbanking — secure merchant checkout.
                 </p>
               </div>
 
-              <div className="mt-3.5 border-t border-dashed border-[#0d4f20]/20 pt-3 text-center">
+              <div className="mt-4 border-t border-dashed border-[#0d4f20]/20 pt-3.5 text-center">
                 <p className="mb-2 text-[11px] font-semibold text-[#0d4f20]/70">
-                  Outside India or prefer cards?
+                  Outside India?
                 </p>
                 <a
                   href={BMC_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pt-display inline-flex items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-3.5 py-1.5 text-[11px] font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase hover:bg-[#ffd51f]"
+                  className="pt-display inline-flex items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-4 py-1.5 text-[11px] font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase hover:bg-[#ffd51f]"
                 >
                   <span>Buy Me a Coffee</span>
                   <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />

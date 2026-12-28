@@ -217,7 +217,6 @@ Chronological summary of milestones and changes made throughout the project.
 - Regenerated `frontend/public/og-image.jpg` (`1200×630`, `97 KB`) from the fresh `docs/screenshots/landing-desktop.png` so link previews show the live translator hero instead of the old landing page.
 - Updated `title`, `description`, `og:title`, `og:description`, `twitter:title`, `twitter:description`, and cache-busted `og:image`/`twitter:image` (`?v=2`) in `frontend/index.html`, `LandingPage.tsx`, and `prerender-seo.mjs`.
 
-## 2026-12-28 — Direct UPI Donation Modal with QR & Buy Me a Coffee Fallback
-- Added cropped Google Pay QR (`frontend/public/upi-qr.jpg`, `520×520`, `50 KB`) and shared `SupportButton` portal modal (`frontend/src/components/SupportButton.tsx`) supporting QR scan, `roysaunok@okaxis` copy button, amount chips (`Any`/`₹20`/`₹50`/`₹100`), mobile `upi://pay?...` deep link, and Buy Me a Coffee fallback.
-- Replaced standalone external links with `SupportButton` in `LandingPage.tsx`, `LearnPage.tsx`, and `InfoPages.tsx`, and added `/upi-qr.jpg` cache rule to `frontend/nginx.conf`.
-- Updated `SupportButton.tsx` to lead with **Copy UPI ID** + **Save QR** (with reliable hint) and removed `am=`/`tn=`/`%40`/`+` encoding from the `upi://pay` fallback link to avoid browser-to-app P2P declines.
+## 2026-12-28 — Switch Support Modal to Razorpay.me (UPI / Cards)
+- Replaced the personal UPI QR / `upi://pay` flow in `SupportButton.tsx` with verified merchant checkout **`https://razorpay.me/@everydaytamil`** (GPay, PhonePe, Paytm, cards, netbanking) alongside the international Buy Me a Coffee fallback.
+- Removed `frontend/public/upi-qr.jpg` and its `nginx.conf` rule so the personal UPI ID (`roysaunok@okaxis`) is no longer exposed publicly.
