@@ -8,23 +8,19 @@ describe("SupportButton", () => {
     cleanup();
   });
 
-  it("opens the UPI modal, updates amount deep link, and closes on Escape", () => {
+  it("opens the UPI modal with copy, QR download, raw upi://pay link, and closes on Escape", () => {
     render(<SupportButton variant="hero" />);
     fireEvent.click(screen.getByRole("button", { name: /support everyday tamil/i }));
 
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(screen.getByText("roysaunok@okaxis")).toBeTruthy();
     expect(screen.getByRole("img", { name: /upi qr code/i }).getAttribute("src")).toBe("/upi-qr.jpg");
+    expect(screen.getByRole("link", { name: /save qr/i }).getAttribute("download")).toBe(
+      "everyday-tamil-upi-qr.jpg",
+    );
 
-    const payLink = screen.getByRole("link", { name: /pay ₹50 via upi app/i });
-    expect(payLink.getAttribute("href")).toContain("pa=roysaunok%40okaxis");
-    expect(payLink.getAttribute("href")).toContain("am=50");
-
-    fireEvent.click(screen.getByRole("button", { name: "₹100" }));
-    expect(screen.getByRole("link", { name: /pay ₹100 via upi app/i }).getAttribute("href")).toContain("am=100");
-
-    fireEvent.click(screen.getByRole("button", { name: "Any" }));
-    expect(screen.getByRole("link", { name: /open upi app/i }).getAttribute("href")).not.toContain("am=");
+    const upiHref = screen.getByRole("link", { name: /open upi app/i }).getAttribute("href");
+    expect(upiHref).toBe("upi://pay?pa=roysaunok@okaxis&pn=Saunok&cu=INR");
 
     expect(screen.getByRole("link", { name: /buy me a coffee/i }).getAttribute("href")).toBe(
       "https://buymeacoffee.com/saunokroy",

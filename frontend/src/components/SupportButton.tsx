@@ -1,31 +1,23 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Coffee, Copy, ExternalLink, Smartphone, X } from "lucide-react";
+import { Check, Coffee, Copy, Download, ExternalLink, X } from "lucide-react";
 
 const UPI_ID = "roysaunok@okaxis";
 const UPI_PAYEE = "Saunok";
 const BMC_URL = "https://buymeacoffee.com/saunokroy";
-const AMOUNTS = [0, 20, 50, 100] as const;
 
 interface SupportButtonProps {
   variant: "hero" | "learn" | "about";
 }
 
-function buildUpiUrl(amount: number): string {
-  const params = new URLSearchParams({
-    pa: UPI_ID,
-    pn: UPI_PAYEE,
-    cu: "INR",
-    tn: "Support Everyday Tamil",
-  });
-  if (amount > 0) params.set("am", String(amount));
-  return `upi://pay?${params.toString()}`;
+// Keep raw '@' and '%20' encoding — some UPI apps fail to parse URLSearchParams' '%40' or '+'.
+function buildUpiUrl(): string {
+  return `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_PAYEE)}&cu=INR`;
 }
 
-/** Shared "Buy me a coffee" button opening a UPI QR + deep-link modal with Buy Me a Coffee fallback. */
+/** Shared "Buy me a coffee" button opening a UPI QR + copy ID modal with Buy Me a Coffee fallback. */
 export function SupportButton({ variant }: SupportButtonProps) {
   const [open, setOpen] = useState(false);
-  const [amount, setAmount] = useState<number>(50);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -125,8 +117,8 @@ export function SupportButton({ variant }: SupportButtonProps) {
                   height={200}
                   className="h-48 w-48 rounded-lg object-contain"
                 />
-                <p className="mt-2 text-[11px] font-bold text-[#0d4f20]/75">
-                  Scan with GPay, PhonePe, Paytm or any UPI app
+                <p className="mt-2 text-center text-[11px] font-bold text-[#0d4f20]/75">
+                  Scan from another screen, or copy the UPI ID below
                 </p>
 
                 <div className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-lg border-2 border-[#0d4f20]/20 bg-[#fffaf0] px-2.5 py-1.5">
@@ -134,7 +126,7 @@ export function SupportButton({ variant }: SupportButtonProps) {
                   <button
                     type="button"
                     onClick={() => void handleCopy()}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] px-2.5 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#c9f227]"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#c9f227] px-2.5 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]"
                   >
                     {copied ? (
                       <>
@@ -144,42 +136,32 @@ export function SupportButton({ variant }: SupportButtonProps) {
                     ) : (
                       <>
                         <Copy className="h-3 w-3" aria-hidden="true" />
-                        <span>Copy</span>
+                        <span>Copy UPI ID</span>
                       </>
                     )}
                   </button>
                 </div>
-              </div>
 
-              <div className="mt-3">
-                <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Choose UPI amount">
-                  {AMOUNTS.map((val) => {
-                    const active = amount === val;
-                    return (
-                      <button
-                        key={val}
-                        type="button"
-                        onClick={() => setAmount(val)}
-                        aria-pressed={active}
-                        className={`pt-display cursor-pointer rounded-full border-2 border-[#0d4f20] py-1 text-xs font-extrabold transition-colors ${
-                          active
-                            ? "bg-[#0d4f20] text-[#c9f227]"
-                            : "bg-[#fffaf0] text-[#0d4f20] hover:bg-[#ffd51f]/60"
-                        }`}
-                      >
-                        {val === 0 ? "Any" : `₹${val}`}
-                      </button>
-                    );
-                  })}
+                <div className="mt-2.5 flex w-full items-center gap-2">
+                  <a
+                    href="/upi-qr.jpg"
+                    download="everyday-tamil-upi-qr.jpg"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-3 py-1.5 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]/60"
+                  >
+                    <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Save QR</span>
+                  </a>
+                  <a
+                    href={buildUpiUrl()}
+                    className="inline-flex flex-1 items-center justify-center rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-3 py-1.5 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]/60"
+                  >
+                    Open UPI App
+                  </a>
                 </div>
-
-                <a
-                  href={buildUpiUrl(amount)}
-                  className="pt-btn mt-3 flex w-full items-center justify-center gap-2 py-2.5 text-xs font-extrabold"
-                >
-                  <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{amount > 0 ? `Pay ₹${amount} via UPI App` : "Open UPI App"}</span>
-                </a>
+                <p className="mt-2 text-center text-[10px] font-medium leading-snug text-[#0d4f20]/65">
+                  Tip: GPay/PhonePe may block direct browser links to personal UPI IDs — copying the
+                  ID or scanning the saved QR from your app gallery works reliably.
+                </p>
               </div>
 
               <div className="mt-3.5 border-t border-dashed border-[#0d4f20]/20 pt-3 text-center">
