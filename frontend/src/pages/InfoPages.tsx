@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, Coffee } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ScallopedBadge } from "../components/PlayfulAccents";
 import { SiteFooter } from "../components/SiteFooter";
+import { SupportButton } from "../components/SupportButton";
 import { usePageMeta } from "../hooks/usePageMeta";
 
 interface InfoLayoutProps {
@@ -124,15 +125,7 @@ export function AboutPage() {
           >
             50 Words &amp; Phrases
           </Link>
-          <a
-            href="https://buymeacoffee.com/saunokroy"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pt-display inline-flex items-center gap-1.5 rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-4 py-2 text-xs font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5"
-          >
-            <Coffee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Buy me a coffee</span>
-          </a>
+          <SupportButton variant="about" />
         </div>
       </Section>
 

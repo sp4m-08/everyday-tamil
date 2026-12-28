@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { ArrowRight, Coffee, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import {
   fetchAllVocabulary,
@@ -13,6 +13,7 @@ import { KolamAccent } from "../components/KolamAccent";
 import { TranslateCard } from "../components/LearnTools";
 import { ScallopedBadge, StickerDaisy, TapeStrip } from "../components/PlayfulAccents";
 import { SiteFooter } from "../components/SiteFooter";
+import { SupportButton } from "../components/SupportButton";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { useNotes } from "../hooks/useNotes";
 import { usePageMeta } from "../hooks/usePageMeta";
@@ -154,17 +155,7 @@ export function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <a
-              href="https://buymeacoffee.com/saunokroy"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Buy Saunok Roy a coffee on Buy Me a Coffee"
-              className="pt-pill pt-pill-interactive inline-flex items-center gap-1.5 rounded-full bg-[#ffd51f] px-3 py-2 text-xs font-extrabold tracking-[0.04em] text-[#3b1d0a] uppercase focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a] sm:px-3.5 sm:text-[13px]"
-            >
-              <Coffee className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
-              <span className="pt-display sm:hidden">Coffee</span>
-              <span className="pt-display hidden sm:inline">Buy me a coffee</span>
-            </a>
+            <SupportButton variant="hero" />
 
             <Link
               to="/learn"

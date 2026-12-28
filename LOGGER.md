@@ -216,3 +216,7 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-27 — Refresh Open Graph Thumbnail & Meta Descriptions
 - Regenerated `frontend/public/og-image.jpg` (`1200×630`, `97 KB`) from the fresh `docs/screenshots/landing-desktop.png` so link previews show the live translator hero instead of the old landing page.
 - Updated `title`, `description`, `og:title`, `og:description`, `twitter:title`, `twitter:description`, and cache-busted `og:image`/`twitter:image` (`?v=2`) in `frontend/index.html`, `LandingPage.tsx`, and `prerender-seo.mjs`.
+
+## 2026-12-28 — Direct UPI Donation Modal with QR & Buy Me a Coffee Fallback
+- Added cropped Google Pay QR (`frontend/public/upi-qr.jpg`, `520×520`, `50 KB`) and shared `SupportButton` portal modal (`frontend/src/components/SupportButton.tsx`) supporting QR scan, `roysaunok@okaxis` copy button, amount chips (`Any`/`₹20`/`₹50`/`₹100`), mobile `upi://pay?...` deep link, and Buy Me a Coffee fallback.
+- Replaced standalone external links with `SupportButton` in `LandingPage.tsx`, `LearnPage.tsx`, and `InfoPages.tsx`, and added `/upi-qr.jpg` cache rule to `frontend/nginx.conf`.
