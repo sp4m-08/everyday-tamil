@@ -10,45 +10,67 @@ import (
 	"testing"
 )
 
-func TestSarvamTranslateEnToTaAndTaToEn(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+func TestSarvamTranslateAnchoredEnToTaAndTaToEn(t *testing.T) {
+	trSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("api-subscription-key") != "test-key" {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
+		var req translateReq
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		if req.Model != sarvamTranslateMod || req.Mode != "formal" {
+			t.Fatalf("unexpected translate params: %+v", req)
+		}
+		if req.SourceLanguageCode == "en-IN" {
+			_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "மகள்"})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "Please stop here"})
+	}))
+	defer trSrv.Close()
+
+	chatSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req chatReq
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		if req.Model != sarvamModel || req.ReasoningEffort != "low" {
-			t.Fatalf("unexpected chat params: %+v", req)
+		if req.Model != sarvamModel {
+			t.Fatalf("unexpected chat model: %+v", req)
 		}
 		userText := req.Messages[1].Content
-		if strings.HasPrefix(userText, "Translate to spoken Tamil:") {
+		if strings.Contains(userText, "Accurate Tamil: மகள்") {
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"choices": []map[string]any{
-					{"message": map[string]string{"content": `{"translated_text":"இங்க நில்லுங்க","romanized":"Inga nillunga"}`}},
+					{"message": map[string]string{"content": `{"translated_text":"பொண்ணு","romanized":"Ponnu"}`}},
 				},
 			})
 			return
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"choices": []map[string]any{
-				{"message": map[string]string{"content": `{"translated_text":"Please stop here","romanized":"Inga nillunga"}`}},
-			},
-		})
+		if strings.Contains(userText, "Accurate English: Please stop here") {
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"choices": []map[string]any{
+					{"message": map[string]string{"content": `{"translated_text":"Please stop here","romanized":"Inga nillunga"}`}},
+				},
+			})
+			return
+		}
+		t.Fatalf("unexpected anchored user prompt: %q", userText)
 	}))
-	defer srv.Close()
+	defer chatSrv.Close()
 
 	client := NewSarvamClient("test-key")
-	client.chatURL = srv.URL
+	client.translateURL = trSrv.URL
+	client.chatURL = chatSrv.URL
 
-	res, err := client.Translate(context.Background(), "please stop over here", "en-to-ta")
+	res, err := client.Translate(context.Background(), "daughter", "en-to-ta")
 	if err != nil {
 		t.Fatalf("en-to-ta failed: %v", err)
 	}
-	if res.TranslatedText != "இங்க நில்லுங்க" || res.Romanized != "Inga nillunga" {
+	if res.TranslatedText != "பொண்ணு" || res.Romanized != "Ponnu" {
 		t.Fatalf("unexpected en-to-ta result: %+v", res)
 	}
 
@@ -61,12 +83,46 @@ func TestSarvamTranslateEnToTaAndTaToEn(t *testing.T) {
 	}
 }
 
+func TestSarvamTranslateRejectsPlaceholdersAndFallsBackToAnchor(t *testing.T) {
+	trSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "எனக்கு கத்தரிக்காய் கிடைக்குமா?"})
+	}))
+	defer trSrv.Close()
+
+	chatCalls := 0
+	chatSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		chatCalls++
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{
+				{"message": map[string]string{"content": `{"translated_text":"...","romanized":"..."}`}},
+			},
+		})
+	}))
+	defer chatSrv.Close()
+
+	client := NewSarvamClient("test-key")
+	client.translateURL = trSrv.URL
+	client.chatURL = chatSrv.URL
+
+	res, err := client.Translate(context.Background(), "Can I get brinjal", "en-to-ta")
+	if err != nil {
+		t.Fatalf("expected fallback to anchor, got err=%v", err)
+	}
+	if chatCalls != 2 || res.TranslatedText != "எனக்கு கத்தரிக்காய் கிடைக்குமா?" {
+		t.Fatalf("unexpected fallback result: calls=%d res=%+v", chatCalls, res)
+	}
+}
+
 func TestSarvamTranslateRetriesWhenEchoedOrTransliterated(t *testing.T) {
+	trSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer trSrv.Close()
+
 	calls := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	chatSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
 		if calls == 1 {
-			// First call mimics the phonetic-transliteration/echo failure ("its so warm" -> "இட்ஸ் சோ வார்ம்")
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"choices": []map[string]any{
 					{"message": map[string]string{"content": `{"translated_text":"இட்ஸ் சோ வார்ம்","romanized":"its so warm"}`}},
@@ -80,10 +136,11 @@ func TestSarvamTranslateRetriesWhenEchoedOrTransliterated(t *testing.T) {
 			},
 		})
 	}))
-	defer srv.Close()
+	defer chatSrv.Close()
 
 	client := NewSarvamClient("test-key")
-	client.chatURL = srv.URL
+	client.translateURL = trSrv.URL
+	client.chatURL = chatSrv.URL
 
 	res, err := client.Translate(context.Background(), "its so warm", "en-to-ta")
 	if err != nil {
@@ -94,9 +151,14 @@ func TestSarvamTranslateRetriesWhenEchoedOrTransliterated(t *testing.T) {
 	}
 }
 
-func TestSarvamTranslateReturnsUnusableOutputAfterTwoEchoes(t *testing.T) {
+func TestSarvamTranslateReturnsUnusableOutputWithoutAnchor(t *testing.T) {
+	trSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer trSrv.Close()
+
 	calls := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	chatSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"choices": []map[string]any{
@@ -104,10 +166,11 @@ func TestSarvamTranslateReturnsUnusableOutputAfterTwoEchoes(t *testing.T) {
 			},
 		})
 	}))
-	defer srv.Close()
+	defer chatSrv.Close()
 
 	client := NewSarvamClient("test-key")
-	client.chatURL = srv.URL
+	client.translateURL = trSrv.URL
+	client.chatURL = chatSrv.URL
 
 	_, err := client.Translate(context.Background(), "can you give me Rs 100", "en-to-ta")
 	if !errors.Is(err, ErrUnusableOutput) || calls != 2 {

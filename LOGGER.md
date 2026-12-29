@@ -223,3 +223,7 @@ Chronological summary of milestones and changes made throughout the project.
 
 ## 2026-12-29 — Add Translation Direction Caption Under Hero Title
 - Added `English to Tamil • Tamil to English` caption directly beneath the `EVERYDAY SPOKEN TAMIL` heading in `frontend/src/pages/LandingPage.tsx`.
+
+## 2026-12-29 — Anchor Translations with sarvam-translate:v1 (~1s Latency)
+- Upgraded `backend/internal/translate/sarvam.go` to a fast 2-step Sarvam-only pipeline: anchor exact nouns and meaning via **`sarvam-translate:v1`** (~650ms), then adapt to spoken Chennai Tamil + Tanglish via **`sarvam-105b`** JSON mode (~300ms, `~1.0s` total avg).
+- Rejected placeholder `"..."` and truncated outputs in `isValidTranslation`, added safe fallback to the verified `sarvam-translate:v1` output if rewrite fails twice, updated `sarvam_test.go`, and bumped translation Redis cache prefix to `tr:v6:` in `service.go`.
