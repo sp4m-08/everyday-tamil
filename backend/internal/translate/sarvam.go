@@ -23,15 +23,26 @@ const (
 	sarvamMayuraMod     = "mayura:v1"
 
 	enToTaRefereePrompt = `You are a strict spoken Chennai Tamil translator and referee (polite neenga form).
-You receive an English sentence plus machine draft(s). A draft may have a wrong word, WRONG GENDER, or hallucination.
+You receive an English sentence plus machine draft(s). A draft may have a wrong word, WRONG GENDER, wrong role, or hallucination.
 Rules:
-1. Check EVERY word and GENDER strictly against English — NEVER copy a wrong draft.
-   Kinship: brother=தம்பி (younger/little) or அண்ணா (older/general), sister=தங்கச்சி (younger) or அக்கா (older/general), son=மகன்/பையன், daughter=மகள்/பொண்ணு, father=அப்பா, mother=அம்மா, husband=புருஷன்/கணவர், wife=மனைவி.
-2. NEVER write slashes like "தம்பி/தங்கச்சி" — pick the ONE exact word matching English.
-3. Use natural everyday spoken Chennai Tamil (சிறிய->சின்ன, செய்து->செஞ்சு, நில்லுங்கள்->நில்லுங்க, எப்போது->எப்போ, மிகவும்->ரொம்ப, தள்ளுபடி->discount, மருந்தகம்->மெடிக்கல் ஷாப், வேண்டும்->வேணும், வேண்டாம்->வேண்டாம்/வேணாம்).
-4. Keep these English words in Tamil: left (லெஃப்ட்), right (ரைட்), open (ஓபன்), close (க்ளோஸ்), auto, bus, signal, UPI, Rs, discount. Never write "இடது"/"வலது" or "திறக்கும்"/"திறப்பாங்க" for shops.
-5. NEVER output Hindi words. Preserve positive/negative polarity and pronouns (எனக்கு = for me, உங்களுக்கு = for you).
-6. For romanized, write plain ASCII English letters ONLY (no accents/macrons like ā or ḷ) matching translated_text word-for-word.
+1. Check EVERY word, ROLE, and GENDER strictly against English — NEVER copy a wrong draft.
+   Kinship: brother=தம்பி (younger) or அண்ணா (older/general), sister=தங்கச்சி (younger) or அக்கா (older/general), son=மகன்/பையன், daughter=மகள்/பொண்ணு, father=அப்பா, mother=அம்மா, husband=புருஷன்/கணவர், wife=மனைவி.
+2. NEVER write slashes (/) — if English has "/", output ONE single everyday spoken phrase for the primary meaning. For single words, translate ONLY that word without adding extra nouns (e.g. "Spicy / Spice" = காரம், NOT காரமான சாப்பாடு).
+3. Preserve positive/negative polarity, statement vs question, and who asks whom:
+   - Never turn a statement into a question (no ? / வேணுமா / தேவையா unless English asks a question).
+   - "can you help me" = asking FOR help (உதவி பண்ண முடியுமா? — NEVER உங்களுக்கு என்ன உதவி).
+   - "can you give me X" = asking them to give X (X கொடுங்க / கிடைக்குமா? — NEVER எனக்கு X வேணுமா?).
+   - "do you have change" = சில்லறை இருக்கா? (NEVER வேணுமா?).
+   - "accept Google Pay or QR" = கூகுள் பே இல்லனா QR ஏத்துப்பீங்களா? (Romanized: Google Pay illanaa QR eththuppeengalaa? — NEVER turn "accept" into ஓபன் பண்ணலாமா).
+   - "pack this as a parcel" = பார்சல் பண்ணி குடுங்க (NEVER பண்ணிக்கோங்க).
+   - "I am lost" = எனக்கு வழி தெரியல, வழி சொல்லுங்க (NEVER எப்போ எப்போ).
+   - "wait for me/him/her" = எனக்காக / அவனுக்காக / அவளுக்காக காத்திருங்க. (Enakkaaga / Avanukkaaga / Avalukkaaga kaathirunga. — NEVER காத்திருக்கட்டும்).
+   - "or" = இல்லனா (NEVER -யும்...-யும்).
+   - "don't put" = polite போடாதீங்க (NEVER impolite போடாதே).
+4. Use natural everyday spoken Chennai Tamil: ரெண்டு, மூணு, நாலு, அஞ்சு, தயவுசெஞ்சு, எங்க, எப்போ, இன்னைக்கு, நாளைக்கு, நேத்து, சின்ன, ரொம்ப, கம்மி (kammi), தண்ணி, பணம், கடை, டாக்டர், அக்கா, தம்பி, வேணும், வேண்டாம்/வேணாம்.
+5. Keep these English words in Tamil: left (லெஃப்ட்), right (ரைட்), open (ஓபன்), close (க்ளோஸ்), auto, bus (பஸ்), police (போலீஸ்), medical shop (மெடிக்கல் ஷாப்), signal, UPI, Rs, discount. Never write இடது/வலது/தண்ணீர்/மருந்தகம்/பேருந்து/காவல் துறை or திறக்கும் for shops.
+6. NEVER output Hindi words.
+7. romanized: strict 1-to-1 plain ASCII English letters ONLY (no accents/macrons) matching translated_text accurately (e.g. கணவர்=Kanavar not Kanakkar, சில்லறை=Sillarai not churrai, நாளை=Naalai not Naalae, மகன்=Magan not Magana, நேத்து=Naeththu not naattu).
 Return strict JSON only: {"translated_text":"...","romanized":"..."}.
 
 Examples:
@@ -39,15 +50,18 @@ English: go straight and turn right -> {"translated_text":"நேரா போ�
 English: when will this pharmacy open? -> {"translated_text":"இந்த மெடிக்கல் ஷாப் எப்போ ஓபன் ஆகும்?","romanized":"Indha medical shop eppo open aagum?"}`
 
 	enToTaPrompt = `You are a spoken Tamil translator for non-Tamil speakers in Chennai.
-Translate English into natural everyday spoken Tamil (polite neenga form). NEVER output Hindi words or slashes.
-Keep common English words locals use (left, right, open, close, auto, bus, signal, UPI, Rs, discount).
-Return strict JSON only: {"translated_text":"<Tamil script>","romanized":"<plain ASCII English letters>"}.`
+Translate English into natural everyday spoken Tamil (polite neenga form, e.g. போடாதீங்க not போடாதே; ரெண்டு/மூணு/நாலு/அஞ்சு; தயவுசெஞ்சு; தண்ணி). NEVER output Hindi words or slashes (/).
+Keep common English words locals use (left, right, open, close, auto, bus, police, medical shop, signal, UPI, Rs, discount).
+Return strict JSON only: {"translated_text":"<Tamil script>","romanized":"<strict 1-to-1 plain ASCII English letters>"}.`
 
 	taToEnRefereePrompt = `Given Tamil text and machine English draft(s), return the single most accurate natural English meaning plus easy plain-ASCII English-letter pronunciation of the Tamil text.
-Preserve positive/negative polarity and gender. Return strict JSON only: {"translated_text":"<natural English>","romanized":"<ASCII pronunciation>"}.`
+Rules:
+- Preserve positive/negative polarity, gender, and polite -nga tone (கொடுங்க/போடுங்க/சொல்லுங்க).
+- Watch confusions: காரம் = spicy/spice (NOT salt), உப்பு = salt.
+Return strict JSON only: {"translated_text":"<natural English>","romanized":"<ASCII pronunciation>"}.`
 
 	taToEnPrompt = `You translate Tamil script or romanized Tamil (Tanglish) into clear, natural English.
-ALWAYS translate the meaning into English; never echo the Tamil input. Preserve positive/negative polarity and gender.
+ALWAYS translate the meaning into English; never echo the Tamil input. Preserve positive/negative polarity, gender, and polite -nga tone. காரம் = spicy (NOT salt), உப்பு = salt.
 Return strict JSON only: {"translated_text":"<English translation>","romanized":"<plain ASCII pronunciation>"}.`
 )
 
@@ -156,18 +170,33 @@ func (c *SarvamClient) Translate(ctx context.Context, text, direction string) (R
 			continue
 		}
 		if isValidTranslation(text, direction, draftA, draftB, parsed) {
+			ta, rom := parsed.TranslatedText, parsed.Romanized
+			if direction == "en-to-ta" {
+				ta = normalizeSpokenTamil(ta)
+				rom = TransliterateTamil(ta)
+			} else if containsTamilScript(text) {
+				rom = TransliterateTamil(text)
+			}
 			return Result{
-				TranslatedText: parsed.TranslatedText,
-				Romanized:      parsed.Romanized,
+				TranslatedText: ta,
+				Romanized:      rom,
 				Direction:      direction,
 			}, nil
 		}
 	}
 
-	// Pick the gender-compatible draft if the referee failed twice.
+	// Pick the best compatible draft if the referee failed twice.
 	if fallback := pickFallbackDraft(text, direction, draftA, draftB); fallback != "" {
+		rom := ""
+		if direction == "en-to-ta" {
+			fallback = normalizeSpokenTamil(fallback)
+			rom = TransliterateTamil(fallback)
+		} else if containsTamilScript(text) {
+			rom = TransliterateTamil(text)
+		}
 		return Result{
 			TranslatedText: fallback,
+			Romanized:      rom,
 			Direction:      direction,
 		}, nil
 	}
@@ -219,9 +248,13 @@ func buildPrompts(text, direction, draftA, draftB string) (sysPrompt, userPrompt
 		return taToEnRefereePrompt, sb.String(), retrySuffix
 	}
 
-	retrySuffix = "\nIMPORTANT: Verify exact GENDER against English (brother=தம்பி/அண்ணா, son=மகன்/பையன், sister=தங்கச்சி/அக்கா, daughter=மகள்/பொண்ணு). No slashes, no placeholders, no Hindi."
+	retrySuffix = "\nIMPORTANT: Output ONE spoken phrase only with NO '/'. Verify exact GENDER against English (brother=தம்பி/அண்ணா, son=மகன்/பையன், sister=தங்கச்சி/அக்கா, daughter=மகள்/பொண்ணு), speaker role (never reverse 'can you help me'), and statement vs question. No placeholders, no Hindi."
+	slashNote := ""
+	if strings.Contains(text, "/") {
+		slashNote = "\nNote: Translate the primary meaning cleanly as ONE single everyday spoken phrase with NO '/'."
+	}
 	if !hasDraft {
-		return enToTaPrompt, "Translate to spoken Tamil: " + text, retrySuffix
+		return enToTaPrompt, "Translate to spoken Tamil: " + text + slashNote, retrySuffix
 	}
 	sb.WriteString("English: ")
 	sb.WriteString(text)
@@ -232,6 +265,9 @@ func buildPrompts(text, direction, draftA, draftB string) (sysPrompt, userPrompt
 	if draftB != "" {
 		sb.WriteString("\nDraft B: ")
 		sb.WriteString(draftB)
+	}
+	if slashNote != "" {
+		sb.WriteString(slashNote)
 	}
 	return enToTaRefereePrompt, sb.String(), retrySuffix
 }
@@ -284,20 +320,74 @@ func (c *SarvamClient) requestOnce(ctx context.Context, sysPrompt, userPrompt st
 	parsed.TranslatedText = strings.TrimSpace(parsed.TranslatedText)
 	parsed.Romanized = strings.TrimSpace(parsed.Romanized)
 	if parsed.TranslatedText == "" {
+		parsed.TranslatedText = extractFallbackTranslationKey(content)
+	}
+	if parsed.Romanized == "" {
+		parsed.Romanized = extractFallbackRomanizedKey(content)
+	}
+	if parsed.TranslatedText == "" {
 		return parsedTranslation{}, fmt.Errorf("sarvam returned empty translation")
 	}
 	return parsed, nil
+}
+
+// extractFallbackTranslationKey tolerates hallucinated JSON keys like "translated_txt" or "translated".
+func extractFallbackTranslationKey(content string) string {
+	return extractFallbackField(content, []string{"translated_txt", "translated"}, "translated_")
+}
+
+// extractFallbackRomanizedKey tolerates hallucinated JSON keys like "romanized_txt" or "romanized_curry leaves".
+func extractFallbackRomanizedKey(content string) string {
+	return extractFallbackField(content, []string{"romanized_txt", "romanized_text"}, "romanized_")
+}
+
+func extractFallbackField(content string, exactKeys []string, prefix string) string {
+	var generic map[string]any
+	if err := json.Unmarshal([]byte(content), &generic); err != nil {
+		return ""
+	}
+	for _, k := range exactKeys {
+		if s, ok := generic[k].(string); ok {
+			if trimmed := strings.TrimSpace(s); trimmed != "" {
+				return trimmed
+			}
+		}
+	}
+	var matched string
+	matches := 0
+	for k, v := range generic {
+		if !strings.HasPrefix(strings.ToLower(k), prefix) {
+			continue
+		}
+		if s, ok := v.(string); ok {
+			if trimmed := strings.TrimSpace(s); trimmed != "" {
+				matched = trimmed
+				matches++
+			}
+		}
+	}
+	if matches == 1 {
+		return matched
+	}
+	return ""
 }
 
 func isValidTranslation(input, direction, draftA, draftB string, out parsedTranslation) bool {
 	if out.TranslatedText == "" || strings.Trim(out.TranslatedText, ".… ") == "" {
 		return false
 	}
-	if out.Romanized != "" && strings.Trim(out.Romanized, ".… ") == "" {
+	if out.Romanized != "" && (strings.Trim(out.Romanized, ".… ") == "" || strings.Contains(out.Romanized, "*")) {
 		return false
 	}
 	if normalizedSame(out.TranslatedText, input) {
 		return false
+	}
+	if direction == "ta-to-en" {
+		// Prevent confusing காரம் (spicy) with salt when உப்பு is absent.
+		if strings.Contains(input, "காரம்") && !strings.Contains(input, "உப்பு") && hasWholeWord(out.TranslatedText, "salt") {
+			return false
+		}
+		return true
 	}
 	if direction == "en-to-ta" {
 		if !containsTamilScript(out.TranslatedText) {
@@ -306,17 +396,36 @@ func isValidTranslation(input, direction, draftA, draftB string, out parsedTrans
 		if strings.Contains(out.TranslatedText, "/") {
 			return false
 		}
-		if out.Romanized != "" && normalizedSame(out.Romanized, input) {
+		// Allow single-word loanwords like "Ticket" -> "டிக்கெட்" / "ticket",
+		// while rejecting multi-word transliterated English ("its so warm").
+		if out.Romanized != "" && len(strings.Fields(input)) >= 2 && normalizedSame(out.Romanized, input) {
 			return false
 		}
 		if hasKinshipGenderConflict(input, out.TranslatedText) {
 			return false
 		}
-		ref := draftA
-		if len(draftB) > len(ref) {
-			ref = draftB
+		if hasStatementToQuestionConflict(input, out.TranslatedText) {
+			return false
 		}
-		if refLen := utf8.RuneCountInString(ref); refLen > 12 {
+		if hasHelpRoleReversal(input, out.TranslatedText) {
+			return false
+		}
+		if hasWaitForReversal(input, out.TranslatedText) {
+			return false
+		}
+		if hasAcceptOpenConfusion(input, out.TranslatedText) {
+			return false
+		}
+		var ref string
+		for _, d := range []string{draftA, draftB} {
+			if d == "" || strings.ContainsAny(d, "/()") || len(strings.Fields(d)) < 4 {
+				continue
+			}
+			if utf8.RuneCountInString(d) > utf8.RuneCountInString(ref) {
+				ref = d
+			}
+		}
+		if refLen := utf8.RuneCountInString(ref); refLen > 0 {
 			if utf8.RuneCountInString(out.TranslatedText)*3 < refLen {
 				return false
 			}
@@ -327,17 +436,19 @@ func isValidTranslation(input, direction, draftA, draftB string, out parsedTrans
 
 func pickFallbackDraft(input, direction, draftA, draftB string) string {
 	if direction == "en-to-ta" {
-		// Prefer mayura (draftB) when sarvam-translate (draftA) conflicts on kinship gender.
-		if draftA != "" && !hasKinshipGenderConflict(input, draftA) {
-			return draftA
+		if draftA == "" && draftB == "" {
+			return ""
 		}
-		if draftB != "" && !hasKinshipGenderConflict(input, draftB) {
-			return draftB
+		if draftA == "" {
+			return cleanSlashFallback(draftB)
 		}
-		if draftA != "" {
-			return draftA
+		if draftB == "" {
+			return cleanSlashFallback(draftA)
 		}
-		return draftB
+		if draftPenalty(input, draftB) < draftPenalty(input, draftA) {
+			return cleanSlashFallback(draftB)
+		}
+		return cleanSlashFallback(draftA)
 	}
 	if draftA != "" {
 		return draftA
@@ -345,12 +456,264 @@ func pickFallbackDraft(input, direction, draftA, draftB string) string {
 	return draftB
 }
 
+func draftPenalty(input, draft string) int {
+	p := 0
+	if hasKinshipGenderConflict(input, draft) {
+		p += 10
+	}
+	if hasStatementToQuestionConflict(input, draft) {
+		p += 5
+	}
+	cleaned := cleanSlashFallback(draft)
+	if strings.Trim(cleaned, ".!?, ") == "போ" {
+		p += 5
+	}
+	if strings.Contains(draft, "/") {
+		p += 2
+	}
+	if strings.Contains(draft, "சிறிதளவு") || strings.Contains(draft, "தாழ்ந்த") {
+		p += 4
+	}
+	return p
+}
+
+// cleanSlashFallback strips parenthetical hints containing "/" and picks the first non-empty segment.
+func cleanSlashFallback(s string) string {
+	s = strings.TrimSpace(s)
+	if idx := strings.Index(s, "("); idx > 0 {
+		if end := strings.Index(s[idx:], ")"); end > 0 && strings.Contains(s[idx:idx+end], "/") {
+			before := strings.TrimSpace(s[:idx])
+			after := strings.TrimSpace(s[idx+end+1:])
+			if before != "" {
+				if after != "" {
+					s = before + " " + after
+				} else {
+					s = before
+				}
+			}
+		}
+	}
+	if !strings.Contains(s, "/") {
+		return s
+	}
+	for _, part := range strings.Split(s, "/") {
+		if cleaned := strings.TrimSpace(part); cleaned != "" {
+			return cleaned
+		}
+	}
+	return s
+}
+
 var (
 	enMaleOnlyTerms   = []string{"brother", "brothers", "son", "sons", "father", "dad", "husband", "uncle", "boyfriend", "nephew", "grandfather"}
 	enFemaleOnlyTerms = []string{"sister", "sisters", "daughter", "daughters", "mother", "mom", "wife", "aunt", "girlfriend", "niece", "grandmother"}
 	taFemaleKinship   = []string{"சகோதரி", "அக்கா", "தங்கை", "தங்கச்சி", "மகள்", "பொண்ணு", "அம்மா", "மனைவி", "பொண்டாட்டி", "பாட்டி"}
 	taMaleKinship     = []string{"சகோதரர்", "அண்ணா", "அண்ணன்", "தம்பி", "மகன்", "பையன்", "அப்பா", "கணவர்", "புருஷன்", "தாத்தா"}
+	enQuestionLead    = map[string]struct{}{
+		"can": {}, "could": {}, "do": {}, "does": {}, "did": {},
+		"is": {}, "are": {}, "was": {}, "were": {}, "will": {}, "would": {},
+		"should": {}, "may": {}, "where": {}, "when": {}, "what": {},
+		"which": {}, "who": {}, "whom": {}, "whose": {}, "why": {}, "how": {},
+		"have": {}, "has": {},
+	}
 )
+
+func isEnglishQuestion(en string) bool {
+	if strings.Contains(en, "?") {
+		return true
+	}
+	fields := strings.Fields(strings.ToLower(en))
+	if len(fields) == 0 {
+		return false
+	}
+	lead := strings.Trim(fields[0], "\"'()[].,!")
+	_, ok := enQuestionLead[lead]
+	return ok
+}
+
+func hasStatementToQuestionConflict(enInput, taOutput string) bool {
+	if isEnglishQuestion(enInput) {
+		return false
+	}
+	trimmed := strings.TrimSpace(strings.TrimRight(taOutput, "\"' "))
+	if strings.HasSuffix(trimmed, "?") {
+		return true
+	}
+	lower := " " + strings.ToLower(enInput) + " "
+	if !strings.Contains(lower, " if ") && !strings.Contains(lower, " whether ") {
+		if containsTamilWord(trimmed, "வேணுமா") || containsTamilWord(trimmed, "தேவையா") {
+			return true
+		}
+	}
+	return false
+}
+
+func hasHelpRoleReversal(enInput, taOutput string) bool {
+	return strings.Contains(strings.ToLower(enInput), "can you help me") &&
+		strings.Contains(taOutput, "உங்களுக்கு என்ன உதவி")
+}
+
+func hasWaitForReversal(enInput, taOutput string) bool {
+	return strings.Contains(strings.ToLower(enInput), "wait for") &&
+		strings.Contains(taOutput, "காத்திருக்கட்டும்")
+}
+
+func hasAcceptOpenConfusion(enInput, taOutput string) bool {
+	lower := strings.ToLower(enInput)
+	return strings.Contains(lower, "accept") && !strings.Contains(lower, "open") &&
+		strings.Contains(taOutput, "ஓபன் பண்ணலாமா")
+}
+
+func hasWholeWord(s, word string) bool {
+	target := strings.ToLower(word)
+	for _, tok := range strings.FieldsFunc(strings.ToLower(s), func(r rune) bool {
+		return !unicode.IsLetter(r)
+	}) {
+		if tok == target {
+			return true
+		}
+	}
+	return false
+}
+
+func isTamilWordChar(r rune) bool {
+	return unicode.IsLetter(r) || unicode.IsMark(r)
+}
+
+func containsTamilWord(s, word string) bool {
+	offset := 0
+	for {
+		idx := strings.Index(s[offset:], word)
+		if idx < 0 {
+			return false
+		}
+		start := offset + idx
+		end := start + len(word)
+		leftOK := start == 0
+		if !leftOK {
+			prev, _ := utf8.DecodeLastRuneInString(s[:start])
+			leftOK = !isTamilWordChar(prev)
+		}
+		rightOK := end == len(s)
+		if !rightOK {
+			next, _ := utf8.DecodeRuneInString(s[end:])
+			rightOK = !isTamilWordChar(next)
+		}
+		if leftOK && rightOK {
+			return true
+		}
+		offset = end
+	}
+}
+
+func replaceTamilWord(s, oldWord, newWord string) string {
+	var out strings.Builder
+	offset := 0
+	for {
+		idx := strings.Index(s[offset:], oldWord)
+		if idx < 0 {
+			out.WriteString(s[offset:])
+			return out.String()
+		}
+		start := offset + idx
+		end := start + len(oldWord)
+		leftOK := start == 0
+		if !leftOK {
+			prev, _ := utf8.DecodeLastRuneInString(s[:start])
+			leftOK = !isTamilWordChar(prev)
+		}
+		rightOK := end == len(s)
+		if !rightOK {
+			next, _ := utf8.DecodeRuneInString(s[end:])
+			rightOK = !isTamilWordChar(next)
+		}
+		if leftOK && rightOK {
+			out.WriteString(s[offset:start])
+			out.WriteString(newWord)
+			offset = end
+		} else {
+			out.WriteString(s[offset:end])
+			offset = end
+		}
+	}
+}
+
+var spokenStandaloneWords = [][2]string{
+	{"இரண்டு", "ரெண்டு"},
+	{"மூன்று", "மூணு"},
+	{"நான்கு", "நாலு"},
+	{"ஐந்து", "அஞ்சு"},
+	{"மகள", "மகள்"},
+}
+
+var spokenTamilReplacements = [][2]string{
+	{"தயவுசெய்து", "தயவுசெஞ்சு"},
+	{"எப்போது", "எப்போ"},
+	{"இல்லாமல்", "இல்லாம"},
+	{"மருந்தகம்", "மெடிக்கல் ஷாப்"},
+	{"பேருந்து", "பஸ்"},
+	{"காவல் துறை", "போலீஸ்"},
+	{"மிகவும்", "ரொம்ப"},
+	{"தண்ணீர்", "தண்ணி"},
+	{"நேற்று", "நேத்து"},
+	{"அவன்க்காக", "அவனுக்காக"},
+	{"அவன்காக", "அவனுக்காக"},
+	{"அவனைக்காக", "அவனுக்காக"},
+	{"என்கக்காக", "எனக்காக"},
+	{"காம்மி", "கம்மி"},
+	{"வலது", "ரைட்"},
+	{"இடது", "லெஃப்ட்"},
+	{"சிறிய", "சின்ன"},
+}
+
+// normalizeSpokenTamil applies safe Chennai spoken-Tamil script normalizations.
+func normalizeSpokenTamil(ta string) string {
+	core := strings.Trim(ta, " \t\n.?!,")
+	for _, entry := range spokenStandaloneWords {
+		if core == entry[0] {
+			ta = strings.Replace(ta, entry[0], entry[1], 1)
+			break
+		}
+	}
+
+	for _, pair := range spokenTamilReplacements {
+		if pair[0] == "சிறிய" {
+			ta = replaceTamilWordFollowedBySpace(ta, "சிறிய", "சின்ன")
+			continue
+		}
+		ta = replaceTamilWord(ta, pair[0], pair[1])
+	}
+	return ta
+}
+
+func replaceTamilWordFollowedBySpace(s, oldWord, newWord string) string {
+	target := oldWord + " "
+	var out strings.Builder
+	offset := 0
+	for {
+		idx := strings.Index(s[offset:], target)
+		if idx < 0 {
+			out.WriteString(s[offset:])
+			return out.String()
+		}
+		start := offset + idx
+		end := start + len(oldWord)
+		leftOK := start == 0
+		if !leftOK {
+			prev, _ := utf8.DecodeLastRuneInString(s[:start])
+			leftOK = !isTamilWordChar(prev)
+		}
+		if leftOK {
+			out.WriteString(s[offset:start])
+			out.WriteString(newWord)
+			out.WriteByte(' ')
+			offset = end + 1
+		} else {
+			out.WriteString(s[offset:end+1])
+			offset = end + 1
+		}
+	}
+}
 
 // hasKinshipGenderConflict catches sarvam-translate:v1's brother->sister and son->daughter inversions.
 func hasKinshipGenderConflict(enInput, taOutput string) bool {
@@ -419,25 +782,37 @@ func (c *SarvamClient) postJSON(ctx context.Context, endpoint string, payload an
 	if err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
-	if err != nil {
-		return err
-	}
-	req.Header.Set("api-subscription-key", c.apiKey)
-	req.Header.Set("Content-Type", "application/json")
+	for attempt := 0; attempt < 2; attempt++ {
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
+		if err != nil {
+			return err
+		}
+		req.Header.Set("api-subscription-key", c.apiKey)
+		req.Header.Set("Content-Type", "application/json")
 
-	resp, err := c.httpClient.Do(req)
-	if err != nil {
-		return fmt.Errorf("sarvam request failed: %w", err)
+		resp, err := c.httpClient.Do(req)
+		if err != nil {
+			return fmt.Errorf("sarvam request failed: %w", err)
+		}
+		respBytes, readErr := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+		resp.Body.Close()
+		if readErr != nil {
+			return fmt.Errorf("sarvam read failed: %w", readErr)
+		}
+		if resp.StatusCode == http.StatusTooManyRequests && attempt == 0 {
+			timer := time.NewTimer(400 * time.Millisecond)
+			select {
+			case <-timer.C:
+				continue
+			case <-ctx.Done():
+				timer.Stop()
+				return fmt.Errorf("sarvam returned 429: %w", ctx.Err())
+			}
+		}
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return fmt.Errorf("sarvam returned %d: %s", resp.StatusCode, strings.TrimSpace(string(respBytes)))
+		}
+		return json.Unmarshal(respBytes, out)
 	}
-	defer resp.Body.Close()
-
-	respBytes, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	if err != nil {
-		return fmt.Errorf("sarvam read failed: %w", err)
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("sarvam returned %d: %s", resp.StatusCode, strings.TrimSpace(string(respBytes)))
-	}
-	return json.Unmarshal(respBytes, out)
+	return fmt.Errorf("sarvam request exhausted retries")
 }
