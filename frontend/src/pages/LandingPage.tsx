@@ -203,8 +203,14 @@ export function LandingPage() {
             ))}
           </h1>
 
+          <p className="pt-display mt-2.5 text-xs font-extrabold tracking-[0.06em] text-[#0d4f20]/90 sm:mt-3 sm:text-sm">
+            English to Tamil{" "}
+            <span className="mx-1 opacity-60" aria-hidden="true">•</span>{" "}
+            Tamil to English
+          </p>
+
           {/* Highlighted Translator Box directly in the Hero */}
-          <div className="pt-hero-sticker mt-4 w-full max-w-3xl text-left sm:mt-5">
+          <div className="pt-hero-sticker mt-3 w-full max-w-3xl text-left sm:mt-4">
             <TranslateCard
               words={vocab.words}
               phrases={vocab.phrases}

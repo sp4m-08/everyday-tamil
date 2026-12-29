@@ -220,3 +220,6 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-28 — Switch Support Modal to Razorpay.me (UPI / Cards)
 - Replaced the personal UPI QR / `upi://pay` flow in `SupportButton.tsx` with verified merchant checkout **`https://razorpay.me/@everydaytamil`** (GPay, PhonePe, Paytm, cards, netbanking) alongside the international Buy Me a Coffee fallback.
 - Removed `frontend/public/upi-qr.jpg` and its `nginx.conf` rule so the personal UPI ID (`roysaunok@okaxis`) is no longer exposed publicly.
+
+## 2026-12-29 — Add Translation Direction Caption Under Hero Title
+- Added `English to Tamil • Tamil to English` caption directly beneath the `EVERYDAY SPOKEN TAMIL` heading in `frontend/src/pages/LandingPage.tsx`.
