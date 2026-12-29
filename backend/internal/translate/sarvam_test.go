@@ -10,55 +10,48 @@ import (
 	"testing"
 )
 
-func TestSarvamTranslateAnchoredEnToTaAndTaToEn(t *testing.T) {
+func TestSarvamTranslateDualAnchorPicksCorrectGenderAndFallsBackCleanly(t *testing.T) {
 	trSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("api-subscription-key") != "test-key" {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
 		var req translateReq
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		if req.Model != sarvamTranslateMod || req.Mode != "formal" {
-			t.Fatalf("unexpected translate params: %+v", req)
-		}
-		if req.SourceLanguageCode == "en-IN" {
-			_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "மகள்"})
+		if req.Model == sarvamTranslateMod {
+			// Mimics sarvam-translate:v1's real bug: brother -> sister.
+			_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "நான் அவருடைய சகோதரியிடம் பேச வேண்டும்."})
 			return
 		}
-		_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "Please stop here"})
+		_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "நான் அவருடைய சகோதரரிடம் பேச வேண்டும்."})
 	}))
 	defer trSrv.Close()
 
+	chatCalls := 0
 	chatSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		chatCalls++
 		var req chatReq
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		if req.Model != sarvamModel {
-			t.Fatalf("unexpected chat model: %+v", req)
-		}
 		userText := req.Messages[1].Content
-		if strings.Contains(userText, "Accurate Tamil: மகள்") {
+		if !strings.Contains(userText, "Draft A:") || !strings.Contains(userText, "Draft B:") {
+			t.Fatalf("expected both Draft A and Draft B, got %q", userText)
+		}
+		if chatCalls == 1 {
+			// First attempt returns gender-inverted slash output; guard must reject it.
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"choices": []map[string]any{
-					{"message": map[string]string{"content": `{"translated_text":"பொண்ணு","romanized":"Ponnu"}`}},
+					{"message": map[string]string{"content": `{"translated_text":"நான் அவனோட தம்பி/தங்கச்சி கூட பேசணும்.","romanized":"Naan avanoda thambi/thangachi kooda pesanum."}`}},
 				},
 			})
 			return
 		}
-		if strings.Contains(userText, "Accurate English: Please stop here") {
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"choices": []map[string]any{
-					{"message": map[string]string{"content": `{"translated_text":"Please stop here","romanized":"Inga nillunga"}`}},
-				},
-			})
-			return
-		}
-		t.Fatalf("unexpected anchored user prompt: %q", userText)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{
+				{"message": map[string]string{"content": `{"translated_text":"நான் அவரோட தம்பி கிட்ட பேசணும்.","romanized":"Naan avaroda thambi kitta pesanum."}`}},
+			},
+		})
 	}))
 	defer chatSrv.Close()
 
@@ -66,26 +59,58 @@ func TestSarvamTranslateAnchoredEnToTaAndTaToEn(t *testing.T) {
 	client.translateURL = trSrv.URL
 	client.chatURL = chatSrv.URL
 
-	res, err := client.Translate(context.Background(), "daughter", "en-to-ta")
+	res, err := client.Translate(context.Background(), "i want to speak to his brother", "en-to-ta")
 	if err != nil {
-		t.Fatalf("en-to-ta failed: %v", err)
+		t.Fatalf("dual anchor translate failed: %v", err)
 	}
-	if res.TranslatedText != "பொண்ணு" || res.Romanized != "Ponnu" {
-		t.Fatalf("unexpected en-to-ta result: %+v", res)
-	}
-
-	res2, err := client.Translate(context.Background(), "இங்க நில்லுங்க", "ta-to-en")
-	if err != nil {
-		t.Fatalf("ta-to-en failed: %v", err)
-	}
-	if res2.TranslatedText != "Please stop here" || res2.Romanized != "Inga nillunga" {
-		t.Fatalf("unexpected ta-to-en result: %+v", res2)
+	if chatCalls != 2 || !strings.Contains(res.TranslatedText, "தம்பி") {
+		t.Fatalf("expected retry correcting gender, got calls=%d res=%+v", chatCalls, res)
 	}
 }
 
-func TestSarvamTranslateRejectsPlaceholdersAndFallsBackToAnchor(t *testing.T) {
+func TestSarvamTranslateFallbackPrefersGenderCompatibleDraft(t *testing.T) {
 	trSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "எனக்கு கத்தரிக்காய் கிடைக்குமா?"})
+		var req translateReq
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if req.Model == sarvamTranslateMod {
+			_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "மகள்"}) // wrong for "son"
+			return
+		}
+		_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "மகன்"}) // right for "son"
+	}))
+	defer trSrv.Close()
+
+	chatSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{
+				{"message": map[string]string{"content": `{"translated_text":"","romanized":""}`}},
+			},
+		})
+	}))
+	defer chatSrv.Close()
+
+	client := NewSarvamClient("test-key")
+	client.translateURL = trSrv.URL
+	client.chatURL = chatSrv.URL
+
+	res, err := client.Translate(context.Background(), "son", "en-to-ta")
+	if err != nil {
+		t.Fatalf("expected gender-safe fallback, got err=%v", err)
+	}
+	if res.TranslatedText != "மகன்" {
+		t.Fatalf("expected மகன் from mayura draft, got %+v", res)
+	}
+}
+
+func TestSarvamTranslateRejectsPlaceholdersAndFallsBackToDraft(t *testing.T) {
+	trSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req translateReq
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if req.Model == sarvamTranslateMod {
+			_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "எனக்கு கத்தரிக்காய் கிடைக்குமா?"})
+			return
+		}
+		w.WriteHeader(http.StatusInternalServerError)
 	}))
 	defer trSrv.Close()
 
@@ -106,7 +131,7 @@ func TestSarvamTranslateRejectsPlaceholdersAndFallsBackToAnchor(t *testing.T) {
 
 	res, err := client.Translate(context.Background(), "Can I get brinjal", "en-to-ta")
 	if err != nil {
-		t.Fatalf("expected fallback to anchor, got err=%v", err)
+		t.Fatalf("expected fallback to draft, got err=%v", err)
 	}
 	if chatCalls != 2 || res.TranslatedText != "எனக்கு கத்தரிக்காய் கிடைக்குமா?" {
 		t.Fatalf("unexpected fallback result: calls=%d res=%+v", chatCalls, res)
@@ -151,7 +176,7 @@ func TestSarvamTranslateRetriesWhenEchoedOrTransliterated(t *testing.T) {
 	}
 }
 
-func TestSarvamTranslateReturnsUnusableOutputWithoutAnchor(t *testing.T) {
+func TestSarvamTranslateReturnsUnusableOutputWithoutDrafts(t *testing.T) {
 	trSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 	}))

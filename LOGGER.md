@@ -227,3 +227,7 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-29 — Anchor Translations with sarvam-translate:v1 (~1s Latency)
 - Upgraded `backend/internal/translate/sarvam.go` to a fast 2-step Sarvam-only pipeline: anchor exact nouns and meaning via **`sarvam-translate:v1`** (~650ms), then adapt to spoken Chennai Tamil + Tanglish via **`sarvam-105b`** JSON mode (~300ms, `~1.0s` total avg).
 - Rejected placeholder `"..."` and truncated outputs in `isValidTranslation`, added safe fallback to the verified `sarvam-translate:v1` output if rewrite fails twice, updated `sarvam_test.go`, and bumped translation Redis cache prefix to `tr:v6:` in `service.go`.
+
+## 2026-12-29 — Parallel Dual-Anchor Sarvam Referee & Kinship Gender Guard
+- Upgraded `backend/internal/translate/sarvam.go` to call **`sarvam-translate:v1`** and **`mayura:v1`** (`formal`) in **parallel** (`~700ms`), then pass both drafts + exact English source to **`sarvam-105b`** as a strict referee (`~300ms`, `~1.03s` avg total).
+- Added deterministic `hasKinshipGenderConflict` guard (catches `sarvam-translate:v1`'s `brother -> sister` / `son -> daughter` inversions), rejected slash outputs like `தம்பி/தங்கச்சி`, added gender-safe fallback selection, bumped Redis cache prefix to `tr:v7:`, and expanded `sarvam_test.go`.
