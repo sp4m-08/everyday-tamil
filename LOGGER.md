@@ -236,3 +236,7 @@ Chronological summary of milestones and changes made throughout the project.
 - Ran 4 rounds of independent live QA (180 initial cases across all 50 words, 50 phrases, kinship/gender, food/veggies, directions, polarity/pronouns, and `ta-to-en` Tamil + Tanglish) → reduced CRITICAL failures from `10` to **`0`**, fallbacks from `23/180` to **`0/29`**, retries from `27/180` to **`1/29`**, and missing/non-ASCII romanization to **`0`** (`~1.15s` avg, `0` errors/429s).
 - Added pure-Go `TransliterateTamil` (`backend/internal/translate/translit.go` + 25 unit tests) so romanized pronunciation is always 0ms, plain-ASCII, and strictly 1-to-1 with Tamil script — eliminating LLM hallucinations like `Vanakkam` for `வெங்காயம்`, `ep-pō`, `Ammoo`, `Kariyapilailai`, and `Avvurudaiya`.
 - Added slash-input prompt/fallback cleanup, JSON fallback key extractors (`translated_*` & `romanized_*`), semantic guards (statement-to-question, `காரம்` ≠ `salt`, `can you help me` role reversal, `accept` ≠ `open`, `wait for` reversal, `*` corruption), safe Chennai spoken-Tamil script normalizer, HTTP 429 retry, and bumped Redis cache prefix to `tr:v10:`.
+
+## 2026-12-30 — Add Google AdSense Verification & ads.txt
+- Added AdSense script (`ca-pub-3463790499016300`) to `frontend/index.html` (inherited by all prerendered routes).
+- Created `frontend/public/ads.txt` (`google.com, pub-3463790499016300, DIRECT, f08c47fec0942fa0`) and added `/ads.txt` cache rule in `frontend/nginx.conf`.
