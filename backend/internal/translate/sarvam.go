@@ -148,6 +148,71 @@ func (c *SarvamClient) Translate(ctx context.Context, text, direction string) (R
 		return Result{}, ErrUnavailable
 	}
 
+	// Translate multi-sentence input sentence-by-sentence in parallel so question words don't bleed across clauses.
+	if parts := splitSentences(text); len(parts) >= 2 && len(parts) <= 4 {
+		results := make([]Result, len(parts))
+		errs := make([]error, len(parts))
+		var wg sync.WaitGroup
+		for i, part := range parts {
+			wg.Add(1)
+			go func(idx int, p string) {
+				defer wg.Done()
+				results[idx], errs[idx] = c.translateSingle(ctx, p, direction)
+			}(i, part)
+		}
+		wg.Wait()
+
+		var taParts, romParts []string
+		for i := range parts {
+			if errs[i] != nil {
+				return c.translateSingle(ctx, text, direction)
+			}
+			taParts = append(taParts, results[i].TranslatedText)
+			if results[i].Romanized != "" {
+				romParts = append(romParts, results[i].Romanized)
+			}
+		}
+		return Result{
+			TranslatedText: strings.Join(taParts, " "),
+			Romanized:      strings.Join(romParts, " "),
+			Direction:      direction,
+		}, nil
+	}
+
+	return c.translateSingle(ctx, text, direction)
+}
+
+func splitSentences(text string) []string {
+	var parts []string
+	var cur strings.Builder
+	for _, r := range text {
+		cur.WriteRune(r)
+		if r == '.' || r == '?' || r == '!' {
+			s := strings.TrimSpace(cur.String())
+			cur.Reset()
+			// Ignore abbreviations like "Rs.", "Mr.", "Dr." at the end of a chunk.
+			if r == '.' {
+				fields := strings.Fields(strings.TrimRight(s, ". "))
+				if len(fields) > 0 && utf8.RuneCountInString(fields[len(fields)-1]) <= 2 {
+					cur.WriteString(s)
+					continue
+				}
+			}
+			parts = append(parts, s)
+		}
+	}
+	if rem := strings.TrimSpace(cur.String()); rem != "" {
+		if len(parts) > 0 && utf8.RuneCountInString(rem) <= 2 {
+			parts[len(parts)-1] += " " + rem
+		} else {
+			parts = append(parts, rem)
+		}
+	}
+	return parts
+}
+
+func (c *SarvamClient) translateSingle(ctx context.Context, text, direction string) (Result, error) {
+
 	var draftA, draftB string
 	if direction == "en-to-ta" {
 		draftA, draftB = c.fetchDualDrafts(ctx, text, "en-IN", "ta-IN", true)
@@ -664,6 +729,27 @@ var spokenTamilReplacements = [][2]string{
 	{"வலது", "ரைட்"},
 	{"இடது", "லெஃப்ட்"},
 	{"சிறிய", "சின்ன"},
+	{"இருக்கிறதா", "இருக்கா"},
+	{"இருக்கிறது", "இருக்கு"},
+	{"இருக்கிறீர்களா", "இருக்கீங்களா"},
+	{"பண்ணுகிறீர்களா", "பண்றீங்களா"},
+	{"செய்கிறீர்களா", "பண்றீங்களா"},
+	{"வருகிறதா", "வருதா"},
+	{"போகிறதா", "போகுதா"},
+	{"வேண்டுமா", "வேணுமா"},
+	{"வேண்டும்", "வேணும்"},
+	{"சொல்லுங்கள்", "சொல்லுங்க"},
+	{"கொடுங்கள்", "கொடுங்க"},
+	{"வாருங்கள்", "வாங்க"},
+	{"இருங்கள்", "இருங்க"},
+	{"பாருங்கள்", "பாருங்க"},
+	{"அவருடைய", "அவரோட"},
+	{"அவனுடைய", "அவனோட"},
+	{"அவளுடைய", "அவளோட"},
+	{"என்னுடைய", "என்னோட"},
+	{"உன்னுடைய", "உன்னோட"},
+	{"உங்களுடைய", "உங்களோட"},
+	{"எங்களுடைய", "எங்களோட"},
 }
 
 // normalizeSpokenTamil applies safe Chennai spoken-Tamil script normalizations.

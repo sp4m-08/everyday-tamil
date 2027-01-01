@@ -129,6 +129,7 @@ export function LearnPage() {
 
   const words = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    const compactNeedle = needle.replace(/-/g, "");
     const filtered = allWords.filter((w) => {
       if (selectedCategory === PINNED_FILTER && !isPinned(`word:${w.id}`)) return false;
       if (selectedCategory && selectedCategory !== PINNED_FILTER && w.category_slug !== selectedCategory) {
@@ -137,8 +138,8 @@ export function LearnPage() {
       if (!needle) return true;
       return (
         w.english.toLowerCase().includes(needle) ||
-        w.romanized.toLowerCase().includes(needle) ||
-        w.pronunciation.toLowerCase().includes(needle) ||
+        w.romanized.toLowerCase().replace(/-/g, "").includes(compactNeedle) ||
+        w.pronunciation.toLowerCase().replace(/-/g, "").includes(compactNeedle) ||
         w.tamil.includes(needle)
       );
     });
@@ -152,6 +153,7 @@ export function LearnPage() {
 
   const phrases = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    const compactNeedle = needle.replace(/-/g, "");
     const filtered = allPhrases.filter((p) => {
       if (selectedCategory === PINNED_FILTER && !isPinned(`phrase:${p.id}`)) return false;
       if (selectedCategory && selectedCategory !== PINNED_FILTER && p.category_slug !== selectedCategory) {
@@ -160,7 +162,7 @@ export function LearnPage() {
       if (!needle) return true;
       return (
         p.english.toLowerCase().includes(needle) ||
-        p.pronunciation.toLowerCase().includes(needle) ||
+        p.pronunciation.toLowerCase().replace(/-/g, "").includes(compactNeedle) ||
         p.tamil.includes(needle)
       );
     });

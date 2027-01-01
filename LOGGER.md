@@ -240,3 +240,9 @@ Chronological summary of milestones and changes made throughout the project.
 ## 2026-12-30 — Add Google AdSense Verification & ads.txt
 - Added AdSense script (`ca-pub-3463790499016300`) to `frontend/index.html` (inherited by all prerendered routes).
 - Created `frontend/public/ads.txt` (`google.com, pub-3463790499016300, DIRECT, f08c47fec0942fa0`) and added `/ads.txt` cache rule in `frontend/nginx.conf`.
+
+## 2027-01-01 — Apply Adam's Builder Review Fixes (All 5 Items)
+- **Multi-sentence splitting (`backend/internal/translate/sarvam.go`):** split 2–4 sentence inputs via `splitSentences` and translate each sentence in parallel so question words (`where` vs `when`) don't bleed across clauses; added `dish`/`dish-la`, `airport`/`airport-ukku`, and `allergy` to `tamilLoanwords` (`translit.go`).
+- **Written → spoken Tamil normalizer (`sarvam.go`):** added `இருக்கிறதா`→`இருக்கா`, `இருக்கிறது`→`இருக்கு`, `வேண்டுமா`/`வேண்டும்`→`வேணுமா`/`வேணும்`, `சொல்லுங்கள்`/`கொடுங்கள்`/`வாருங்கள்`/`இருங்கள்`/`பாருங்கள்`→`-ங்க`, and `-உடைய`→`-ஓட` forms; bumped Redis cache prefix to `tr:v11:` (`service.go`).
+- **Exact phrasebook promotion + `Show` button (`frontend/src/components/LearnTools.tsx`):** serve exact word/phrase matches directly as the main result with instant pre-generated MP3 audio (`0ms`, `0` API calls), and add a full-screen **Show** modal next to **Copy**.
+- **Hyphen-insensitive search (`frontend/src/pages/LearnPage.tsx` & `LearnTools.tsx`):** strip hyphens during search matching so `"evlo"` finds `"ev-LO"` and `"kudunga"` finds `"ku-dun-ga"`.

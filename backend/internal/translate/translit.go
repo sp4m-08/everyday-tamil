@@ -46,6 +46,11 @@ var tamilLoanwords = map[string]string{
 	"ரூ":         "rooba",
 	"ரேட்":       "rate",
 	"சின்ன":      "chinna",
+	"டிஷ்":       "dish",
+	"டிஷ்ல":      "dish-la",
+	"ஏர்போர்ட்":  "airport",
+	"ஏர்போர்ட்டுக்கு": "airport-ukku",
+	"அலர்ஜி":     "allergy",
 }
 
 var tamilIndependentVowels = map[rune]string{

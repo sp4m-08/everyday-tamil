@@ -430,3 +430,64 @@ func TestSarvamPostJSONRetriesOnceOn429(t *testing.T) {
 		t.Fatalf("unexpected retry state: calls=%d resp=%+v", calls, resp)
 	}
 }
+
+func TestSplitSentencesAndWrittenToSpoken(t *testing.T) {
+	parts := splitSentences("does this bus go to the airport? Where should I get down?")
+	if len(parts) != 2 || parts[0] != "does this bus go to the airport?" || parts[1] != "Where should I get down?" {
+		t.Fatalf("unexpected splitSentences: %#v", parts)
+	}
+	single := splitSentences("Give me Rs. 100 please.")
+	if len(single) != 1 {
+		t.Fatalf("expected abbreviation not to split, got %#v", single)
+	}
+	if got := normalizeSpokenTamil("இதில் வேர்க்கடலை இருக்கிறதா? அவருடைய போன் நம்பர் சொல்லுங்கள்."); got != "இதில் வேர்க்கடலை இருக்கா? அவரோட போன் நம்பர் சொல்லுங்க." {
+		t.Fatalf("unexpected written->spoken normalization: %q", got)
+	}
+}
+
+func TestSarvamTranslateMultiSentenceJoinsResults(t *testing.T) {
+	trSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req translateReq
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if strings.Contains(req.Input, "airport") {
+			_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "இந்த பஸ் ஏர்போர்ட்டுக்கு போகுதா?"})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(translateResp{TranslatedText: "நான் எங்க இறங்கணும்?"})
+	}))
+	defer trSrv.Close()
+
+	chatSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req chatReq
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if strings.Contains(req.Messages[1].Content, "airport") {
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"choices": []map[string]any{
+					{"message": map[string]string{"content": `{"translated_text":"இந்த பஸ் ஏர்போர்ட்டுக்கு போகுதா?","romanized":"ignore"}`}},
+				},
+			})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{
+				{"message": map[string]string{"content": `{"translated_text":"நான் எங்க இறங்கணும்?","romanized":"ignore"}`}},
+			},
+		})
+	}))
+	defer chatSrv.Close()
+
+	client := NewSarvamClient("test-key")
+	client.translateURL = trSrv.URL
+	client.chatURL = chatSrv.URL
+
+	res, err := client.Translate(context.Background(), "does this bus go to the airport? Where should I get down?", "en-to-ta")
+	if err != nil {
+		t.Fatalf("multi-sentence translate failed: %v", err)
+	}
+	if !strings.Contains(res.TranslatedText, "எங்க இறங்கணும்?") {
+		t.Fatalf("expected 'எங்க' in second sentence, got %+v", res)
+	}
+	if !strings.Contains(res.Romanized, "airport-ukku") || !strings.Contains(res.Romanized, "enga") {
+		t.Fatalf("unexpected romanized output: %q", res.Romanized)
+	}
+}

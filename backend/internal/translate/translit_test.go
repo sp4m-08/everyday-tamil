@@ -35,6 +35,9 @@ func TestTransliterateTamil(t *testing.T) {
 		{"ஆஃபீஸ் ஃபோன் நம்பர்", "Aafees fon number"},
 		{"யு-டர்ன் எடுங்க.", "U-turn edunga."},
 		{"லக்ஷ்மி", "Lakshmi"},
+		{"இந்த டிஷ்ல வேர்க்கடலை இருக்கா?", "Indha dish-la verkkadalai irukkaa?"},
+		{"ஏர்போர்ட்டுக்கு போகுதா?", "Airport-ukku poguthaa?"},
+		{"அலர்ஜி இருக்கு.", "Allergy irukku."},
 	}
 
 	for _, tc := range cases {

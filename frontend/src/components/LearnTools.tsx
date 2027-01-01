@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowLeftRight,
   BookmarkPlus,
   Check,
   Copy,
   Loader2,
+  Maximize2,
   MessageCircle,
   Mic,
   RotateCcw,
@@ -14,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  resolveApiUrl,
   synthesizeTamilAudio,
   translateText,
   type Phrase,
@@ -21,6 +24,18 @@ import {
   type TranslateResponse,
   type Word,
 } from "../api/client";
+
+function normalizeLookup(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[.,!?;:'"()[\]]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function compactHyphens(s: string): string {
+  return s.toLowerCase().replace(/-/g, "");
+}
 
 interface BrowserSpeechRecognition extends EventTarget {
   lang: string;
@@ -60,6 +75,9 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [savedNote, setSavedNote] = useState(false);
+  const [showOpen, setShowOpen] = useState(false);
+  const [resultAudioUrl, setResultAudioUrl] = useState<string | null>(null);
+  const [resultFromPhrasebook, setResultFromPhrasebook] = useState(false);
   const [listening, setListening] = useState(false);
   const [audioState, setAudioState] = useState<"idle" | "loading" | "playing" | "error">("idle");
   const abortRef = useRef<AbortController | null>(null);
@@ -153,29 +171,24 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
     }
   };
 
+  useEffect(() => {
+    if (!showOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showOpen]);
+
   const localMatches = useMemo(() => {
     const q = input.trim().toLowerCase();
+    const compactQ = compactHyphens(q);
     if (q.length < 2) return [];
     const matches: Array<{ id: string; primary: string; secondary: string; tamil: string }> = [];
-    for (const w of words) {
-      if (
-        w.english.toLowerCase().includes(q) ||
-        w.romanized.toLowerCase().includes(q) ||
-        w.tamil.includes(input.trim())
-      ) {
-        matches.push({
-          id: `w-${w.id}`,
-          primary: direction === "en-to-ta" ? w.pronunciation : w.english,
-          secondary: direction === "en-to-ta" ? `${w.english} · ${w.romanized}` : w.romanized,
-          tamil: w.tamil,
-        });
-      }
-      if (matches.length >= 2) return matches;
-    }
     for (const p of phrases) {
       if (
         p.english.toLowerCase().includes(q) ||
-        p.pronunciation.toLowerCase().includes(q) ||
+        compactHyphens(p.pronunciation).includes(compactQ) ||
         p.tamil.includes(input.trim())
       ) {
         matches.push({
@@ -185,10 +198,75 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
           tamil: p.tamil,
         });
       }
+      if (matches.length >= 2) return matches;
+    }
+    for (const w of words) {
+      if (
+        w.english.toLowerCase().includes(q) ||
+        compactHyphens(w.romanized).includes(compactQ) ||
+        compactHyphens(w.pronunciation).includes(compactQ) ||
+        w.tamil.includes(input.trim())
+      ) {
+        matches.push({
+          id: `w-${w.id}`,
+          primary: direction === "en-to-ta" ? w.pronunciation : w.english,
+          secondary: direction === "en-to-ta" ? `${w.english} · ${w.romanized}` : w.romanized,
+          tamil: w.tamil,
+        });
+      }
       if (matches.length >= 2) break;
     }
     return matches;
   }, [input, words, phrases, direction]);
+
+  const findExactPhrasebookMatch = (trimmed: string, dir: TranslateDirection): { res: TranslateResponse; audioUrl: string } | null => {
+    const norm = normalizeLookup(trimmed);
+    const compact = compactHyphens(norm);
+    if (!norm) return null;
+
+    if (dir === "en-to-ta") {
+      const p = phrases.find((item) => normalizeLookup(item.english) === norm);
+      if (p) {
+        return {
+          res: { translated_text: p.tamil, romanized: p.pronunciation, direction: dir, cached: true },
+          audioUrl: resolveApiUrl(p.audio_url),
+        };
+      }
+      const w = words.find((item) => normalizeLookup(item.english) === norm);
+      if (w) {
+        return {
+          res: { translated_text: w.tamil, romanized: w.pronunciation, direction: dir, cached: true },
+          audioUrl: resolveApiUrl(w.word_audio_url),
+        };
+      }
+      return null;
+    }
+
+    const p = phrases.find(
+      (item) =>
+        normalizeLookup(item.tamil) === norm ||
+        compactHyphens(normalizeLookup(item.pronunciation)) === compact,
+    );
+    if (p) {
+      return {
+        res: { translated_text: p.english, romanized: p.pronunciation, direction: dir, cached: true },
+        audioUrl: resolveApiUrl(p.audio_url),
+      };
+    }
+    const w = words.find(
+      (item) =>
+        normalizeLookup(item.tamil) === norm ||
+        compactHyphens(normalizeLookup(item.romanized)) === compact ||
+        compactHyphens(normalizeLookup(item.pronunciation)) === compact,
+    );
+    if (w) {
+      return {
+        res: { translated_text: w.english, romanized: w.pronunciation, direction: dir, cached: true },
+        audioUrl: resolveApiUrl(w.word_audio_url),
+      };
+    }
+    return null;
+  };
 
   const handleSwap = () => {
     stopSpeech();
@@ -199,6 +277,9 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
       setInput(result.translated_text);
     }
     setResult(null);
+    setResultAudioUrl(null);
+    setResultFromPhrasebook(false);
+    setShowOpen(false);
     setError(null);
   };
 
@@ -207,13 +288,27 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
     if (!trimmed) return;
     stopTts();
     abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
 
-    setLoading(true);
     setError(null);
     setCopied(false);
     setSavedNote(false);
+    setShowOpen(false);
+
+    // Serve exact curated phrasebook matches immediately with pre-generated MP3 audio.
+    const exact = findExactPhrasebookMatch(trimmed, direction);
+    if (exact) {
+      setLoading(false);
+      setResult(exact.res);
+      setResultAudioUrl(exact.audioUrl);
+      setResultFromPhrasebook(true);
+      return;
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoading(true);
+    setResultAudioUrl(null);
+    setResultFromPhrasebook(false);
     try {
       const res = await translateText(trimmed, direction, controller.signal);
       setResult(res);
@@ -253,31 +348,34 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
   }, [result, direction, input]);
 
   const handleToggleAudio = async () => {
-    if (!tamilForAudio) return;
+    if (!tamilForAudio && !resultAudioUrl) return;
     if (audioState === "playing" || audioState === "loading") {
       stopTts();
       return;
     }
 
-    let blobUrl = ttsCacheRef.current.get(tamilForAudio);
-    if (!blobUrl) {
-      const controller = new AbortController();
-      ttsAbortRef.current = controller;
-      setAudioState("loading");
-      try {
-        const blob = await synthesizeTamilAudio(tamilForAudio, controller.signal);
-        blobUrl = URL.createObjectURL(blob);
-        ttsCacheRef.current.set(tamilForAudio, blobUrl);
-      } catch (err: unknown) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setAudioState("error");
-        return;
+    let playUrl = resultAudioUrl;
+    if (!playUrl) {
+      playUrl = ttsCacheRef.current.get(tamilForAudio) ?? null;
+      if (!playUrl) {
+        const controller = new AbortController();
+        ttsAbortRef.current = controller;
+        setAudioState("loading");
+        try {
+          const blob = await synthesizeTamilAudio(tamilForAudio, controller.signal);
+          playUrl = URL.createObjectURL(blob);
+          ttsCacheRef.current.set(tamilForAudio, playUrl);
+        } catch (err: unknown) {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          setAudioState("error");
+          return;
+        }
       }
     }
 
     const audio = audioRef.current ?? new Audio();
     audioRef.current = audio;
-    audio.src = blobUrl;
+    audio.src = playUrl;
     audio.onplaying = () => setAudioState("playing");
     audio.onended = () => setAudioState("idle");
     audio.onerror = () => setAudioState("error");
@@ -432,6 +530,9 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
                   stopTts();
                   setInput("");
                   setResult(null);
+                  setResultAudioUrl(null);
+                  setResultFromPhrasebook(false);
+                  setShowOpen(false);
                   setError(null);
                 }}
                 className="cursor-pointer rounded-full border-2 border-[#0d4f20] bg-[#fffaf0] px-3 py-1 text-xs font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]/50"
@@ -480,6 +581,11 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
                   <p className="text-sm font-semibold text-[#0d4f20]/85 break-words sm:text-base">
                     {result.translated_text}
                   </p>
+                  {resultFromPhrasebook && (
+                    <span className="inline-block rounded-full border border-[#0d4f20]/30 bg-[#c9f227]/60 px-2 py-0.5 text-[10px] font-extrabold tracking-[0.04em] text-[#0d4f20] uppercase">
+                      From phrasebook · Instant audio
+                    </span>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-1">
@@ -563,6 +669,15 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
             </button>
             <button
               type="button"
+              onClick={() => setShowOpen(true)}
+              aria-haspopup="dialog"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#ffd51f] px-3 py-1 text-[11px] font-extrabold text-[#3b1d0a] hover:bg-[#c9f227]"
+            >
+              <Maximize2 className="h-3 w-3" aria-hidden="true" />
+              <span>Show</span>
+            </button>
+            <button
+              type="button"
               onClick={handleAddNote}
               className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0d4f20] bg-[#c9f227] px-3 py-1 text-[11px] font-extrabold text-[#0d4f20] hover:bg-[#ffd51f]"
             >
@@ -577,7 +692,74 @@ export function TranslateCard({ words, phrases, autoFocus = false, onSaveToNotes
         </div>
       )}
 
-      {localMatches.length > 0 && (
+      {showOpen &&
+        result &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="translate-show-title"
+            onClick={() => setShowOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d4f20]/70 p-4 backdrop-blur-xs"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="pt-card relative max-h-[90dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-3xl bg-[#fffaf0] p-5 text-center shadow-[0_10px_0_#0d4f20] sm:p-8"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="rounded-full border-2 border-[#0d4f20] bg-[#c9f227] px-3 py-1 text-xs font-extrabold tracking-[0.05em] text-[#0d4f20] uppercase">
+                  Show Local
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowOpen(false)}
+                  aria-label="Close Show card"
+                  className="cursor-pointer rounded-full border-2 border-[#0d4f20] bg-[#fffdf4] p-2 text-[#0d4f20] shadow-[0_3px_0_#0d4f20] transition-transform hover:-translate-y-0.5 hover:bg-[#ffd51f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b1d0a]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-6 rounded-2xl border-[2.5px] border-[#0d4f20] bg-white px-4 py-6 sm:px-6 sm:py-8">
+                {result.romanized && (
+                  <div className="inline-block rounded-xl border-2 border-[#0d4f20] bg-[#ffd51f] px-4 py-1.5 text-[clamp(22px,5.5vw,34px)] font-extrabold leading-tight text-[#3b1d0a] break-words">
+                    {result.romanized}
+                  </div>
+                )}
+                <h2
+                  id="translate-show-title"
+                  className="mt-3 text-xl font-extrabold text-[#0d4f20] break-words sm:text-2xl"
+                >
+                  {direction === "en-to-ta" ? input.trim() : result.translated_text}
+                </h2>
+              </div>
+
+              <p className="mt-4 text-lg font-semibold text-[#0d4f20]/85 break-words sm:text-xl">
+                {direction === "en-to-ta" ? result.translated_text : input.trim()}
+              </p>
+
+              {(tamilForAudio || resultAudioUrl) && (
+                <div className="mt-5 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleAudio()}
+                    className="pt-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-extrabold"
+                  >
+                    {audioState === "loading" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    <span>{audioState === "playing" ? "Stop Audio" : "Play Audio"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {!resultFromPhrasebook && localMatches.length > 0 && (
         <div className="mt-3 space-y-1.5 border-t-2 border-dashed border-[#0d4f20]/15 pt-2.5">
           <p className="text-[11px] font-extrabold tracking-[0.05em] text-[#7c3510] uppercase">
             Instant match from Everyday Tamil

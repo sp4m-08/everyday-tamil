@@ -81,4 +81,59 @@ describe("TranslateCard speech-to-text", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(res.romanized).toBe("Inga nillunga");
   });
+
+  it("promotes exact phrasebook matches with instant audio, opens Show modal, and matches hyphenated pronunciation", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const phrases = [
+      {
+        id: 1,
+        category_id: 1,
+        category_slug: "shopping",
+        category_name: "Shopping",
+        position: 1,
+        english: "How much is this?",
+        tamil: "இது எவ்ளோ?",
+        pronunciation: "i-dhu ev-LO?",
+        audio_url: "/audio/phrase-1.mp3",
+        verified: true,
+      },
+      {
+        id: 2,
+        category_id: 1,
+        category_slug: "food",
+        category_name: "Food",
+        position: 2,
+        english: "Please give water",
+        tamil: "தண்ணி குடுங்க",
+        pronunciation: "THAN-nee ku-dun-ga",
+        audio_url: "/audio/phrase-2.mp3",
+        verified: true,
+      },
+    ];
+
+    render(<TranslateCard words={[]} phrases={phrases} onSaveToNotes={vi.fn()} />);
+
+    const input = screen.getByLabelText(/what do you want to say/i);
+    // Hyphen-insensitive instant match
+    fireEvent.change(input, { target: { value: "evlo" } });
+    expect(screen.getByText("i-dhu ev-LO?")).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: "kudunga" } });
+    expect(screen.getByText("THAN-nee ku-dun-ga")).toBeTruthy();
+
+    // Exact phrasebook match served directly without hitting API
+    fireEvent.change(input, { target: { value: "how much is this" } });
+    fireEvent.click(screen.getByRole("button", { name: /say in tamil/i }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByText("From phrasebook · Instant audio")).toBeTruthy();
+    expect(screen.getByText("i-dhu ev-LO?")).toBeTruthy();
+
+    // Full-screen Show modal opens & closes on Escape
+    fireEvent.click(screen.getByRole("button", { name: /^show$/i }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });
