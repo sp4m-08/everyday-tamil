@@ -246,3 +246,7 @@ Chronological summary of milestones and changes made throughout the project.
 - **Written → spoken Tamil normalizer (`sarvam.go`):** added `இருக்கிறதா`→`இருக்கா`, `இருக்கிறது`→`இருக்கு`, `வேண்டுமா`/`வேண்டும்`→`வேணுமா`/`வேணும்`, `சொல்லுங்கள்`/`கொடுங்கள்`/`வாருங்கள்`/`இருங்கள்`/`பாருங்கள்`→`-ங்க`, and `-உடைய`→`-ஓட` forms; bumped Redis cache prefix to `tr:v11:` (`service.go`).
 - **Exact phrasebook promotion + `Show` button (`frontend/src/components/LearnTools.tsx`):** serve exact word/phrase matches directly as the main result with instant pre-generated MP3 audio (`0ms`, `0` API calls), and add a full-screen **Show** modal next to **Copy**.
 - **Hyphen-insensitive search (`frontend/src/pages/LearnPage.tsx` & `LearnTools.tsx`):** strip hyphens during search matching so `"evlo"` finds `"ev-LO"` and `"kudunga"` finds `"ku-dun-ga"`.
+
+## 2027-01-01 — Standardize evvalavu -> evlo Everywhere
+- Updated word #4 (`How much`) and its example in `seed/words.json` from `எவ்வளவு`/`evvalavu`/`ev-VA-la-vu` to `எவ்ளோ`/`evlo`/`ev-LO`, re-seeded Neon Postgres, and regenerated only `word-4.mp3` and `example-4.mp3`.
+- Added `{"எவ்வளவு", "எவ்ளோ"}` to `spokenTamilReplacements` (`sarvam.go`), `"எவ்ளோ": "evlo"` to `tamilLoanwords` (`translit.go`), and bumped Redis cache prefix to `tr:v12:` (`service.go`).

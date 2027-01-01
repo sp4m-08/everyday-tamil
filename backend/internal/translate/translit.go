@@ -46,6 +46,7 @@ var tamilLoanwords = map[string]string{
 	"ரூ":         "rooba",
 	"ரேட்":       "rate",
 	"சின்ன":      "chinna",
+	"எவ்ளோ":      "evlo",
 	"டிஷ்":       "dish",
 	"டிஷ்ல":      "dish-la",
 	"ஏர்போர்ட்":  "airport",
